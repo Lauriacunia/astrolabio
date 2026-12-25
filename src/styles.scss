@@ -1,0 +1,27 @@
+:root {
+  --color-paper: #fafafc;
+  --color-ink: #12111a;
+  --color-muted-ink: #5e5c70;
+  --color-violet-blue: #3d2be0;
+  --color-night: #0b0a1c;
+  --color-starlight: #f4f3fa;
+  --color-lavender: #a99dff;
+  /* Decorative only: too light for lines that carry meaning. */
+  --color-hairline: #e2e1ea;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 4px;
+}

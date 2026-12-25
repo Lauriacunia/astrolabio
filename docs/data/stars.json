@@ -1,0 +1,3837 @@
+{
+  "epoch": 2030.0,
+  "equinox": 2030.0,
+  "frame": "mean equator and equinox of J2030.0",
+  "units": {
+    "rightAscension": "degrees",
+    "declination": "degrees",
+    "magnitude": "Johnson V"
+  },
+  "source": "Hipparcos, the New Reduction (van Leeuwen 2007), VizieR I/311; V magnitudes from VizieR I/239",
+  "stars": [
+    {
+      "id": 118268,
+      "name": null,
+      "designation": "ω Psc",
+      "constellation": "Psc",
+      "magnitude": 4.03,
+      "rightAscension": 0.2135,
+      "declination": 7.0294,
+      "rete": ["film"]
+    },
+    {
+      "id": 677,
+      "name": "Alpheratz",
+      "designation": "α And",
+      "constellation": "And",
+      "magnitude": 2.07,
+      "rightAscension": 2.4863,
+      "declination": 29.2559,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 746,
+      "name": "Caph",
+      "designation": "β Cas",
+      "constellation": "Cas",
+      "magnitude": 2.28,
+      "rightAscension": 2.6997,
+      "declination": 59.3151,
+      "rete": ["film"]
+    },
+    {
+      "id": 1067,
+      "name": "Algenib",
+      "designation": "γ Peg",
+      "constellation": "Peg",
+      "magnitude": 2.83,
+      "rightAscension": 3.6962,
+      "declination": 15.3502,
+      "rete": ["film"]
+    },
+    {
+      "id": 1562,
+      "name": null,
+      "designation": "ι Cet",
+      "constellation": "Cet",
+      "magnitude": 3.56,
+      "rightAscension": 5.239,
+      "declination": -8.6579,
+      "rete": ["film"]
+    },
+    {
+      "id": 3092,
+      "name": null,
+      "designation": "δ And",
+      "constellation": "And",
+      "magnitude": 3.27,
+      "rightAscension": 10.2349,
+      "declination": 31.0248,
+      "rete": ["film"]
+    },
+    {
+      "id": 3179,
+      "name": "Schedar",
+      "designation": "α Cas",
+      "constellation": "Cas",
+      "magnitude": 2.24,
+      "rightAscension": 10.5575,
+      "declination": 56.7013,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 3419,
+      "name": "Diphda",
+      "designation": "β Cet",
+      "constellation": "Cet",
+      "magnitude": 2.04,
+      "rightAscension": 11.2734,
+      "declination": -17.8225,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 3786,
+      "name": null,
+      "designation": "δ Psc",
+      "constellation": "Psc",
+      "magnitude": 4.44,
+      "rightAscension": 12.5605,
+      "declination": 7.7478,
+      "rete": ["film"]
+    },
+    {
+      "id": 3821,
+      "name": "Achird",
+      "designation": "η Cas",
+      "constellation": "Cas",
+      "magnitude": 3.46,
+      "rightAscension": 12.7353,
+      "declination": 57.9736,
+      "rete": ["film"]
+    },
+    {
+      "id": 3881,
+      "name": null,
+      "designation": "ν And",
+      "constellation": "And",
+      "magnitude": 4.53,
+      "rightAscension": 12.8702,
+      "declination": 41.2417,
+      "rete": ["film"]
+    },
+    {
+      "id": 4436,
+      "name": null,
+      "designation": "μ And",
+      "constellation": "And",
+      "magnitude": 3.86,
+      "rightAscension": 14.6075,
+      "declination": 38.6614,
+      "rete": ["film"]
+    },
+    {
+      "id": 4427,
+      "name": null,
+      "designation": "γ Cas",
+      "constellation": "Cas",
+      "magnitude": 2.15,
+      "rightAscension": 14.6364,
+      "declination": 60.8785,
+      "rete": ["film"]
+    },
+    {
+      "id": 4906,
+      "name": null,
+      "designation": "ε Psc",
+      "constellation": "Psc",
+      "magnitude": 4.27,
+      "rightAscension": 16.126,
+      "declination": 8.0509,
+      "rete": ["film"]
+    },
+    {
+      "id": 5364,
+      "name": null,
+      "designation": "η Cet",
+      "constellation": "Cet",
+      "magnitude": 3.46,
+      "rightAscension": 17.5248,
+      "declination": -10.024,
+      "rete": ["film"]
+    },
+    {
+      "id": 5447,
+      "name": "Mirach",
+      "designation": "β And",
+      "constellation": "And",
+      "magnitude": 2.07,
+      "rightAscension": 17.8556,
+      "declination": 35.7788,
+      "rete": ["film"]
+    },
+    {
+      "id": 6537,
+      "name": null,
+      "designation": "θ Cet",
+      "constellation": "Cet",
+      "magnitude": 3.6,
+      "rightAscension": 21.381,
+      "declination": -8.0293,
+      "rete": ["film"]
+    },
+    {
+      "id": 6686,
+      "name": "Ruchbah",
+      "designation": "δ Cas",
+      "constellation": "Cas",
+      "magnitude": 2.66,
+      "rightAscension": 21.9517,
+      "declination": 60.39,
+      "rete": ["film"]
+    },
+    {
+      "id": 7007,
+      "name": null,
+      "designation": "μ Psc",
+      "constellation": "Psc",
+      "magnitude": 4.84,
+      "rightAscension": 22.9402,
+      "declination": 6.2975,
+      "rete": ["film"]
+    },
+    {
+      "id": 7097,
+      "name": "Alpherg",
+      "designation": "η Psc",
+      "constellation": "Psc",
+      "magnitude": 3.62,
+      "rightAscension": 23.2736,
+      "declination": 15.4994,
+      "rete": ["film"]
+    },
+    {
+      "id": 7884,
+      "name": null,
+      "designation": "ν Psc",
+      "constellation": "Psc",
+      "magnitude": 4.45,
+      "rightAscension": 25.7491,
+      "declination": 5.6383,
+      "rete": ["film"]
+    },
+    {
+      "id": 8102,
+      "name": null,
+      "designation": "τ Cet",
+      "constellation": "Cet",
+      "magnitude": 3.49,
+      "rightAscension": 26.3656,
+      "declination": -15.7805,
+      "rete": ["film"]
+    },
+    {
+      "id": 8198,
+      "name": "Torcular",
+      "designation": "ο Psc",
+      "constellation": "Psc",
+      "magnitude": 4.26,
+      "rightAscension": 26.7456,
+      "declination": 9.3075,
+      "rete": ["film"]
+    },
+    {
+      "id": 8645,
+      "name": "Baten Kaitos",
+      "designation": "ζ Cet",
+      "constellation": "Cet",
+      "magnitude": 3.74,
+      "rightAscension": 28.2357,
+      "declination": -10.188,
+      "rete": ["film"]
+    },
+    {
+      "id": 8796,
+      "name": "Mothallah",
+      "designation": "α Tri",
+      "constellation": "Tri",
+      "magnitude": 3.42,
+      "rightAscension": 28.7003,
+      "declination": 29.7237,
+      "rete": ["film"]
+    },
+    {
+      "id": 8832,
+      "name": "Mesarthim",
+      "designation": "γ² Ari",
+      "constellation": "Ari",
+      "magnitude": 3.88,
+      "rightAscension": 28.7957,
+      "declination": 19.4397,
+      "rete": ["film"]
+    },
+    {
+      "id": 8903,
+      "name": "Sheratan",
+      "designation": "β Ari",
+      "constellation": "Ari",
+      "magnitude": 2.64,
+      "rightAscension": 29.0761,
+      "declination": 20.9534,
+      "rete": ["film"]
+    },
+    {
+      "id": 8886,
+      "name": "Segin",
+      "designation": "ε Cas",
+      "constellation": "Cas",
+      "magnitude": 3.35,
+      "rightAscension": 29.1473,
+      "declination": 63.8162,
+      "rete": ["film"]
+    },
+    {
+      "id": 9487,
+      "name": "Alrescha",
+      "designation": "α Psc",
+      "constellation": "Psc",
+      "magnitude": 3.82,
+      "rightAscension": 30.9006,
+      "declination": 2.9073,
+      "rete": ["film"]
+    },
+    {
+      "id": 9640,
+      "name": "Almach",
+      "designation": "γ¹ And",
+      "constellation": "And",
+      "magnitude": 2.1,
+      "rightAscension": 31.4387,
+      "declination": 42.4722,
+      "rete": ["film"]
+    },
+    {
+      "id": 9884,
+      "name": "Hamal",
+      "designation": "α Ari",
+      "constellation": "Ari",
+      "magnitude": 2.01,
+      "rightAscension": 32.218,
+      "declination": 23.6028,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 10064,
+      "name": null,
+      "designation": "β Tri",
+      "constellation": "Tri",
+      "magnitude": 3.0,
+      "rightAscension": 32.835,
+      "declination": 35.1276,
+      "rete": ["film"]
+    },
+    {
+      "id": 10670,
+      "name": null,
+      "designation": "γ Tri",
+      "constellation": "Tri",
+      "magnitude": 4.03,
+      "rightAscension": 34.7771,
+      "declination": 33.9843,
+      "rete": ["film"]
+    },
+    {
+      "id": 11484,
+      "name": null,
+      "designation": "ξ² Cet",
+      "constellation": "Cet",
+      "magnitude": 4.3,
+      "rightAscension": 37.4397,
+      "declination": 8.5929,
+      "rete": ["film"]
+    },
+    {
+      "id": 12387,
+      "name": null,
+      "designation": "δ Cet",
+      "constellation": "Cet",
+      "magnitude": 4.08,
+      "rightAscension": 40.2559,
+      "declination": 0.4563,
+      "rete": ["film"]
+    },
+    {
+      "id": 12706,
+      "name": "Kaffaljidhma",
+      "designation": "γ Cet",
+      "constellation": "Cet",
+      "magnitude": 3.47,
+      "rightAscension": 41.2146,
+      "declination": 3.3606,
+      "rete": ["film"]
+    },
+    {
+      "id": 12828,
+      "name": null,
+      "designation": "μ Cet",
+      "constellation": "Cet",
+      "magnitude": 4.27,
+      "rightAscension": 41.6422,
+      "declination": 10.2391,
+      "rete": ["film"]
+    },
+    {
+      "id": 13209,
+      "name": "Bharani",
+      "designation": "41 Ari",
+      "constellation": "Ari",
+      "magnitude": 3.61,
+      "rightAscension": 42.9395,
+      "declination": 27.3822,
+      "rete": ["film"]
+    },
+    {
+      "id": 13268,
+      "name": "Miram",
+      "designation": "η Per",
+      "constellation": "Per",
+      "magnitude": 3.77,
+      "rightAscension": 43.2273,
+      "declination": 56.0176,
+      "rete": ["film"]
+    },
+    {
+      "id": 13701,
+      "name": "Azha",
+      "designation": "η Eri",
+      "constellation": "Eri",
+      "magnitude": 3.89,
+      "rightAscension": 44.4738,
+      "declination": -8.7804,
+      "rete": ["film"]
+    },
+    {
+      "id": 13954,
+      "name": null,
+      "designation": "λ Cet",
+      "constellation": "Cet",
+      "magnitude": 4.71,
+      "rightAscension": 45.3319,
+      "declination": 9.025,
+      "rete": ["film"]
+    },
+    {
+      "id": 14135,
+      "name": "Menkar",
+      "designation": "α Cet",
+      "constellation": "Cet",
+      "magnitude": 2.54,
+      "rightAscension": 45.9629,
+      "declination": 4.2056,
+      "rete": ["film"]
+    },
+    {
+      "id": 14328,
+      "name": null,
+      "designation": "γ Per",
+      "constellation": "Per",
+      "magnitude": 2.91,
+      "rightAscension": 46.7475,
+      "declination": 53.6214,
+      "rete": ["film"]
+    },
+    {
+      "id": 14354,
+      "name": null,
+      "designation": "ρ Per",
+      "constellation": "Per",
+      "magnitude": 3.32,
+      "rightAscension": 46.7777,
+      "declination": 38.9543,
+      "rete": ["film"]
+    },
+    {
+      "id": 14576,
+      "name": "Algol",
+      "designation": "β Per",
+      "constellation": "Per",
+      "magnitude": 2.09,
+      "rightAscension": 47.5334,
+      "declination": 41.0689,
+      "rete": ["film"]
+    },
+    {
+      "id": 14668,
+      "name": "Misam",
+      "designation": "κ Per",
+      "constellation": "Per",
+      "magnitude": 3.79,
+      "rightAscension": 47.8835,
+      "declination": 44.9689,
+      "rete": ["film"]
+    },
+    {
+      "id": 11767,
+      "name": "Polaris",
+      "designation": "α UMi",
+      "constellation": "UMi",
+      "magnitude": 1.97,
+      "rightAscension": 48.0541,
+      "declination": 89.3865,
+      "rete": ["film"]
+    },
+    {
+      "id": 15900,
+      "name": null,
+      "designation": "ο Tau",
+      "constellation": "Tau",
+      "magnitude": 3.61,
+      "rightAscension": 51.608,
+      "declination": 9.1324,
+      "rete": ["film"]
+    },
+    {
+      "id": 15863,
+      "name": "Mirfak",
+      "designation": "α Per",
+      "constellation": "Per",
+      "magnitude": 1.79,
+      "rightAscension": 51.6204,
+      "declination": 49.9653,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 16537,
+      "name": "Ran",
+      "designation": "ε Eri",
+      "constellation": "Eri",
+      "magnitude": 3.72,
+      "rightAscension": 53.5866,
+      "declination": -9.3585,
+      "rete": ["film"]
+    },
+    {
+      "id": 17378,
+      "name": "Rana",
+      "designation": "δ Eri",
+      "constellation": "Eri",
+      "magnitude": 3.52,
+      "rightAscension": 56.172,
+      "declination": -9.6638,
+      "rete": ["film"]
+    },
+    {
+      "id": 17358,
+      "name": null,
+      "designation": "δ Per",
+      "constellation": "Per",
+      "magnitude": 3.01,
+      "rightAscension": 56.2688,
+      "declination": 47.8806,
+      "rete": ["film"]
+    },
+    {
+      "id": 17448,
+      "name": "Atik",
+      "designation": "ο Per",
+      "constellation": "Per",
+      "magnitude": 3.84,
+      "rightAscension": 56.5522,
+      "declination": 32.3808,
+      "rete": ["film"]
+    },
+    {
+      "id": 17702,
+      "name": "Alcyone",
+      "designation": "η Tau",
+      "constellation": "Tau",
+      "magnitude": 2.85,
+      "rightAscension": 57.3186,
+      "declination": 24.1955,
+      "rete": ["film"]
+    },
+    {
+      "id": 18246,
+      "name": null,
+      "designation": "ζ Per",
+      "constellation": "Per",
+      "magnitude": 2.84,
+      "rightAscension": 59.0064,
+      "declination": 31.9701,
+      "rete": ["film"]
+    },
+    {
+      "id": 18543,
+      "name": "Zaurak",
+      "designation": "γ Eri",
+      "constellation": "Eri",
+      "magnitude": 2.97,
+      "rightAscension": 59.8578,
+      "declination": -13.4252,
+      "rete": ["film"]
+    },
+    {
+      "id": 18532,
+      "name": null,
+      "designation": "ε Per",
+      "constellation": "Per",
+      "magnitude": 2.9,
+      "rightAscension": 59.9692,
+      "declination": 40.0942,
+      "rete": ["film"]
+    },
+    {
+      "id": 18614,
+      "name": "Menkib",
+      "designation": "ξ Per",
+      "constellation": "Per",
+      "magnitude": 3.98,
+      "rightAscension": 60.2301,
+      "declination": 35.8746,
+      "rete": ["film"]
+    },
+    {
+      "id": 18724,
+      "name": null,
+      "designation": "λ Tau",
+      "constellation": "Tau",
+      "magnitude": 3.41,
+      "rightAscension": 60.5867,
+      "declination": 12.5728,
+      "rete": ["film"]
+    },
+    {
+      "id": 19587,
+      "name": "Beid",
+      "designation": "ο¹ Eri",
+      "constellation": "Eri",
+      "magnitude": 4.04,
+      "rightAscension": 63.3331,
+      "declination": -6.7615,
+      "rete": ["film"]
+    },
+    {
+      "id": 20205,
+      "name": "Prima Hyadum",
+      "designation": "γ Tau",
+      "constellation": "Tau",
+      "magnitude": 3.65,
+      "rightAscension": 65.3762,
+      "declination": 15.6976,
+      "rete": ["film"]
+    },
+    {
+      "id": 20455,
+      "name": "Secunda Hyadum",
+      "designation": "δ¹ Tau",
+      "constellation": "Tau",
+      "magnitude": 3.77,
+      "rightAscension": 66.1673,
+      "declination": 17.6103,
+      "rete": ["film"]
+    },
+    {
+      "id": 20889,
+      "name": "Ain",
+      "designation": "ε Tau",
+      "constellation": "Tau",
+      "magnitude": 3.53,
+      "rightAscension": 67.5932,
+      "declination": 19.2444,
+      "rete": ["film"]
+    },
+    {
+      "id": 20894,
+      "name": "Chamukuy",
+      "designation": "θ² Tau",
+      "constellation": "Tau",
+      "magnitude": 3.4,
+      "rightAscension": 67.5948,
+      "declination": 15.9349,
+      "rete": ["film"]
+    },
+    {
+      "id": 21421,
+      "name": "Aldebaran",
+      "designation": "α Tau",
+      "constellation": "Tau",
+      "magnitude": 0.87,
+      "rightAscension": 69.4115,
+      "declination": 16.567,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 21444,
+      "name": null,
+      "designation": "ν Eri",
+      "constellation": "Eri",
+      "magnitude": 3.93,
+      "rightAscension": 69.4551,
+      "declination": -3.2934,
+      "rete": ["film"]
+    },
+    {
+      "id": 22449,
+      "name": "Tabit",
+      "designation": "π³ Ori",
+      "constellation": "Ori",
+      "magnitude": 3.19,
+      "rightAscension": 72.8679,
+      "declination": 7.0111,
+      "rete": ["film"]
+    },
+    {
+      "id": 22509,
+      "name": null,
+      "designation": "π² Ori",
+      "constellation": "Ori",
+      "magnitude": 4.35,
+      "rightAscension": 73.0625,
+      "declination": 8.9491,
+      "rete": ["film"]
+    },
+    {
+      "id": 22549,
+      "name": null,
+      "designation": "π⁴ Ori",
+      "constellation": "Ori",
+      "magnitude": 3.68,
+      "rightAscension": 73.2016,
+      "declination": 5.6539,
+      "rete": ["film"]
+    },
+    {
+      "id": 22797,
+      "name": null,
+      "designation": "π⁵ Ori",
+      "constellation": "Ori",
+      "magnitude": 3.71,
+      "rightAscension": 73.9542,
+      "declination": 2.4874,
+      "rete": ["film"]
+    },
+    {
+      "id": 22845,
+      "name": null,
+      "designation": "π¹ Ori",
+      "constellation": "Ori",
+      "magnitude": 4.64,
+      "rightAscension": 74.1374,
+      "declination": 10.196,
+      "rete": ["film"]
+    },
+    {
+      "id": 23015,
+      "name": "Hassaleh",
+      "designation": "ι Aur",
+      "constellation": "Aur",
+      "magnitude": 2.69,
+      "rightAscension": 74.7381,
+      "declination": 33.2106,
+      "rete": ["film"]
+    },
+    {
+      "id": 23123,
+      "name": null,
+      "designation": "π⁶ Ori",
+      "constellation": "Ori",
+      "magnitude": 4.47,
+      "rightAscension": 75.0264,
+      "declination": 1.7576,
+      "rete": ["film"]
+    },
+    {
+      "id": 23416,
+      "name": "Almaaz",
+      "designation": "ε Aur",
+      "constellation": "Aur",
+      "magnitude": 3.03,
+      "rightAscension": 76.0321,
+      "declination": 43.8644,
+      "rete": ["film"]
+    },
+    {
+      "id": 23685,
+      "name": null,
+      "designation": "ε Lep",
+      "constellation": "Lep",
+      "magnitude": 3.19,
+      "rightAscension": 76.6831,
+      "declination": -22.3327,
+      "rete": ["film"]
+    },
+    {
+      "id": 23767,
+      "name": "Haedus",
+      "designation": "η Aur",
+      "constellation": "Aur",
+      "magnitude": 3.18,
+      "rightAscension": 77.1561,
+      "declination": 41.2718,
+      "rete": ["film"]
+    },
+    {
+      "id": 23875,
+      "name": "Cursa",
+      "designation": "β Eri",
+      "constellation": "Eri",
+      "magnitude": 2.78,
+      "rightAscension": 77.3317,
+      "declination": -5.0499,
+      "rete": ["film"]
+    },
+    {
+      "id": 24305,
+      "name": null,
+      "designation": "μ Lep",
+      "constellation": "Lep",
+      "magnitude": 3.29,
+      "rightAscension": 78.5702,
+      "declination": -16.172,
+      "rete": ["film"]
+    },
+    {
+      "id": 24436,
+      "name": "Rigel",
+      "designation": "β Ori",
+      "constellation": "Ori",
+      "magnitude": 0.18,
+      "rightAscension": 78.9953,
+      "declination": -8.1692,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 24608,
+      "name": "Capella",
+      "designation": "α Aur",
+      "constellation": "Aur",
+      "magnitude": 0.08,
+      "rightAscension": 79.7277,
+      "declination": 46.025,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 25281,
+      "name": null,
+      "designation": "η Ori",
+      "constellation": "Ori",
+      "magnitude": 3.35,
+      "rightAscension": 81.4967,
+      "declination": -2.3719,
+      "rete": ["film"]
+    },
+    {
+      "id": 25336,
+      "name": "Bellatrix",
+      "designation": "γ Ori",
+      "constellation": "Ori",
+      "magnitude": 1.64,
+      "rightAscension": 81.6855,
+      "declination": 6.3743,
+      "rete": ["film"]
+    },
+    {
+      "id": 25428,
+      "name": "Elnath",
+      "designation": "β Tau",
+      "constellation": "Tau",
+      "magnitude": 1.65,
+      "rightAscension": 82.0478,
+      "declination": 28.6298,
+      "rete": ["film"]
+    },
+    {
+      "id": 25606,
+      "name": "Nihal",
+      "designation": "β Lep",
+      "constellation": "Lep",
+      "magnitude": 2.81,
+      "rightAscension": 82.383,
+      "declination": -20.7376,
+      "rete": ["film"]
+    },
+    {
+      "id": 25930,
+      "name": "Mintaka",
+      "designation": "δ Ori",
+      "constellation": "Ori",
+      "magnitude": 2.25,
+      "rightAscension": 83.3852,
+      "declination": -0.2793,
+      "rete": ["film"]
+    },
+    {
+      "id": 25985,
+      "name": "Arneb",
+      "designation": "α Lep",
+      "constellation": "Lep",
+      "magnitude": 2.58,
+      "rightAscension": 83.5137,
+      "declination": -17.8029,
+      "rete": ["film"]
+    },
+    {
+      "id": 26207,
+      "name": "Meissa",
+      "designation": "λ Ori",
+      "constellation": "Ori",
+      "magnitude": 3.39,
+      "rightAscension": 84.198,
+      "declination": 9.9516,
+      "rete": ["film"]
+    },
+    {
+      "id": 26241,
+      "name": "Hatysa",
+      "designation": "ι Ori",
+      "constellation": "Ori",
+      "magnitude": 2.75,
+      "rightAscension": 84.2255,
+      "declination": -5.8926,
+      "rete": ["film"]
+    },
+    {
+      "id": 26311,
+      "name": "Alnilam",
+      "designation": "ε Ori",
+      "constellation": "Ori",
+      "magnitude": 1.69,
+      "rightAscension": 84.4343,
+      "declination": -1.1852,
+      "rete": ["film"]
+    },
+    {
+      "id": 26451,
+      "name": "Tianguan",
+      "designation": "ζ Tau",
+      "constellation": "Tau",
+      "magnitude": 2.97,
+      "rightAscension": 84.8599,
+      "declination": 21.158,
+      "rete": ["film"]
+    },
+    {
+      "id": 26727,
+      "name": "Alnitak",
+      "designation": "ζ Ori",
+      "constellation": "Ori",
+      "magnitude": 1.74,
+      "rightAscension": 85.5685,
+      "declination": -1.9291,
+      "rete": ["film"]
+    },
+    {
+      "id": 27072,
+      "name": null,
+      "designation": "γ Lep",
+      "constellation": "Lep",
+      "magnitude": 3.59,
+      "rightAscension": 86.4287,
+      "declination": -22.4406,
+      "rete": ["film"]
+    },
+    {
+      "id": 27288,
+      "name": null,
+      "designation": "ζ Lep",
+      "constellation": "Lep",
+      "magnitude": 3.55,
+      "rightAscension": 87.0791,
+      "declination": -14.813,
+      "rete": ["film"]
+    },
+    {
+      "id": 27366,
+      "name": "Saiph",
+      "designation": "κ Ori",
+      "constellation": "Ori",
+      "magnitude": 2.07,
+      "rightAscension": 87.2951,
+      "declination": -9.6612,
+      "rete": ["film"]
+    },
+    {
+      "id": 27654,
+      "name": null,
+      "designation": "δ Lep",
+      "constellation": "Lep",
+      "magnitude": 3.76,
+      "rightAscension": 88.1532,
+      "declination": -20.8786,
+      "rete": ["film"]
+    },
+    {
+      "id": 27989,
+      "name": "Betelgeuse",
+      "designation": "α Ori",
+      "constellation": "Ori",
+      "magnitude": 0.45,
+      "rightAscension": 89.1993,
+      "declination": 7.4101,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 28103,
+      "name": null,
+      "designation": "η Lep",
+      "constellation": "Lep",
+      "magnitude": 3.71,
+      "rightAscension": 89.4431,
+      "declination": -14.1644,
+      "rete": ["film"]
+    },
+    {
+      "id": 28360,
+      "name": "Menkalinan",
+      "designation": "β Aur",
+      "constellation": "Aur",
+      "magnitude": 1.9,
+      "rightAscension": 90.4326,
+      "declination": 44.947,
+      "rete": ["film"]
+    },
+    {
+      "id": 28380,
+      "name": "Mahasim",
+      "designation": "θ Aur",
+      "constellation": "Aur",
+      "magnitude": 2.65,
+      "rightAscension": 90.4419,
+      "declination": 37.2114,
+      "rete": ["film"]
+    },
+    {
+      "id": 29655,
+      "name": "Propus",
+      "designation": "η Gem",
+      "constellation": "Gem",
+      "magnitude": 3.31,
+      "rightAscension": 94.1722,
+      "declination": 22.4952,
+      "rete": ["film"]
+    },
+    {
+      "id": 30324,
+      "name": "Mirzam",
+      "designation": "β CMa",
+      "constellation": "CMa",
+      "magnitude": 1.98,
+      "rightAscension": 96.0054,
+      "declination": -17.9729,
+      "rete": ["film"]
+    },
+    {
+      "id": 30343,
+      "name": "Tejat",
+      "designation": "μ Gem",
+      "constellation": "Gem",
+      "magnitude": 2.87,
+      "rightAscension": 96.1938,
+      "declination": 22.4953,
+      "rete": ["film"]
+    },
+    {
+      "id": 31681,
+      "name": "Alhena",
+      "designation": "γ Gem",
+      "constellation": "Gem",
+      "magnitude": 1.93,
+      "rightAscension": 99.8609,
+      "declination": 16.3708,
+      "rete": ["film"]
+    },
+    {
+      "id": 32246,
+      "name": "Mebsuta",
+      "designation": "ε Gem",
+      "constellation": "Gem",
+      "magnitude": 3.06,
+      "rightAscension": 101.4441,
+      "declination": 25.0985,
+      "rete": ["film"]
+    },
+    {
+      "id": 32349,
+      "name": "Sirius",
+      "designation": "α CMa",
+      "constellation": "CMa",
+      "magnitude": -1.44,
+      "rightAscension": 101.6176,
+      "declination": -16.7595,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 32362,
+      "name": "Alzirr",
+      "designation": "ξ Gem",
+      "constellation": "Gem",
+      "magnitude": 3.35,
+      "rightAscension": 101.7432,
+      "declination": 12.8606,
+      "rete": ["film"]
+    },
+    {
+      "id": 34045,
+      "name": "Muliphein",
+      "designation": "γ CMa",
+      "constellation": "CMa",
+      "magnitude": 4.11,
+      "rightAscension": 106.279,
+      "declination": -15.6797,
+      "rete": ["film"]
+    },
+    {
+      "id": 34088,
+      "name": "Mekbuda",
+      "designation": "ζ Gem",
+      "constellation": "Gem",
+      "magnitude": 4.01,
+      "rightAscension": 106.4716,
+      "declination": 20.5236,
+      "rete": ["film"]
+    },
+    {
+      "id": 34693,
+      "name": null,
+      "designation": "τ Gem",
+      "constellation": "Gem",
+      "magnitude": 4.41,
+      "rightAscension": 108.2615,
+      "declination": 30.1931,
+      "rete": ["film"]
+    },
+    {
+      "id": 35350,
+      "name": null,
+      "designation": "λ Gem",
+      "constellation": "Gem",
+      "magnitude": 3.58,
+      "rightAscension": 109.9538,
+      "declination": 16.4837,
+      "rete": ["film"]
+    },
+    {
+      "id": 35550,
+      "name": "Wasat",
+      "designation": "δ Gem",
+      "constellation": "Gem",
+      "magnitude": 3.5,
+      "rightAscension": 110.4782,
+      "declination": 21.9244,
+      "rete": ["film"]
+    },
+    {
+      "id": 36188,
+      "name": "Gomeisa",
+      "designation": "β CMi",
+      "constellation": "CMi",
+      "magnitude": 2.89,
+      "rightAscension": 112.1941,
+      "declination": 8.2265,
+      "rete": ["film"]
+    },
+    {
+      "id": 36850,
+      "name": "Castor",
+      "designation": "α Gem",
+      "constellation": "Gem",
+      "magnitude": 1.58,
+      "rightAscension": 114.1268,
+      "declination": 31.8194,
+      "rete": ["film"]
+    },
+    {
+      "id": 37279,
+      "name": "Procyon",
+      "designation": "α CMi",
+      "constellation": "CMi",
+      "magnitude": 0.4,
+      "rightAscension": 115.2176,
+      "declination": 5.1457,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 37826,
+      "name": "Pollux",
+      "designation": "β Gem",
+      "constellation": "Gem",
+      "magnitude": 1.16,
+      "rightAscension": 116.7868,
+      "declination": 27.9512,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 40526,
+      "name": "Tarf",
+      "designation": "β Cnc",
+      "constellation": "Cnc",
+      "magnitude": 3.53,
+      "rightAscension": 124.535,
+      "declination": 9.0909,
+      "rete": ["film"]
+    },
+    {
+      "id": 41704,
+      "name": "Muscida",
+      "designation": "ο UMa",
+      "constellation": "UMa",
+      "magnitude": 3.35,
+      "rightAscension": 128.1828,
+      "declination": 60.6147,
+      "rete": ["film"]
+    },
+    {
+      "id": 42313,
+      "name": null,
+      "designation": "δ Hya",
+      "constellation": "Hya",
+      "magnitude": 4.14,
+      "rightAscension": 129.8106,
+      "declination": 5.5972,
+      "rete": ["film"]
+    },
+    {
+      "id": 42402,
+      "name": "Minchir",
+      "designation": "σ Hya",
+      "constellation": "Hya",
+      "magnitude": 4.45,
+      "rightAscension": 130.0809,
+      "declination": 3.2342,
+      "rete": ["film"]
+    },
+    {
+      "id": 42799,
+      "name": null,
+      "designation": "η Hya",
+      "constellation": "Hya",
+      "magnitude": 4.3,
+      "rightAscension": 131.1977,
+      "declination": 3.2891,
+      "rete": ["film"]
+    },
+    {
+      "id": 42806,
+      "name": "Asellus Borealis",
+      "designation": "γ Cnc",
+      "constellation": "Cnc",
+      "magnitude": 4.66,
+      "rightAscension": 131.2543,
+      "declination": 21.3585,
+      "rete": ["film"]
+    },
+    {
+      "id": 42911,
+      "name": "Asellus Australis",
+      "designation": "δ Cnc",
+      "constellation": "Cnc",
+      "magnitude": 3.94,
+      "rightAscension": 131.5964,
+      "declination": 18.042,
+      "rete": ["film"]
+    },
+    {
+      "id": 43109,
+      "name": "Ashlesha",
+      "designation": "ε Hya",
+      "constellation": "Hya",
+      "magnitude": 3.38,
+      "rightAscension": 132.0901,
+      "declination": 6.3069,
+      "rete": ["film"]
+    },
+    {
+      "id": 43103,
+      "name": null,
+      "designation": "ι Cnc",
+      "constellation": "Cnc",
+      "magnitude": 4.03,
+      "rightAscension": 132.1265,
+      "declination": 28.648,
+      "rete": ["film"]
+    },
+    {
+      "id": 43813,
+      "name": null,
+      "designation": "ζ Hya",
+      "constellation": "Hya",
+      "magnitude": 3.11,
+      "rightAscension": 134.2444,
+      "declination": 5.8296,
+      "rete": ["film"]
+    },
+    {
+      "id": 44066,
+      "name": "Acubens",
+      "designation": "α Cnc",
+      "constellation": "Cnc",
+      "magnitude": 4.26,
+      "rightAscension": 135.0313,
+      "declination": 11.7397,
+      "rete": ["film"]
+    },
+    {
+      "id": 44127,
+      "name": "Talitha",
+      "designation": "ι UMa",
+      "constellation": "UMa",
+      "magnitude": 3.12,
+      "rightAscension": 135.3117,
+      "declination": 47.9218,
+      "rete": ["film"]
+    },
+    {
+      "id": 44471,
+      "name": "Alkaphrah",
+      "designation": "κ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.57,
+      "rightAscension": 136.4148,
+      "declination": 47.0356,
+      "rete": ["film"]
+    },
+    {
+      "id": 45336,
+      "name": null,
+      "designation": "θ Hya",
+      "constellation": "Hya",
+      "magnitude": 3.89,
+      "rightAscension": 138.9807,
+      "declination": 2.186,
+      "rete": ["film"]
+    },
+    {
+      "id": 45860,
+      "name": null,
+      "designation": "α Lyn",
+      "constellation": "Lyn",
+      "magnitude": 3.14,
+      "rightAscension": 140.7184,
+      "declination": 34.2638,
+      "rete": ["film"]
+    },
+    {
+      "id": 46390,
+      "name": "Alphard",
+      "designation": "α Hya",
+      "constellation": "Hya",
+      "magnitude": 1.99,
+      "rightAscension": 142.2654,
+      "declination": -8.7901,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 46733,
+      "name": null,
+      "designation": "23 UMa",
+      "constellation": "UMa",
+      "magnitude": 3.65,
+      "rightAscension": 143.4649,
+      "declination": 62.9284,
+      "rete": ["film"]
+    },
+    {
+      "id": 46853,
+      "name": null,
+      "designation": "θ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.17,
+      "rightAscension": 143.7114,
+      "declination": 51.5387,
+      "rete": ["film"]
+    },
+    {
+      "id": 47431,
+      "name": "Ukdah",
+      "designation": "ι Hya",
+      "constellation": "Hya",
+      "magnitude": 3.9,
+      "rightAscension": 145.3468,
+      "declination": -1.2804,
+      "rete": ["film"]
+    },
+    {
+      "id": 47908,
+      "name": null,
+      "designation": "ε Leo",
+      "constellation": "Leo",
+      "magnitude": 2.97,
+      "rightAscension": 146.8871,
+      "declination": 23.6346,
+      "rete": ["film"]
+    },
+    {
+      "id": 48319,
+      "name": null,
+      "designation": "υ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.78,
+      "rightAscension": 148.274,
+      "declination": 58.8958,
+      "rete": ["film"]
+    },
+    {
+      "id": 48455,
+      "name": "Rasalas",
+      "designation": "μ Leo",
+      "constellation": "Leo",
+      "magnitude": 3.88,
+      "rightAscension": 148.6158,
+      "declination": 25.8643,
+      "rete": ["film"]
+    },
+    {
+      "id": 49583,
+      "name": null,
+      "designation": "η Leo",
+      "constellation": "Leo",
+      "magnitude": 3.48,
+      "rightAscension": 152.241,
+      "declination": 16.6151,
+      "rete": ["film"]
+    },
+    {
+      "id": 49669,
+      "name": "Regulus",
+      "designation": "α Leo",
+      "constellation": "Leo",
+      "magnitude": 1.36,
+      "rightAscension": 152.4916,
+      "declination": 11.8194,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 49841,
+      "name": null,
+      "designation": "λ Hya",
+      "constellation": "Hya",
+      "magnitude": 3.61,
+      "rightAscension": 153.0128,
+      "declination": -12.5035,
+      "rete": ["film"]
+    },
+    {
+      "id": 50335,
+      "name": "Adhafera",
+      "designation": "ζ Leo",
+      "constellation": "Leo",
+      "magnitude": 3.43,
+      "rightAscension": 154.5883,
+      "declination": 23.2667,
+      "rete": ["film"]
+    },
+    {
+      "id": 50372,
+      "name": "Tania Borealis",
+      "designation": "λ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.45,
+      "rightAscension": 154.7231,
+      "declination": 42.7632,
+      "rete": ["film"]
+    },
+    {
+      "id": 50583,
+      "name": "Algieba",
+      "designation": "γ¹ Leo",
+      "constellation": "Leo",
+      "magnitude": 2.01,
+      "rightAscension": 155.4054,
+      "declination": 19.6886,
+      "rete": ["film"]
+    },
+    {
+      "id": 50801,
+      "name": "Tania Australis",
+      "designation": "μ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.06,
+      "rightAscension": 156.0261,
+      "declination": 41.3475,
+      "rete": ["film"]
+    },
+    {
+      "id": 51069,
+      "name": null,
+      "designation": "μ Hya",
+      "constellation": "Hya",
+      "magnitude": 3.83,
+      "rightAscension": 156.8858,
+      "declination": -16.9903,
+      "rete": ["film"]
+    },
+    {
+      "id": 52943,
+      "name": null,
+      "designation": "ν Hya",
+      "constellation": "Hya",
+      "magnitude": 3.11,
+      "rightAscension": 162.7768,
+      "declination": -16.3513,
+      "rete": ["film"]
+    },
+    {
+      "id": 53740,
+      "name": "Alkes",
+      "designation": "α Crt",
+      "constellation": "Crt",
+      "magnitude": 4.08,
+      "rightAscension": 165.3097,
+      "declination": -18.4591,
+      "rete": ["film"]
+    },
+    {
+      "id": 53910,
+      "name": "Merak",
+      "designation": "β UMa",
+      "constellation": "UMa",
+      "magnitude": 2.34,
+      "rightAscension": 165.9078,
+      "declination": 56.2209,
+      "rete": ["film"]
+    },
+    {
+      "id": 54061,
+      "name": "Dubhe",
+      "designation": "α UMa",
+      "constellation": "UMa",
+      "magnitude": 1.81,
+      "rightAscension": 166.3881,
+      "declination": 61.5886,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 54539,
+      "name": null,
+      "designation": "ψ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.0,
+      "rightAscension": 167.8346,
+      "declination": 44.3351,
+      "rete": ["film"]
+    },
+    {
+      "id": 54682,
+      "name": null,
+      "designation": "β Crt",
+      "constellation": "Crt",
+      "magnitude": 4.46,
+      "rightAscension": 168.2844,
+      "declination": -22.9901,
+      "rete": ["film"]
+    },
+    {
+      "id": 54872,
+      "name": "Zosma",
+      "designation": "δ Leo",
+      "constellation": "Leo",
+      "magnitude": 2.56,
+      "rightAscension": 168.9249,
+      "declination": 20.3589,
+      "rete": ["film"]
+    },
+    {
+      "id": 54879,
+      "name": "Chertan",
+      "designation": "θ Leo",
+      "constellation": "Leo",
+      "magnitude": 3.33,
+      "rightAscension": 168.9528,
+      "declination": 15.2651,
+      "rete": ["film"]
+    },
+    {
+      "id": 55219,
+      "name": "Alula Borealis",
+      "designation": "ν UMa",
+      "constellation": "UMa",
+      "magnitude": 3.49,
+      "rightAscension": 170.023,
+      "declination": 32.9302,
+      "rete": ["film"]
+    },
+    {
+      "id": 55282,
+      "name": null,
+      "designation": "δ Crt",
+      "constellation": "Crt",
+      "magnitude": 3.56,
+      "rightAscension": 170.2108,
+      "declination": -14.9413,
+      "rete": ["film"]
+    },
+    {
+      "id": 55705,
+      "name": null,
+      "designation": "γ Crt",
+      "constellation": "Crt",
+      "magnitude": 4.06,
+      "rightAscension": 171.5961,
+      "declination": -17.8491,
+      "rete": ["film"]
+    },
+    {
+      "id": 56211,
+      "name": "Giausar",
+      "designation": "λ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.82,
+      "rightAscension": 173.2875,
+      "declination": 69.1651,
+      "rete": ["film"]
+    },
+    {
+      "id": 57399,
+      "name": "Taiyangshou",
+      "designation": "χ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.69,
+      "rightAscension": 176.9058,
+      "declination": 47.6129,
+      "rete": ["film"]
+    },
+    {
+      "id": 57632,
+      "name": "Denebola",
+      "designation": "β Leo",
+      "constellation": "Leo",
+      "magnitude": 2.14,
+      "rightAscension": 177.6469,
+      "declination": 14.4043,
+      "rete": ["film"]
+    },
+    {
+      "id": 57757,
+      "name": "Zavijava",
+      "designation": "β Vir",
+      "constellation": "Vir",
+      "magnitude": 3.59,
+      "rightAscension": 178.0646,
+      "declination": 1.5956,
+      "rete": ["film"]
+    },
+    {
+      "id": 58001,
+      "name": "Phecda",
+      "designation": "γ UMa",
+      "constellation": "UMa",
+      "magnitude": 2.41,
+      "rightAscension": 178.8489,
+      "declination": 53.5279,
+      "rete": ["film"]
+    },
+    {
+      "id": 59316,
+      "name": null,
+      "designation": "ε Crv",
+      "constellation": "Crv",
+      "magnitude": 3.02,
+      "rightAscension": 182.9182,
+      "declination": -22.7865,
+      "rete": ["film"]
+    },
+    {
+      "id": 59774,
+      "name": "Megrez",
+      "designation": "δ UMa",
+      "constellation": "UMa",
+      "magnitude": 3.32,
+      "rightAscension": 184.2244,
+      "declination": 56.8661,
+      "rete": ["film"]
+    },
+    {
+      "id": 59803,
+      "name": "Gienah",
+      "designation": "γ Crv",
+      "constellation": "Crv",
+      "magnitude": 2.58,
+      "rightAscension": 184.3384,
+      "declination": -17.7083,
+      "rete": ["film"]
+    },
+    {
+      "id": 60129,
+      "name": "Zaniah",
+      "designation": "η Vir",
+      "constellation": "Vir",
+      "magnitude": 3.89,
+      "rightAscension": 185.3606,
+      "declination": -0.8333,
+      "rete": ["film"]
+    },
+    {
+      "id": 60742,
+      "name": null,
+      "designation": "γ Com",
+      "constellation": "Com",
+      "magnitude": 4.35,
+      "rightAscension": 187.1073,
+      "declination": 28.102,
+      "rete": ["film"]
+    },
+    {
+      "id": 60965,
+      "name": "Algorab",
+      "designation": "δ Crv",
+      "constellation": "Crv",
+      "magnitude": 2.94,
+      "rightAscension": 187.8553,
+      "declination": -16.6821,
+      "rete": ["film"]
+    },
+    {
+      "id": 61281,
+      "name": null,
+      "designation": "κ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.85,
+      "rightAscension": 188.6866,
+      "declination": 69.6232,
+      "rete": ["film"]
+    },
+    {
+      "id": 61317,
+      "name": "Chara",
+      "designation": "β CVn",
+      "constellation": "CVn",
+      "magnitude": 4.24,
+      "rightAscension": 188.7902,
+      "declination": 41.1948,
+      "rete": ["film"]
+    },
+    {
+      "id": 61941,
+      "name": "Porrima",
+      "designation": "γ Vir",
+      "constellation": "Vir",
+      "magnitude": 2.74,
+      "rightAscension": 190.7953,
+      "declination": -1.613,
+      "rete": ["film"]
+    },
+    {
+      "id": 62956,
+      "name": "Alioth",
+      "designation": "ε UMa",
+      "constellation": "UMa",
+      "magnitude": 1.76,
+      "rightAscension": 193.8351,
+      "declination": 55.7975,
+      "rete": ["film"]
+    },
+    {
+      "id": 63090,
+      "name": "Minelauva",
+      "designation": "δ Vir",
+      "constellation": "Vir",
+      "magnitude": 3.39,
+      "rightAscension": 194.279,
+      "declination": 3.2351,
+      "rete": ["film"]
+    },
+    {
+      "id": 63125,
+      "name": "Cor Caroli",
+      "designation": "α² CVn",
+      "constellation": "CVn",
+      "magnitude": 2.89,
+      "rightAscension": 194.3566,
+      "declination": 38.1569,
+      "rete": ["film"]
+    },
+    {
+      "id": 63608,
+      "name": "Vindemiatrix",
+      "designation": "ε Vir",
+      "constellation": "Vir",
+      "magnitude": 2.85,
+      "rightAscension": 195.9175,
+      "declination": 10.7986,
+      "rete": ["film"]
+    },
+    {
+      "id": 64241,
+      "name": "Diadem",
+      "designation": "α Com",
+      "constellation": "Com",
+      "magnitude": 4.32,
+      "rightAscension": 197.8617,
+      "declination": 17.3715,
+      "rete": ["film"]
+    },
+    {
+      "id": 64238,
+      "name": null,
+      "designation": "θ Vir",
+      "constellation": "Vir",
+      "magnitude": 4.38,
+      "rightAscension": 197.8765,
+      "declination": -5.6984,
+      "rete": ["film"]
+    },
+    {
+      "id": 64394,
+      "name": null,
+      "designation": "β Com",
+      "constellation": "Com",
+      "magnitude": 4.23,
+      "rightAscension": 198.3177,
+      "declination": 27.7268,
+      "rete": ["film"]
+    },
+    {
+      "id": 64962,
+      "name": null,
+      "designation": "γ Hya",
+      "constellation": "Hya",
+      "magnitude": 2.99,
+      "rightAscension": 200.1399,
+      "declination": -23.3289,
+      "rete": ["film"]
+    },
+    {
+      "id": 65378,
+      "name": "Mizar",
+      "designation": "ζ UMa",
+      "constellation": "UMa",
+      "magnitude": 2.23,
+      "rightAscension": 201.282,
+      "declination": 54.7694,
+      "rete": ["film"]
+    },
+    {
+      "id": 65474,
+      "name": "Spica",
+      "designation": "α Vir",
+      "constellation": "Vir",
+      "magnitude": 0.98,
+      "rightAscension": 201.6944,
+      "declination": -11.317,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 66249,
+      "name": "Heze",
+      "designation": "ζ Vir",
+      "constellation": "Vir",
+      "magnitude": 3.38,
+      "rightAscension": 204.0561,
+      "declination": -0.7481,
+      "rete": ["film"]
+    },
+    {
+      "id": 67301,
+      "name": "Alkaid",
+      "designation": "η UMa",
+      "constellation": "UMa",
+      "magnitude": 1.85,
+      "rightAscension": 207.1799,
+      "declination": 49.1644,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 67927,
+      "name": "Muphrid",
+      "designation": "η Boo",
+      "constellation": "Boo",
+      "magnitude": 2.68,
+      "rightAscension": 209.0283,
+      "declination": 18.2485,
+      "rete": ["film"]
+    },
+    {
+      "id": 68756,
+      "name": "Thuban",
+      "designation": "α Dra",
+      "constellation": "Dra",
+      "magnitude": 3.67,
+      "rightAscension": 211.3008,
+      "declination": 64.2331,
+      "rete": ["film"]
+    },
+    {
+      "id": 69673,
+      "name": "Arcturus",
+      "designation": "α Boo",
+      "constellation": "Boo",
+      "magnitude": -0.05,
+      "rightAscension": 214.2576,
+      "declination": 19.0274,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 71053,
+      "name": null,
+      "designation": "ρ Boo",
+      "constellation": "Boo",
+      "magnitude": 3.57,
+      "rightAscension": 218.2806,
+      "declination": 30.2411,
+      "rete": ["film"]
+    },
+    {
+      "id": 71075,
+      "name": "Seginus",
+      "designation": "γ Boo",
+      "constellation": "Boo",
+      "magnitude": 3.04,
+      "rightAscension": 218.3213,
+      "declination": 38.1782,
+      "rete": ["film"]
+    },
+    {
+      "id": 71795,
+      "name": null,
+      "designation": "ζ Boo",
+      "constellation": "Boo",
+      "magnitude": 3.78,
+      "rightAscension": 220.6458,
+      "declination": 13.6012,
+      "rete": ["film"]
+    },
+    {
+      "id": 72105,
+      "name": "Izar",
+      "designation": "ε Boo",
+      "constellation": "Boo",
+      "magnitude": 2.35,
+      "rightAscension": 221.5743,
+      "declination": 26.9492,
+      "rete": ["film"]
+    },
+    {
+      "id": 72607,
+      "name": "Kochab",
+      "designation": "β UMi",
+      "constellation": "UMi",
+      "magnitude": 2.07,
+      "rightAscension": 222.6625,
+      "declination": 74.0328,
+      "rete": ["film"]
+    },
+    {
+      "id": 72622,
+      "name": "Zubenelgenubi",
+      "designation": "α² Lib",
+      "constellation": "Lib",
+      "magnitude": 2.75,
+      "rightAscension": 223.1359,
+      "declination": -16.1646,
+      "rete": ["film"]
+    },
+    {
+      "id": 73555,
+      "name": "Nekkar",
+      "designation": "β Boo",
+      "constellation": "Boo",
+      "magnitude": 3.49,
+      "rightAscension": 225.7691,
+      "declination": 40.2735,
+      "rete": ["film"]
+    },
+    {
+      "id": 74666,
+      "name": null,
+      "designation": "δ Boo",
+      "constellation": "Boo",
+      "magnitude": 3.46,
+      "rightAscension": 229.1782,
+      "declination": 33.2044,
+      "rete": ["film"]
+    },
+    {
+      "id": 74785,
+      "name": "Zubeneschamali",
+      "designation": "β Lib",
+      "constellation": "Lib",
+      "magnitude": 2.61,
+      "rightAscension": 229.6564,
+      "declination": -9.4916,
+      "rete": ["film"]
+    },
+    {
+      "id": 75097,
+      "name": "Pherkad",
+      "designation": "γ UMi",
+      "constellation": "UMi",
+      "magnitude": 3.0,
+      "rightAscension": 230.1764,
+      "declination": 71.7272,
+      "rete": ["film"]
+    },
+    {
+      "id": 75458,
+      "name": "Edasich",
+      "designation": "ι Dra",
+      "constellation": "Dra",
+      "magnitude": 3.29,
+      "rightAscension": 231.4004,
+      "declination": 58.8618,
+      "rete": ["film"]
+    },
+    {
+      "id": 75695,
+      "name": "Nusakan",
+      "designation": "β CrB",
+      "constellation": "CrB",
+      "magnitude": 3.66,
+      "rightAscension": 232.2667,
+      "declination": 29.0039,
+      "rete": ["film"]
+    },
+    {
+      "id": 76127,
+      "name": null,
+      "designation": "θ CrB",
+      "constellation": "CrB",
+      "magnitude": 4.14,
+      "rightAscension": 233.5351,
+      "declination": 31.2594,
+      "rete": ["film"]
+    },
+    {
+      "id": 76267,
+      "name": "Alphecca",
+      "designation": "α CrB",
+      "constellation": "CrB",
+      "magnitude": 2.22,
+      "rightAscension": 233.9898,
+      "declination": 26.6154,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 76276,
+      "name": null,
+      "designation": "δ Ser",
+      "constellation": "Ser",
+      "magnitude": 3.8,
+      "rightAscension": 234.0594,
+      "declination": 10.4405,
+      "rete": ["film"]
+    },
+    {
+      "id": 76333,
+      "name": "Zubenelhakrabi",
+      "designation": "γ Lib",
+      "constellation": "Lib",
+      "magnitude": 3.91,
+      "rightAscension": 234.3024,
+      "declination": -14.8874,
+      "rete": ["film"]
+    },
+    {
+      "id": 77055,
+      "name": null,
+      "designation": "ζ UMi",
+      "constellation": "UMi",
+      "magnitude": 4.29,
+      "rightAscension": 235.7631,
+      "declination": 77.7008,
+      "rete": ["film"]
+    },
+    {
+      "id": 76952,
+      "name": null,
+      "designation": "γ CrB",
+      "constellation": "CrB",
+      "magnitude": 3.81,
+      "rightAscension": 236.0009,
+      "declination": 26.2023,
+      "rete": ["film"]
+    },
+    {
+      "id": 77070,
+      "name": "Unukalhai",
+      "designation": "α Ser",
+      "constellation": "Ser",
+      "magnitude": 2.63,
+      "rightAscension": 236.437,
+      "declination": 6.3332,
+      "rete": ["film"]
+    },
+    {
+      "id": 77233,
+      "name": null,
+      "designation": "β Ser",
+      "constellation": "Ser",
+      "magnitude": 3.65,
+      "rightAscension": 236.8935,
+      "declination": 15.3299,
+      "rete": ["film"]
+    },
+    {
+      "id": 77450,
+      "name": "Gudja",
+      "designation": "κ Ser",
+      "constellation": "Ser",
+      "magnitude": 4.09,
+      "rightAscension": 237.5229,
+      "declination": 18.0507,
+      "rete": ["film"]
+    },
+    {
+      "id": 77512,
+      "name": null,
+      "designation": "δ CrB",
+      "constellation": "CrB",
+      "magnitude": 4.59,
+      "rightAscension": 237.7134,
+      "declination": 25.9783,
+      "rete": ["film"]
+    },
+    {
+      "id": 77516,
+      "name": null,
+      "designation": "μ Ser",
+      "constellation": "Ser",
+      "magnitude": 3.54,
+      "rightAscension": 237.7971,
+      "declination": -3.5199,
+      "rete": ["film"]
+    },
+    {
+      "id": 77622,
+      "name": null,
+      "designation": "ε Ser",
+      "constellation": "Ser",
+      "magnitude": 3.71,
+      "rightAscension": 238.0785,
+      "declination": 4.3895,
+      "rete": ["film"]
+    },
+    {
+      "id": 78072,
+      "name": null,
+      "designation": "γ Ser",
+      "constellation": "Ser",
+      "magnitude": 3.85,
+      "rightAscension": 239.4602,
+      "declination": 15.5656,
+      "rete": ["film"]
+    },
+    {
+      "id": 78159,
+      "name": null,
+      "designation": "ε CrB",
+      "constellation": "CrB",
+      "magnitude": 4.14,
+      "rightAscension": 239.7077,
+      "declination": 26.7927,
+      "rete": ["film"]
+    },
+    {
+      "id": 78401,
+      "name": "Dschubba",
+      "designation": "δ Sco",
+      "constellation": "Sco",
+      "magnitude": 2.29,
+      "rightAscension": 240.5282,
+      "declination": -22.7047,
+      "rete": ["film"]
+    },
+    {
+      "id": 78527,
+      "name": null,
+      "designation": "θ Dra",
+      "constellation": "Dra",
+      "magnitude": 4.01,
+      "rightAscension": 240.614,
+      "declination": 58.4859,
+      "rete": ["film"]
+    },
+    {
+      "id": 78493,
+      "name": null,
+      "designation": "ι CrB",
+      "constellation": "CrB",
+      "magnitude": 4.98,
+      "rightAscension": 240.6614,
+      "declination": 29.7688,
+      "rete": ["film"]
+    },
+    {
+      "id": 78820,
+      "name": "Acrab",
+      "designation": "β¹ Sco",
+      "constellation": "Sco",
+      "magnitude": 2.56,
+      "rightAscension": 241.7966,
+      "declination": -19.8851,
+      "rete": ["film"]
+    },
+    {
+      "id": 79101,
+      "name": null,
+      "designation": "φ Her",
+      "constellation": "Her",
+      "magnitude": 4.23,
+      "rightAscension": 242.4291,
+      "declination": 44.8576,
+      "rete": ["film"]
+    },
+    {
+      "id": 79593,
+      "name": "Yed Prior",
+      "designation": "δ Oph",
+      "constellation": "Oph",
+      "magnitude": 2.73,
+      "rightAscension": 243.9802,
+      "declination": -3.7693,
+      "rete": ["film"]
+    },
+    {
+      "id": 79822,
+      "name": null,
+      "designation": "η UMi",
+      "constellation": "UMi",
+      "magnitude": 4.95,
+      "rightAscension": 244.1664,
+      "declination": 75.685,
+      "rete": ["film"]
+    },
+    {
+      "id": 79882,
+      "name": "Yed Posterior",
+      "designation": "ε Oph",
+      "constellation": "Oph",
+      "magnitude": 3.23,
+      "rightAscension": 244.978,
+      "declination": -4.7633,
+      "rete": ["film"]
+    },
+    {
+      "id": 79992,
+      "name": null,
+      "designation": "τ Her",
+      "constellation": "Her",
+      "magnitude": 3.91,
+      "rightAscension": 245.1611,
+      "declination": 46.2432,
+      "rete": ["film"]
+    },
+    {
+      "id": 80170,
+      "name": null,
+      "designation": "γ Her",
+      "constellation": "Her",
+      "magnitude": 3.74,
+      "rightAscension": 245.8113,
+      "declination": 19.0846,
+      "rete": ["film"]
+    },
+    {
+      "id": 80331,
+      "name": "Athebyne",
+      "designation": "η Dra",
+      "constellation": "Dra",
+      "magnitude": 2.73,
+      "rightAscension": 246.1011,
+      "declination": 61.4469,
+      "rete": ["film"]
+    },
+    {
+      "id": 80816,
+      "name": "Kornephoros",
+      "designation": "β Her",
+      "constellation": "Her",
+      "magnitude": 2.78,
+      "rightAscension": 247.8778,
+      "declination": 21.4262,
+      "rete": ["film"]
+    },
+    {
+      "id": 81126,
+      "name": null,
+      "designation": "σ Her",
+      "constellation": "Her",
+      "magnitude": 4.2,
+      "rightAscension": 248.768,
+      "declination": 42.3767,
+      "rete": ["film"]
+    },
+    {
+      "id": 81377,
+      "name": null,
+      "designation": "ζ Oph",
+      "constellation": "Oph",
+      "magnitude": 2.54,
+      "rightAscension": 249.7035,
+      "declination": -10.6254,
+      "rete": ["film"]
+    },
+    {
+      "id": 81693,
+      "name": null,
+      "designation": "ζ Her",
+      "constellation": "Her",
+      "magnitude": 2.81,
+      "rightAscension": 250.6046,
+      "declination": 31.5497,
+      "rete": ["film"]
+    },
+    {
+      "id": 82080,
+      "name": null,
+      "designation": "ε UMi",
+      "constellation": "UMi",
+      "magnitude": 4.21,
+      "rightAscension": 250.7524,
+      "declination": 81.9832,
+      "rete": ["film"]
+    },
+    {
+      "id": 81833,
+      "name": null,
+      "designation": "η Her",
+      "constellation": "Her",
+      "magnitude": 3.48,
+      "rightAscension": 250.9815,
+      "declination": 38.8668,
+      "rete": ["film"]
+    },
+    {
+      "id": 83000,
+      "name": null,
+      "designation": "κ Oph",
+      "constellation": "Oph",
+      "magnitude": 3.19,
+      "rightAscension": 254.7725,
+      "declination": 9.3306,
+      "rete": ["film"]
+    },
+    {
+      "id": 83207,
+      "name": null,
+      "designation": "ε Her",
+      "constellation": "Her",
+      "magnitude": 3.92,
+      "rightAscension": 255.3597,
+      "declination": 30.884,
+      "rete": ["film"]
+    },
+    {
+      "id": 83895,
+      "name": "Aldhibah",
+      "designation": "ζ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.17,
+      "rightAscension": 257.22,
+      "declination": 65.6779,
+      "rete": ["film"]
+    },
+    {
+      "id": 84012,
+      "name": "Sabik",
+      "designation": "η Oph",
+      "constellation": "Oph",
+      "magnitude": 2.43,
+      "rightAscension": 258.0253,
+      "declination": -15.7593,
+      "rete": ["film"]
+    },
+    {
+      "id": 84345,
+      "name": "Rasalgethi",
+      "designation": "α¹ Her",
+      "constellation": "Her",
+      "magnitude": 2.78,
+      "rightAscension": 259.0042,
+      "declination": 14.3583,
+      "rete": ["film"]
+    },
+    {
+      "id": 84380,
+      "name": null,
+      "designation": "π Her",
+      "constellation": "Her",
+      "magnitude": 3.16,
+      "rightAscension": 259.0233,
+      "declination": 36.777,
+      "rete": ["film"]
+    },
+    {
+      "id": 84379,
+      "name": "Sarin",
+      "designation": "δ Her",
+      "constellation": "Her",
+      "magnitude": 3.12,
+      "rightAscension": 259.0664,
+      "declination": 24.8058,
+      "rete": ["film"]
+    },
+    {
+      "id": 85822,
+      "name": "Yildun",
+      "designation": "δ UMi",
+      "constellation": "UMi",
+      "magnitude": 4.35,
+      "rightAscension": 260.6773,
+      "declination": 86.5633,
+      "rete": ["film"]
+    },
+    {
+      "id": 85112,
+      "name": null,
+      "designation": "ρ Her",
+      "constellation": "Her",
+      "magnitude": 4.15,
+      "rightAscension": 261.1797,
+      "declination": 37.12,
+      "rete": ["film"]
+    },
+    {
+      "id": 85670,
+      "name": "Rastaban",
+      "designation": "β Dra",
+      "constellation": "Dra",
+      "magnitude": 2.79,
+      "rightAscension": 262.7781,
+      "declination": 52.2803,
+      "rete": ["film"]
+    },
+    {
+      "id": 85829,
+      "name": null,
+      "designation": "ν² Dra",
+      "constellation": "Dra",
+      "magnitude": 4.86,
+      "rightAscension": 263.215,
+      "declination": 55.1535,
+      "rete": ["film"]
+    },
+    {
+      "id": 86032,
+      "name": "Rasalhague",
+      "designation": "α Oph",
+      "constellation": "Oph",
+      "magnitude": 2.08,
+      "rightAscension": 264.082,
+      "declination": 12.5405,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 86263,
+      "name": null,
+      "designation": "ξ Ser",
+      "constellation": "Ser",
+      "magnitude": 3.54,
+      "rightAscension": 264.8265,
+      "declination": -15.4147,
+      "rete": ["film"]
+    },
+    {
+      "id": 86414,
+      "name": null,
+      "designation": "ι Her",
+      "constellation": "Her",
+      "magnitude": 3.82,
+      "rightAscension": 265.0782,
+      "declination": 45.9917,
+      "rete": ["film"]
+    },
+    {
+      "id": 86742,
+      "name": "Cebalrai",
+      "designation": "β Oph",
+      "constellation": "Oph",
+      "magnitude": 2.76,
+      "rightAscension": 266.2389,
+      "declination": 4.5571,
+      "rete": ["film"]
+    },
+    {
+      "id": 86974,
+      "name": null,
+      "designation": "μ Her",
+      "constellation": "Her",
+      "magnitude": 3.42,
+      "rightAscension": 266.9088,
+      "declination": 27.705,
+      "rete": ["film"]
+    },
+    {
+      "id": 87108,
+      "name": null,
+      "designation": "γ Oph",
+      "constellation": "Oph",
+      "magnitude": 3.75,
+      "rightAscension": 267.3495,
+      "declination": 2.6984,
+      "rete": ["film"]
+    },
+    {
+      "id": 87585,
+      "name": "Grumium",
+      "designation": "ξ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.73,
+      "rightAscension": 268.5122,
+      "declination": 56.8688,
+      "rete": ["film"]
+    },
+    {
+      "id": 87808,
+      "name": null,
+      "designation": "θ Her",
+      "constellation": "Her",
+      "magnitude": 3.86,
+      "rightAscension": 269.3207,
+      "declination": 37.2482,
+      "rete": ["film"]
+    },
+    {
+      "id": 87833,
+      "name": "Eltanin",
+      "designation": "γ Dra",
+      "constellation": "Dra",
+      "magnitude": 2.24,
+      "rightAscension": 269.326,
+      "declination": 51.4865,
+      "rete": ["film"]
+    },
+    {
+      "id": 88048,
+      "name": null,
+      "designation": "ν Oph",
+      "constellation": "Oph",
+      "magnitude": 3.32,
+      "rightAscension": 270.1697,
+      "declination": -9.7747,
+      "rete": ["film"]
+    },
+    {
+      "id": 89341,
+      "name": "Polis",
+      "designation": "μ Sgr",
+      "constellation": "Sgr",
+      "magnitude": 3.84,
+      "rightAscension": 273.8894,
+      "declination": -21.0482,
+      "rete": ["film"]
+    },
+    {
+      "id": 89937,
+      "name": null,
+      "designation": "χ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.55,
+      "rightAscension": 275.1282,
+      "declination": 72.7451,
+      "rete": ["film"]
+    },
+    {
+      "id": 89962,
+      "name": null,
+      "designation": "η Ser",
+      "constellation": "Ser",
+      "magnitude": 3.23,
+      "rightAscension": 275.7157,
+      "declination": -2.8886,
+      "rete": ["film"]
+    },
+    {
+      "id": 91262,
+      "name": "Vega",
+      "designation": "α Lyr",
+      "constellation": "Lyr",
+      "magnitude": 0.03,
+      "rightAscension": 279.4888,
+      "declination": 38.8132,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 91971,
+      "name": null,
+      "designation": "ζ¹ Lyr",
+      "constellation": "Lyr",
+      "magnitude": 4.34,
+      "rightAscension": 281.4516,
+      "declination": 37.6381,
+      "rete": ["film"]
+    },
+    {
+      "id": 92420,
+      "name": "Sheliak",
+      "designation": "β Lyr",
+      "constellation": "Lyr",
+      "magnitude": 3.52,
+      "rightAscension": 282.797,
+      "declination": 33.3992,
+      "rete": ["film"]
+    },
+    {
+      "id": 92791,
+      "name": null,
+      "designation": "δ² Lyr",
+      "constellation": "Lyr",
+      "magnitude": 4.22,
+      "rightAscension": 283.8886,
+      "declination": 36.9384,
+      "rete": ["film"]
+    },
+    {
+      "id": 92946,
+      "name": "Alya",
+      "designation": "θ¹ Ser",
+      "constellation": "Ser",
+      "magnitude": 4.62,
+      "rightAscension": 284.4277,
+      "declination": 4.2449,
+      "rete": ["film"]
+    },
+    {
+      "id": 93085,
+      "name": null,
+      "designation": "ξ² Sgr",
+      "constellation": "Sgr",
+      "magnitude": 3.52,
+      "rightAscension": 284.8795,
+      "declination": -21.0645,
+      "rete": ["film"]
+    },
+    {
+      "id": 93194,
+      "name": "Sulafat",
+      "designation": "γ Lyr",
+      "constellation": "Lyr",
+      "magnitude": 3.25,
+      "rightAscension": 285.0166,
+      "declination": 32.7324,
+      "rete": ["film"]
+    },
+    {
+      "id": 93683,
+      "name": null,
+      "designation": "ο Sgr",
+      "constellation": "Sgr",
+      "magnitude": 3.76,
+      "rightAscension": 286.6196,
+      "declination": -21.6948,
+      "rete": ["film"]
+    },
+    {
+      "id": 93747,
+      "name": "Okab",
+      "designation": "ζ Aql",
+      "constellation": "Aql",
+      "magnitude": 2.99,
+      "rightAscension": 286.6973,
+      "declination": 13.9102,
+      "rete": ["film"]
+    },
+    {
+      "id": 93805,
+      "name": null,
+      "designation": "λ Aql",
+      "constellation": "Aql",
+      "magnitude": 3.43,
+      "rightAscension": 286.9601,
+      "declination": -4.8352,
+      "rete": ["film"]
+    },
+    {
+      "id": 94141,
+      "name": "Albaldah",
+      "designation": "π Sgr",
+      "constellation": "Sgr",
+      "magnitude": 2.88,
+      "rightAscension": 287.8864,
+      "declination": -20.9732,
+      "rete": ["film"]
+    },
+    {
+      "id": 94376,
+      "name": "Altais",
+      "designation": "δ Dra",
+      "constellation": "Dra",
+      "magnitude": 3.07,
+      "rightAscension": 288.1385,
+      "declination": 67.7143,
+      "rete": ["film"]
+    },
+    {
+      "id": 94779,
+      "name": null,
+      "designation": "κ Cyg",
+      "constellation": "Cyg",
+      "magnitude": 3.8,
+      "rightAscension": 289.4488,
+      "declination": 53.4249,
+      "rete": ["film"]
+    },
+    {
+      "id": 95168,
+      "name": null,
+      "designation": "ρ¹ Sgr",
+      "constellation": "Sgr",
+      "magnitude": 3.92,
+      "rightAscension": 290.8526,
+      "declination": -17.7882,
+      "rete": ["film"]
+    },
+    {
+      "id": 95501,
+      "name": null,
+      "designation": "δ Aql",
+      "constellation": "Aql",
+      "magnitude": 3.36,
+      "rightAscension": 291.7526,
+      "declination": 3.1769,
+      "rete": ["film"]
+    },
+    {
+      "id": 95853,
+      "name": null,
+      "designation": "ι² Cyg",
+      "constellation": "Cyg",
+      "magnitude": 3.76,
+      "rightAscension": 292.6154,
+      "declination": 51.7948,
+      "rete": ["film"]
+    },
+    {
+      "id": 95947,
+      "name": "Albireo",
+      "designation": "β¹ Cyg",
+      "constellation": "Cyg",
+      "magnitude": 3.05,
+      "rightAscension": 292.9828,
+      "declination": 28.0244,
+      "rete": ["film"]
+    },
+    {
+      "id": 96757,
+      "name": "Sham",
+      "designation": "α Sge",
+      "constellation": "Sge",
+      "magnitude": 4.39,
+      "rightAscension": 295.3594,
+      "declination": 18.0848,
+      "rete": ["film"]
+    },
+    {
+      "id": 96837,
+      "name": null,
+      "designation": "β Sge",
+      "constellation": "Sge",
+      "magnitude": 4.39,
+      "rightAscension": 295.5991,
+      "declination": 17.5475,
+      "rete": ["film"]
+    },
+    {
+      "id": 97165,
+      "name": "Fawaris",
+      "designation": "δ Cyg",
+      "constellation": "Cyg",
+      "magnitude": 2.86,
+      "rightAscension": 296.4781,
+      "declination": 45.2054,
+      "rete": ["film"]
+    },
+    {
+      "id": 97278,
+      "name": "Tarazed",
+      "designation": "γ Aql",
+      "constellation": "Aql",
+      "magnitude": 2.72,
+      "rightAscension": 296.9214,
+      "declination": 10.6884,
+      "rete": ["film"]
+    },
+    {
+      "id": 97433,
+      "name": null,
+      "designation": "ε Dra",
+      "constellation": "Dra",
+      "magnitude": 3.84,
+      "rightAscension": 297.0139,
+      "declination": 70.3442,
+      "rete": ["film"]
+    },
+    {
+      "id": 97365,
+      "name": null,
+      "designation": "δ Sge",
+      "constellation": "Sge",
+      "magnitude": 3.68,
+      "rightAscension": 297.1813,
+      "declination": 18.6102,
+      "rete": ["film"]
+    },
+    {
+      "id": 97649,
+      "name": "Altair",
+      "designation": "α Aql",
+      "constellation": "Aql",
+      "magnitude": 0.76,
+      "rightAscension": 298.0616,
+      "declination": 8.9496,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 97804,
+      "name": null,
+      "designation": "η Aql",
+      "constellation": "Aql",
+      "magnitude": 3.87,
+      "rightAscension": 298.5,
+      "declination": 1.0848,
+      "rete": ["film"]
+    },
+    {
+      "id": 98036,
+      "name": "Alshain",
+      "designation": "β Aql",
+      "constellation": "Aql",
+      "magnitude": 3.71,
+      "rightAscension": 299.1966,
+      "declination": 6.4837,
+      "rete": ["film"]
+    },
+    {
+      "id": 98110,
+      "name": null,
+      "designation": "η Cyg",
+      "constellation": "Cyg",
+      "magnitude": 3.89,
+      "rightAscension": 299.3581,
+      "declination": 35.1647,
+      "rete": ["film"]
+    },
+    {
+      "id": 98337,
+      "name": null,
+      "designation": "γ Sge",
+      "constellation": "Sge",
+      "magnitude": 3.51,
+      "rightAscension": 300.0229,
+      "declination": 19.5755,
+      "rete": ["film"]
+    },
+    {
+      "id": 99473,
+      "name": null,
+      "designation": "θ Aql",
+      "constellation": "Aql",
+      "magnitude": 3.24,
+      "rightAscension": 303.2128,
+      "declination": -0.7304,
+      "rete": ["film"]
+    },
+    {
+      "id": 100064,
+      "name": "Algedi",
+      "designation": "α² Cap",
+      "constellation": "Cap",
+      "magnitude": 3.58,
+      "rightAscension": 304.9289,
+      "declination": -12.4497,
+      "rete": ["film"]
+    },
+    {
+      "id": 100345,
+      "name": "Dabih",
+      "designation": "β Cap",
+      "constellation": "Cap",
+      "magnitude": 3.05,
+      "rightAscension": 305.6733,
+      "declination": -14.6844,
+      "rete": ["film"]
+    },
+    {
+      "id": 100453,
+      "name": "Sadr",
+      "designation": "γ Cyg",
+      "constellation": "Cyg",
+      "magnitude": 2.23,
+      "rightAscension": 305.8265,
+      "declination": 40.3541,
+      "rete": ["film"]
+    },
+    {
+      "id": 101421,
+      "name": "Aldulfin",
+      "designation": "ε Del",
+      "constellation": "Del",
+      "magnitude": 4.03,
+      "rightAscension": 308.6615,
+      "declination": 11.4069,
+      "rete": ["film"]
+    },
+    {
+      "id": 101769,
+      "name": "Rotanev",
+      "designation": "β Del",
+      "constellation": "Del",
+      "magnitude": 3.64,
+      "rightAscension": 309.739,
+      "declination": 14.7011,
+      "rete": ["film"]
+    },
+    {
+      "id": 101958,
+      "name": "Sualocin",
+      "designation": "α Del",
+      "constellation": "Del",
+      "magnitude": 3.77,
+      "rightAscension": 310.2578,
+      "declination": 16.0197,
+      "rete": ["film"]
+    },
+    {
+      "id": 102098,
+      "name": "Deneb",
+      "designation": "α Cyg",
+      "constellation": "Cyg",
+      "magnitude": 1.25,
+      "rightAscension": 310.6139,
+      "declination": 45.3888,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 102281,
+      "name": null,
+      "designation": "δ Del",
+      "constellation": "Del",
+      "magnitude": 4.43,
+      "rightAscension": 311.2149,
+      "declination": 15.1839,
+      "rete": ["film"]
+    },
+    {
+      "id": 102422,
+      "name": null,
+      "designation": "η Cep",
+      "constellation": "Cep",
+      "magnitude": 3.41,
+      "rightAscension": 311.4737,
+      "declination": 61.956,
+      "rete": ["film"]
+    },
+    {
+      "id": 102488,
+      "name": "Aljanah",
+      "designation": "ε Cyg",
+      "constellation": "Cyg",
+      "magnitude": 2.48,
+      "rightAscension": 311.8566,
+      "declination": 34.0841,
+      "rete": ["film"]
+    },
+    {
+      "id": 102532,
+      "name": null,
+      "designation": "γ² Del",
+      "constellation": "Del",
+      "magnitude": 4.27,
+      "rightAscension": 312.0127,
+      "declination": 16.234,
+      "rete": ["film"]
+    },
+    {
+      "id": 102618,
+      "name": "Albali",
+      "designation": "ε Aqr",
+      "constellation": "Aqr",
+      "magnitude": 3.78,
+      "rightAscension": 312.3242,
+      "declination": -9.3841,
+      "rete": ["film"]
+    },
+    {
+      "id": 104139,
+      "name": null,
+      "designation": "θ Cap",
+      "constellation": "Cap",
+      "magnitude": 4.08,
+      "rightAscension": 316.9073,
+      "declination": -17.1118,
+      "rete": ["film"]
+    },
+    {
+      "id": 104732,
+      "name": null,
+      "designation": "ζ Cyg",
+      "constellation": "Cyg",
+      "magnitude": 3.21,
+      "rightAscension": 318.5538,
+      "declination": 30.3512,
+      "rete": ["film"]
+    },
+    {
+      "id": 105199,
+      "name": "Alderamin",
+      "designation": "α Cep",
+      "constellation": "Cep",
+      "magnitude": 2.45,
+      "rightAscension": 319.8233,
+      "declination": 62.7134,
+      "rete": ["film"]
+    },
+    {
+      "id": 105515,
+      "name": null,
+      "designation": "ι Cap",
+      "constellation": "Cap",
+      "magnitude": 4.28,
+      "rightAscension": 320.9781,
+      "declination": -16.7051,
+      "rete": ["film"]
+    },
+    {
+      "id": 105881,
+      "name": null,
+      "designation": "ζ Cap",
+      "constellation": "Cap",
+      "magnitude": 3.77,
+      "rightAscension": 322.0935,
+      "declination": -22.2798,
+      "rete": ["film"]
+    },
+    {
+      "id": 106032,
+      "name": "Alfirk",
+      "designation": "β Cep",
+      "constellation": "Cep",
+      "magnitude": 3.23,
+      "rightAscension": 322.2587,
+      "declination": 70.6928,
+      "rete": ["film"]
+    },
+    {
+      "id": 106278,
+      "name": "Sadalsuud",
+      "designation": "β Aqr",
+      "constellation": "Aqr",
+      "magnitude": 2.9,
+      "rightAscension": 323.2839,
+      "declination": -5.4377,
+      "rete": ["film"]
+    },
+    {
+      "id": 106723,
+      "name": null,
+      "designation": "ε Cap",
+      "constellation": "Cap",
+      "magnitude": 4.51,
+      "rightAscension": 324.6888,
+      "declination": -19.3301,
+      "rete": ["film"]
+    },
+    {
+      "id": 106985,
+      "name": "Nashira",
+      "designation": "γ Cap",
+      "constellation": "Cap",
+      "magnitude": 3.69,
+      "rightAscension": 325.4371,
+      "declination": -16.5253,
+      "rete": ["film"]
+    },
+    {
+      "id": 107315,
+      "name": "Enif",
+      "designation": "ε Peg",
+      "constellation": "Peg",
+      "magnitude": 2.38,
+      "rightAscension": 326.4148,
+      "declination": 10.0138,
+      "rete": ["film"]
+    },
+    {
+      "id": 107354,
+      "name": null,
+      "designation": "κ Peg",
+      "constellation": "Peg",
+      "magnitude": 4.14,
+      "rightAscension": 326.5016,
+      "declination": 25.7841,
+      "rete": ["film"]
+    },
+    {
+      "id": 107556,
+      "name": "Deneb Algedi",
+      "designation": "δ Cap",
+      "constellation": "Cap",
+      "magnitude": 2.85,
+      "rightAscension": 327.173,
+      "declination": -15.9898,
+      "rete": ["film"]
+    },
+    {
+      "id": 109074,
+      "name": "Sadalmelik",
+      "designation": "α Aqr",
+      "constellation": "Aqr",
+      "magnitude": 2.95,
+      "rightAscension": 331.8309,
+      "declination": -0.173,
+      "rete": ["film"]
+    },
+    {
+      "id": 109176,
+      "name": null,
+      "designation": "ι Peg",
+      "constellation": "Peg",
+      "magnitude": 3.77,
+      "rightAscension": 332.1025,
+      "declination": 25.4927,
+      "rete": ["film"]
+    },
+    {
+      "id": 109427,
+      "name": "Biham",
+      "designation": "θ Peg",
+      "constellation": "Peg",
+      "magnitude": 3.52,
+      "rightAscension": 332.9283,
+      "declination": 6.3466,
+      "rete": ["film"]
+    },
+    {
+      "id": 109492,
+      "name": null,
+      "designation": "ζ Cep",
+      "constellation": "Cep",
+      "magnitude": 3.39,
+      "rightAscension": 332.975,
+      "declination": 58.3499,
+      "rete": ["film"]
+    },
+    {
+      "id": 110003,
+      "name": "Ancha",
+      "designation": "θ Aqr",
+      "constellation": "Aqr",
+      "magnitude": 4.17,
+      "rightAscension": 334.6036,
+      "declination": -7.6329,
+      "rete": ["film"]
+    },
+    {
+      "id": 110395,
+      "name": "Sadachbia",
+      "designation": "γ Aqr",
+      "constellation": "Aqr",
+      "magnitude": 3.86,
+      "rightAscension": 335.8011,
+      "declination": -1.2352,
+      "rete": ["film"]
+    },
+    {
+      "id": 110672,
+      "name": null,
+      "designation": "π Aqr",
+      "constellation": "Aqr",
+      "magnitude": 4.8,
+      "rightAscension": 336.7021,
+      "declination": 1.5306,
+      "rete": ["film"]
+    },
+    {
+      "id": 110960,
+      "name": null,
+      "designation": "ζ² Aqr",
+      "constellation": "Aqr",
+      "magnitude": 3.65,
+      "rightAscension": 337.5938,
+      "declination": 0.1347,
+      "rete": ["film"]
+    },
+    {
+      "id": 111497,
+      "name": null,
+      "designation": "η Aqr",
+      "constellation": "Aqr",
+      "magnitude": 4.04,
+      "rightAscension": 339.2243,
+      "declination": 0.038,
+      "rete": ["film"]
+    },
+    {
+      "id": 112029,
+      "name": "Homam",
+      "designation": "ζ Peg",
+      "constellation": "Peg",
+      "magnitude": 3.41,
+      "rightAscension": 340.7398,
+      "declination": 10.9887,
+      "rete": ["film"]
+    },
+    {
+      "id": 112158,
+      "name": "Matar",
+      "designation": "η Peg",
+      "constellation": "Peg",
+      "magnitude": 2.93,
+      "rightAscension": 341.1032,
+      "declination": 30.3789,
+      "rete": ["film"]
+    },
+    {
+      "id": 112440,
+      "name": null,
+      "designation": "λ Peg",
+      "constellation": "Peg",
+      "magnitude": 3.97,
+      "rightAscension": 341.9949,
+      "declination": 23.7242,
+      "rete": ["film"]
+    },
+    {
+      "id": 112724,
+      "name": null,
+      "designation": "ι Cep",
+      "constellation": "Cep",
+      "magnitude": 3.5,
+      "rightAscension": 342.6892,
+      "declination": 66.3587,
+      "rete": ["film"]
+    },
+    {
+      "id": 112716,
+      "name": null,
+      "designation": "τ² Aqr",
+      "constellation": "Aqr",
+      "magnitude": 4.05,
+      "rightAscension": 342.7942,
+      "declination": -13.4336,
+      "rete": ["film"]
+    },
+    {
+      "id": 112748,
+      "name": "Sadalbari",
+      "designation": "μ Peg",
+      "constellation": "Peg",
+      "magnitude": 3.51,
+      "rightAscension": 342.8637,
+      "declination": 24.7607,
+      "rete": ["film"]
+    },
+    {
+      "id": 112961,
+      "name": null,
+      "designation": "λ Aqr",
+      "constellation": "Aqr",
+      "magnitude": 3.73,
+      "rightAscension": 343.5445,
+      "declination": -7.4193,
+      "rete": ["film"]
+    },
+    {
+      "id": 113136,
+      "name": "Skat",
+      "designation": "δ Aqr",
+      "constellation": "Aqr",
+      "magnitude": 3.27,
+      "rightAscension": 344.0597,
+      "declination": -15.6606,
+      "rete": ["film"]
+    },
+    {
+      "id": 113881,
+      "name": "Scheat",
+      "designation": "β Peg",
+      "constellation": "Peg",
+      "magnitude": 2.44,
+      "rightAscension": 346.3083,
+      "declination": 28.2461,
+      "rete": ["film"]
+    },
+    {
+      "id": 113963,
+      "name": "Markab",
+      "designation": "α Peg",
+      "constellation": "Peg",
+      "magnitude": 2.49,
+      "rightAscension": 346.5644,
+      "declination": 15.3672,
+      "rete": ["film", "paper"]
+    },
+    {
+      "id": 114971,
+      "name": null,
+      "designation": "γ Psc",
+      "constellation": "Psc",
+      "magnitude": 3.7,
+      "rightAscension": 349.6803,
+      "declination": 3.4466,
+      "rete": ["film"]
+    },
+    {
+      "id": 115738,
+      "name": null,
+      "designation": "κ Psc",
+      "constellation": "Psc",
+      "magnitude": 4.95,
+      "rightAscension": 352.1177,
+      "declination": 1.4202,
+      "rete": ["film"]
+    },
+    {
+      "id": 115830,
+      "name": null,
+      "designation": "θ Psc",
+      "constellation": "Psc",
+      "magnitude": 4.27,
+      "rightAscension": 352.3728,
+      "declination": 6.5441,
+      "rete": ["film"]
+    },
+    {
+      "id": 116727,
+      "name": "Errai",
+      "designation": "γ Cep",
+      "constellation": "Cep",
+      "magnitude": 3.21,
+      "rightAscension": 355.1525,
+      "declination": 77.7997,
+      "rete": ["film"]
+    },
+    {
+      "id": 116771,
+      "name": null,
+      "designation": "ι Psc",
+      "constellation": "Psc",
+      "magnitude": 4.13,
+      "rightAscension": 355.3738,
+      "declination": 5.7891,
+      "rete": ["film"]
+    },
+    {
+      "id": 116928,
+      "name": null,
+      "designation": "λ Psc",
+      "constellation": "Psc",
+      "magnitude": 4.49,
+      "rightAscension": 355.8946,
+      "declination": 1.9453,
+      "rete": ["film"]
+    }
+  ],
+  "constellationLines": [
+    {
+      "constellation": "UMa",
+      "segments": [
+        [54061, 53910],
+        [53910, 58001],
+        [58001, 59774],
+        [59774, 54061],
+        [59774, 62956],
+        [62956, 65378],
+        [65378, 67301],
+        [58001, 57399],
+        [57399, 54539],
+        [54539, 50801],
+        [54539, 50372],
+        [54061, 46733],
+        [46733, 41704],
+        [41704, 48319],
+        [48319, 53910],
+        [48319, 46853],
+        [46853, 44127],
+        [46853, 44471]
+      ]
+    },
+    {
+      "constellation": "UMi",
+      "segments": [
+        [11767, 85822],
+        [85822, 82080],
+        [82080, 77055],
+        [77055, 79822],
+        [79822, 75097],
+        [75097, 72607],
+        [72607, 77055]
+      ]
+    },
+    {
+      "constellation": "Cas",
+      "segments": [
+        [8886, 6686],
+        [6686, 4427],
+        [4427, 3179],
+        [3179, 746]
+      ]
+    },
+    {
+      "constellation": "Cep",
+      "segments": [
+        [105199, 106032],
+        [106032, 116727],
+        [116727, 112724],
+        [112724, 109492],
+        [109492, 105199],
+        [106032, 112724]
+      ]
+    },
+    {
+      "constellation": "Dra",
+      "segments": [
+        [56211, 61281],
+        [61281, 68756],
+        [68756, 75458],
+        [75458, 78527],
+        [78527, 80331],
+        [80331, 83895],
+        [83895, 89937],
+        [89937, 97433],
+        [97433, 94376],
+        [94376, 87585],
+        [87585, 85829],
+        [85829, 85670],
+        [85670, 87833],
+        [87833, 87585]
+      ]
+    },
+    {
+      "constellation": "Per",
+      "segments": [
+        [13268, 14328],
+        [14328, 15863],
+        [15863, 17358],
+        [17358, 18532],
+        [18532, 18614],
+        [18614, 18246],
+        [18246, 17448],
+        [15863, 14668],
+        [14668, 14576],
+        [14576, 14354]
+      ]
+    },
+    {
+      "constellation": "And",
+      "segments": [
+        [677, 3092],
+        [3092, 5447],
+        [5447, 9640],
+        [5447, 4436],
+        [4436, 3881]
+      ]
+    },
+    {
+      "constellation": "Peg",
+      "segments": [
+        [113963, 113881],
+        [113881, 677],
+        [677, 1067],
+        [1067, 113963],
+        [113963, 112029],
+        [112029, 109427],
+        [109427, 107315],
+        [113881, 112158],
+        [113881, 112748],
+        [112748, 112440],
+        [112440, 109176],
+        [109176, 107354]
+      ]
+    },
+    {
+      "constellation": "Ari",
+      "segments": [
+        [13209, 9884],
+        [9884, 8903],
+        [8903, 8832]
+      ]
+    },
+    {
+      "constellation": "Tri",
+      "segments": [
+        [8796, 10064],
+        [10064, 10670],
+        [10670, 8796]
+      ]
+    },
+    {
+      "constellation": "Tau",
+      "segments": [
+        [26451, 21421],
+        [21421, 20894],
+        [20894, 20205],
+        [20205, 20455],
+        [20455, 20889],
+        [20889, 25428],
+        [20205, 18724],
+        [18724, 15900]
+      ]
+    },
+    {
+      "constellation": "Aur",
+      "segments": [
+        [24608, 28360],
+        [28360, 28380],
+        [28380, 25428],
+        [25428, 23015],
+        [23015, 24608],
+        [24608, 23416],
+        [23416, 23767],
+        [23767, 23015]
+      ]
+    },
+    {
+      "constellation": "Gem",
+      "segments": [
+        [36850, 34693],
+        [34693, 32246],
+        [32246, 30343],
+        [30343, 29655],
+        [36850, 37826],
+        [37826, 35550],
+        [35550, 34088],
+        [34088, 31681],
+        [35550, 35350]
+      ]
+    },
+    {
+      "constellation": "Ori",
+      "segments": [
+        [27989, 25336],
+        [25336, 25930],
+        [25930, 26311],
+        [26311, 26727],
+        [26727, 27989],
+        [26727, 27366],
+        [27366, 24436],
+        [24436, 25930],
+        [27989, 26207],
+        [26207, 25336],
+        [25336, 22449],
+        [22845, 22509],
+        [22509, 22449],
+        [22449, 22549],
+        [22549, 22797],
+        [22797, 23123]
+      ]
+    },
+    {
+      "constellation": "CMi",
+      "segments": [
+        [37279, 36188]
+      ]
+    },
+    {
+      "constellation": "CMa",
+      "segments": [
+        [32349, 30324],
+        [32349, 34045]
+      ]
+    },
+    {
+      "constellation": "Lep",
+      "segments": [
+        [25985, 25606],
+        [25606, 23685],
+        [23685, 24305],
+        [24305, 25985],
+        [25985, 27288],
+        [27288, 28103],
+        [25606, 27072],
+        [27072, 27654]
+      ]
+    },
+    {
+      "constellation": "Eri",
+      "segments": [
+        [23875, 21444],
+        [21444, 19587],
+        [19587, 18543],
+        [18543, 17378],
+        [17378, 16537],
+        [16537, 13701]
+      ]
+    },
+    {
+      "constellation": "Cnc",
+      "segments": [
+        [44066, 42911],
+        [42911, 42806],
+        [42806, 43103],
+        [42911, 40526]
+      ]
+    },
+    {
+      "constellation": "Leo",
+      "segments": [
+        [49669, 49583],
+        [49583, 50583],
+        [50583, 50335],
+        [50335, 48455],
+        [48455, 47908],
+        [50583, 54872],
+        [54872, 57632],
+        [57632, 54879],
+        [54879, 49669],
+        [54879, 54872]
+      ]
+    },
+    {
+      "constellation": "Vir",
+      "segments": [
+        [65474, 64238],
+        [64238, 61941],
+        [61941, 60129],
+        [60129, 57757],
+        [61941, 63090],
+        [63090, 63608],
+        [65474, 66249],
+        [66249, 63090]
+      ]
+    },
+    {
+      "constellation": "Boo",
+      "segments": [
+        [69673, 72105],
+        [72105, 74666],
+        [74666, 73555],
+        [73555, 71075],
+        [71075, 71053],
+        [71053, 69673],
+        [69673, 67927],
+        [69673, 71795]
+      ]
+    },
+    {
+      "constellation": "CrB",
+      "segments": [
+        [76127, 75695],
+        [75695, 76267],
+        [76267, 76952],
+        [76952, 77512],
+        [77512, 78159],
+        [78159, 78493]
+      ]
+    },
+    {
+      "constellation": "CVn",
+      "segments": [
+        [63125, 61317]
+      ]
+    },
+    {
+      "constellation": "Com",
+      "segments": [
+        [64241, 64394],
+        [64394, 60742]
+      ]
+    },
+    {
+      "constellation": "Crv",
+      "segments": [
+        [59316, 59803],
+        [59803, 60965]
+      ]
+    },
+    {
+      "constellation": "Crt",
+      "segments": [
+        [53740, 54682],
+        [54682, 55705],
+        [55705, 55282],
+        [55282, 53740]
+      ]
+    },
+    {
+      "constellation": "Hya",
+      "segments": [
+        [42799, 42402],
+        [42402, 42313],
+        [42313, 43109],
+        [43109, 43813],
+        [43813, 45336],
+        [45336, 47431],
+        [47431, 46390],
+        [46390, 49841],
+        [49841, 51069],
+        [51069, 52943]
+      ]
+    },
+    {
+      "constellation": "Lib",
+      "segments": [
+        [72622, 74785],
+        [74785, 76333]
+      ]
+    },
+    {
+      "constellation": "Sco",
+      "segments": [
+        [78820, 78401]
+      ]
+    },
+    {
+      "constellation": "Oph",
+      "segments": [
+        [86032, 86742],
+        [86742, 84012],
+        [84012, 81377],
+        [81377, 79882],
+        [79882, 79593],
+        [79593, 83000],
+        [83000, 86032],
+        [86742, 87108]
+      ]
+    },
+    {
+      "constellation": "Ser",
+      "segments": [
+        [77233, 78072],
+        [78072, 77450],
+        [77450, 77233],
+        [77233, 76276],
+        [76276, 77070],
+        [77070, 77622],
+        [77622, 77516],
+        [77516, 79593],
+        [84012, 86263],
+        [86263, 89962],
+        [89962, 92946]
+      ]
+    },
+    {
+      "constellation": "Her",
+      "segments": [
+        [83207, 81693],
+        [81693, 81833],
+        [81833, 84380],
+        [84380, 83207],
+        [81693, 80816],
+        [80816, 80170],
+        [83207, 84379],
+        [84379, 84345],
+        [84380, 85112],
+        [85112, 87808],
+        [87808, 86414],
+        [81833, 81126],
+        [81126, 79992],
+        [79992, 79101]
+      ]
+    },
+    {
+      "constellation": "Lyr",
+      "segments": [
+        [91262, 91971],
+        [91971, 92420],
+        [92420, 93194],
+        [93194, 92791],
+        [92791, 91971]
+      ]
+    },
+    {
+      "constellation": "Cyg",
+      "segments": [
+        [102098, 100453],
+        [100453, 98110],
+        [98110, 95947],
+        [100453, 97165],
+        [97165, 95853],
+        [95853, 94779],
+        [100453, 102488],
+        [102488, 104732]
+      ]
+    },
+    {
+      "constellation": "Aql",
+      "segments": [
+        [98036, 97649],
+        [97649, 97278],
+        [97278, 93747],
+        [93747, 95501],
+        [95501, 97804],
+        [97804, 99473],
+        [99473, 98036],
+        [95501, 93805]
+      ]
+    },
+    {
+      "constellation": "Del",
+      "segments": [
+        [101421, 101769],
+        [101769, 101958],
+        [101958, 102532],
+        [102532, 102281],
+        [102281, 101769]
+      ]
+    },
+    {
+      "constellation": "Sge",
+      "segments": [
+        [96757, 97365],
+        [97365, 96837],
+        [97365, 98337]
+      ]
+    },
+    {
+      "constellation": "Sgr",
+      "segments": [
+        [95168, 94141],
+        [94141, 93683],
+        [94141, 93085]
+      ]
+    },
+    {
+      "constellation": "Cap",
+      "segments": [
+        [100064, 100345],
+        [100345, 104139],
+        [104139, 105515],
+        [105515, 106985],
+        [106985, 107556],
+        [107556, 106723],
+        [106723, 105881],
+        [105881, 104139]
+      ]
+    },
+    {
+      "constellation": "Aqr",
+      "segments": [
+        [102618, 106278],
+        [106278, 109074],
+        [109074, 110395],
+        [110395, 110960],
+        [110960, 111497],
+        [110960, 110672],
+        [109074, 110003],
+        [110003, 112961],
+        [112961, 112716],
+        [112716, 113136]
+      ]
+    },
+    {
+      "constellation": "Psc",
+      "segments": [
+        [114971, 115830],
+        [115830, 116771],
+        [116771, 116928],
+        [116928, 115738],
+        [115738, 114971],
+        [116771, 118268],
+        [118268, 3786],
+        [3786, 4906],
+        [4906, 7007],
+        [7007, 7884],
+        [7884, 9487],
+        [9487, 8198],
+        [8198, 7097]
+      ]
+    },
+    {
+      "constellation": "Cet",
+      "segments": [
+        [14135, 12706],
+        [12706, 12387],
+        [12387, 8645],
+        [8645, 8102],
+        [8102, 3419],
+        [3419, 1562],
+        [1562, 5364],
+        [5364, 6537],
+        [6537, 8645],
+        [12706, 11484],
+        [11484, 12828],
+        [12828, 13954],
+        [13954, 14135]
+      ]
+    }
+  ]
+}
