@@ -1,0 +1,111 @@
+// Renders drawing primitives to an SVG string with real physical size. SVG y grows downwards, so
+// every y is negated here.
+
+import { STROKES, type PathCommand, type Primitive, type StyleName } from './primitives';
+import type { Point } from './projection';
+
+export interface SvgOptions {
+  /** Width and height in millimetres. The origin is in the middle. */
+  size: number;
+  /** Colours by style name; black where not given. */
+  colours?: Partial<Record<StyleName, string>>;
+  fontFamily?: string;
+  /** Prefix for element ids, to keep them unique when several drawings share a page. */
+  idPrefix?: string;
+}
+
+const number = (value: number): string => String(Math.round(value * 1000) / 1000);
+const xy = ({ x, y }: Point): string => `${number(x)} ${number(-y)}`;
+const degrees = (radians: number): number => (radians * 180) / Math.PI;
+
+const escape = (text: string): string => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function pathData(commands: readonly PathCommand[]): string {
+  return commands
+    .map((command) => {
+      switch (command.type) {
+        case 'move':
+          return `M ${xy(command.to)}`;
+        case 'line':
+          return `L ${xy(command.to)}`;
+        case 'curve':
+          return `C ${xy(command.control1)} ${xy(command.control2)} ${xy(command.to)}`;
+        case 'close':
+          return 'Z';
+      }
+    })
+    .join(' ');
+}
+
+/** SVG arc from one angle to another. A positive sweep is anticlockwise on screen. */
+function arcData(centre: Point, radius: number, start: number, sweep: number): string {
+  const at = (angle: number): Point => ({
+    x: centre.x + radius * Math.cos(angle),
+    y: centre.y + radius * Math.sin(angle),
+  });
+  const large = Math.abs(sweep) > Math.PI ? 1 : 0;
+  const clockwise = sweep < 0 ? 1 : 0;
+  return `M ${xy(at(start))} A ${number(radius)} ${number(radius)} 0 ${large} ${clockwise} ${xy(at(start + sweep))}`;
+}
+
+export function renderSvg(
+  elements: readonly Primitive[],
+  { size, colours = {}, fontFamily = 'Archivo, Arial, sans-serif', idPrefix = 'a' }: SvgOptions,
+): string {
+  let textPaths = 0;
+
+  const paint = (style: StyleName, filled: boolean): string => {
+    const colour = colours[style] ?? '#000';
+    if (filled) {
+      return `class="${style}" fill="${colour}" stroke="none"`;
+    }
+    const stroke: { width: number; dash?: readonly number[] } = STROKES[style];
+    const dash = stroke.dash ? ` stroke-dasharray="${stroke.dash.join(' ')}"` : '';
+    return `class="${style}" fill="none" stroke="${colour}" stroke-width="${stroke.width}"${dash}`;
+  };
+
+  const render = (element: Primitive): string => {
+    switch (element.kind) {
+      case 'line':
+        return `<path d="M ${xy(element.from)} L ${xy(element.to)}" ${paint(element.style, false)}/>`;
+      case 'circle':
+        return `<circle cx="${number(element.centre.x)}" cy="${number(-element.centre.y)}" r="${number(element.radius)}" ${paint(element.style, element.filled ?? false)}/>`;
+      case 'arc':
+        return `<path d="${arcData(element.centre, element.radius, element.start, element.sweep)}" ${paint(element.style, false)}/>`;
+      case 'path':
+        return `<path d="${pathData(element.commands)}" ${paint(element.style, false)}/>`;
+      case 'text': {
+        const turn = element.rotation
+          ? ` transform="rotate(${number(-degrees(element.rotation))} ${xy(element.position)})"`
+          : '';
+        return `<text x="${number(element.position.x)}" y="${number(-element.position.y)}" font-size="${element.size}" text-anchor="${element.anchor}" dominant-baseline="central"${turn} ${paint(element.style, true)}>${escape(element.text)}</text>`;
+      }
+      case 'arc-text': {
+        // The path runs in the reading direction, half a turn centred on the text.
+        const direction = element.orientation === 'outward' ? -1 : 1;
+        const id = `${idPrefix}-text-${textPaths++}`;
+        const data = arcData(
+          element.centre,
+          element.radius,
+          element.angle - (direction * Math.PI) / 2,
+          direction * Math.PI,
+        );
+        return `<path id="${id}" d="${data}" fill="none"/><text font-size="${element.size}" text-anchor="middle" dominant-baseline="central" ${paint(element.style, true)}><textPath href="#${id}" startOffset="50%">${escape(element.text)}</textPath></text>`;
+      }
+      case 'group': {
+        const turn = element.rotation
+          ? ` transform="rotate(${number(-degrees(element.rotation))})"`
+          : '';
+        return `<g data-name="${escape(element.name)}"${turn}>\n${element.children.map(render).join('\n')}\n</g>`;
+      }
+    }
+  };
+
+  const half = size / 2;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}mm" height="${size}mm" viewBox="${-half} ${-half} ${size} ${size}" font-family="${escape(fontFamily)}">`,
+    ...elements.map(render),
+    '</svg>',
+    '',
+  ].join('\n');
+}

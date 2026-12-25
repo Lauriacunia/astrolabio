@@ -1,0 +1,128 @@
+// Neutral drawing primitives. The SVG preview and the PDF both render them.
+//
+// Contract for renderers:
+// - Lengths are millimetres. The origin is the centre of the instrument, +x right and +y UP.
+//   Renderers for SVG or jsPDF, where y grows downwards, negate y.
+// - Angles are radians, anticlockwise from +x, as seen on the page.
+// - A style name carries meaning, not colour. Stroke width and dash come from STROKES; the
+//   renderer chooses the colour. `filled` shapes are painted solid in that colour.
+// - Geometry is already clipped. Renderers must not add clip paths or background masks.
+// - Text is centred vertically on its anchor point. `size` is the font size (em) in millimetres.
+// - Paths use only move, line, cubic Bézier and close, which SVG and jsPDF both support.
+
+import type { Point } from './projection';
+
+export interface Stroke {
+  width: number;
+  /** Dash and gap lengths in millimetres. */
+  dash?: readonly number[];
+}
+
+export const STROKES = {
+  edge: { width: 0.35 },
+  dial: { width: 0.15 },
+  'dial-tick': { width: 0.12 },
+  tropic: { width: 0.2 },
+  horizon: { width: 0.6 },
+  altitude: { width: 0.1 },
+  'altitude-major': { width: 0.22 },
+  azimuth: { width: 0.1 },
+  twilight: { width: 0.2, dash: [1.4, 0.9] },
+  axis: { width: 0.15 },
+  mark: { width: 0.2 },
+  label: { width: 0 },
+  'rete-edge': { width: 0.3 },
+  'rete-equator': { width: 0.15 },
+  'rete-ecliptic': { width: 0.4 },
+  'rete-ecliptic-band': { width: 0.15 },
+  'rete-ecliptic-tick': { width: 0.1 },
+  'rete-zodiac': { width: 0.3 },
+  'rete-constellation': { width: 0.15 },
+  'rete-star': { width: 0 },
+  'rete-label': { width: 0 },
+} as const satisfies Record<string, Stroke>;
+
+export type StyleName = keyof typeof STROKES;
+
+export type PathCommand =
+  | { type: 'move'; to: Point }
+  | { type: 'line'; to: Point }
+  | { type: 'curve'; control1: Point; control2: Point; to: Point }
+  | { type: 'close' };
+
+export interface LinePrimitive {
+  kind: 'line';
+  from: Point;
+  to: Point;
+  style: StyleName;
+}
+
+export interface CirclePrimitive {
+  kind: 'circle';
+  centre: Point;
+  radius: number;
+  style: StyleName;
+  filled?: boolean;
+}
+
+export interface ArcPrimitive {
+  kind: 'arc';
+  centre: Point;
+  radius: number;
+  start: number;
+  /** Anticlockwise, more than 0 and less than 2π. */
+  sweep: number;
+  style: StyleName;
+}
+
+export interface PathPrimitive {
+  kind: 'path';
+  commands: PathCommand[];
+  style: StyleName;
+}
+
+export interface TextPrimitive {
+  kind: 'text';
+  position: Point;
+  text: string;
+  size: number;
+  anchor: 'start' | 'middle' | 'end';
+  /** Anticlockwise rotation around `position`. */
+  rotation: number;
+  style: StyleName;
+}
+
+/** Text that follows a circle, centred on `angle`. `radius` is the middle of the letters. */
+export interface ArcTextPrimitive {
+  kind: 'arc-text';
+  centre: Point;
+  radius: number;
+  angle: number;
+  /** `outward`: letter tops point away from the centre. `inward`: towards it. */
+  orientation: 'outward' | 'inward';
+  text: string;
+  size: number;
+  style: StyleName;
+}
+
+export interface GroupPrimitive {
+  kind: 'group';
+  name: string;
+  /** Anticlockwise rotation of all children around the origin. */
+  rotation: number;
+  children: Primitive[];
+}
+
+export type Primitive =
+  | LinePrimitive
+  | CirclePrimitive
+  | ArcPrimitive
+  | PathPrimitive
+  | TextPrimitive
+  | ArcTextPrimitive
+  | GroupPrimitive;
+
+/** All primitives of a tree that are not groups. Group rotations are NOT applied. */
+export function flatten(primitive: Primitive): Exclude<Primitive, GroupPrimitive>[] {
+  return primitive.kind === 'group' ? primitive.children.flatMap(flatten) : [primitive];
+}
