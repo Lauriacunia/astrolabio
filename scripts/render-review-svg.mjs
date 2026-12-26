@@ -5,6 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 
+import { Body, DefineStar, Equator, Horizon, Observer } from 'astronomy-engine';
+
 registerHooks({
   resolve: (specifier, context, next) => {
     const bare = /^\.{1,2}\/(?!.*\.[a-z]+$)/.test(specifier);
@@ -20,6 +22,8 @@ const { buildFilmRete, starPoint } = await load('film-rete');
 const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
 const { altitudeAt } = await load('projection');
+const { STROKES } = await load('primitives');
+const { BRIGHT_STARS_J2000, rotate } = await load('testing');
 const { toDegrees, toRadians } = await load('constants');
 
 const json = (name) =>
@@ -49,46 +53,35 @@ const instant = clockToUtc({ year: 2027, month: 1, day: 15 }, 21, porto.timeZone
 const turn = siderealAngle(instant, toRadians(porto.longitude));
 const turned = { ...rete, rotation: -turn };
 
-const violet = Object.fromEntries(
-  [
-    'edge',
-    'equator',
-    'ecliptic',
-    'ecliptic-band',
-    'ecliptic-tick',
-    'zodiac',
-    'constellation',
-    'star',
-    'label',
-  ].map((name) => [`rete-${name}`, '#3D2BE0']),
-);
+// Altitudes of five bright stars: read from the drawing, and calculated with astronomy-engine
+// from catalogue positions that are not the ones the drawing uses.
+const observer = new Observer(porto.latitude, porto.longitude, 0);
+const rows = BRIGHT_STARS_J2000.filter((s) => s.name !== 'Vega').map((reference) => {
+  DefineStar(Body.Star1, reference.hours, reference.degrees, 1000);
+  const equator = Equator(Body.Star1, instant, observer, true, true);
+  const calculated = Horizon(instant, observer, equator.ra, equator.dec).altitude;
+  const star = catalogue.stars.find((s) => s.name === reference.name);
+  const read = toDegrees(altitudeAt(rotate(starPoint(star), -turn), latitude));
+  return `${reference.name}: ${read.toFixed(2)}° / ${calculated.toFixed(2)}°`;
+});
+console.log(`UTC ${instant.toISOString()}, sidereal time ${(toDegrees(turn) / 15).toFixed(4)} h`);
+console.log(`Altitude, drawing / calculated:\n${rows.join('\n')}`);
+
+const table = ['Altitude: drawing / calculated', ...rows].map((text, i) => ({
+  kind: 'text',
+  text,
+  position: { x: -95, y: 94 - i * 3.2 },
+  size: 2.3,
+  anchor: 'start',
+  rotation: 0,
+  style: 'rete-label',
+}));
+
+const reteStyles = Object.keys(STROKES).filter((name) => name.startsWith('rete-'));
+const violet = Object.fromEntries(reteStyles.map((name) => [name, '#3D2BE0']));
 const write = (name, elements, colours) =>
   writeFileSync(join(output, name), renderSvg(elements, { size: 192, colours }));
 
 write('porto-front.svg', [front]);
 write('porto-film-rete.svg', [rete]);
-write('porto-overlay-2027-01-15-21h.svg', [front, turned], violet);
-
-console.log(
-  `UTC ${instant.toISOString()}, local sidereal time ${(toDegrees(turn) / 15).toFixed(4)} h`,
-);
-for (const name of [
-  'Sirius',
-  'Capella',
-  'Rigel',
-  'Procyon',
-  'Vega',
-  'Betelgeuse',
-  'Aldebaran',
-  'Polaris',
-]) {
-  const star = catalogue.stars.find((s) => s.name === name);
-  const { x, y } = starPoint(star);
-  const point = {
-    x: x * Math.cos(-turn) - y * Math.sin(-turn),
-    y: x * Math.sin(-turn) + y * Math.cos(-turn),
-  };
-  console.log(
-    `${name.padEnd(11)} x=${point.x.toFixed(2)} y=${point.y.toFixed(2)} altitude read from drawing ${toDegrees(altitudeAt(point, latitude)).toFixed(3)}°`,
-  );
-}
+write('porto-overlay-2027-01-15-21h.svg', [front, turned, ...table], violet);

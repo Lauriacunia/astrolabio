@@ -1,6 +1,7 @@
 # Astrolabe data
 
-Retrieved on 2026-12-25. Both JSON files are UTF-8 without a byte order mark.
+Retrieved on 2026-12-25. Both JSON files are UTF-8 without a byte order mark. They live in
+[src/app/astrolabe/data/](../../src/app/astrolabe/data/), with their TypeScript types in `types.ts`.
 
 ## Sources and licences
 
@@ -23,7 +24,7 @@ No source used here has a share-alike condition. OpenStreetMap (ODbL) was used o
 
 **VizieR note:** the catalogues came from the [CfA mirror](https://vizier.cfa.harvard.edu/viz-bin/VizieR), because CDS was offline. The CDS licence page was offline too. VizieR's rules are reported as free for scientific use with citation, with commercial use depending on the catalogue. Read them before any commercial use.
 
-## municipalities.json
+## [municipalities.json](../../src/app/astrolabe/data/municipalities.json)
 
 An array of 308 objects, sorted by code.
 
@@ -46,7 +47,7 @@ GeoNames is the default source for coordinates. Wikidata replaces it in three ca
 
 GeoNames marks 248 seats as such. The others were matched by name and municipality code. Three needed a manual match: Sousel (listed as "Souzel"), Lajes do Pico ("Lajes") and Corvo ("Vila do Corvo").
 
-## stars.json
+## [stars.json](../../src/app/astrolabe/data/stars.json)
 
 - `epoch`, `equinox`, `frame`, `units`, `source`: metadata for the whole file.
 - `stars`: sorted by right ascension.

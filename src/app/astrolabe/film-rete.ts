@@ -207,7 +207,12 @@ export function buildFilmRete({
       CAPRICORN_RADIUS - 0.5,
     );
     if (!box) continue;
-    obstacles.boxes.push(box);
+    // Padded, so that two labels do not end up touching.
+    obstacles.boxes.push({
+      ...box,
+      halfWidth: box.halfWidth + 0.35,
+      halfHeight: box.halfHeight + 0.2,
+    });
     // A line that could not be avoided is interrupted under the label.
     const margin = { ...box, halfWidth: box.halfWidth + 0.2, halfHeight: box.halfHeight + 0.1 };
     figures = figures.flatMap((segment) => cutSegment(margin, segment));

@@ -3506,7 +3506,9 @@
     },
     {
       "constellation": "CMi",
-      "segments": [[37279, 36188]]
+      "segments": [
+        [37279, 36188]
+      ]
     },
     {
       "constellation": "CMa",
@@ -3602,7 +3604,9 @@
     },
     {
       "constellation": "CVn",
-      "segments": [[63125, 61317]]
+      "segments": [
+        [63125, 61317]
+      ]
     },
     {
       "constellation": "Com",
@@ -3651,7 +3655,9 @@
     },
     {
       "constellation": "Sco",
-      "segments": [[78820, 78401]]
+      "segments": [
+        [78820, 78401]
+      ]
     },
     {
       "constellation": "Oph",
