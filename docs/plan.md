@@ -56,6 +56,8 @@ Option B must stay in one piece when cut. Connect the outer ring, the ecliptic r
 
 The instructions explain why Antares and Fomalhaut are missing: they are visible from Portugal, but lie beyond the edge of the plate.
 
+The back, rule, alidade, throne and paper rete are specified in [parts-spec.md](parts-spec.md), with the names in three languages.
+
 Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings say "actual size, 100 %".
 
 Materials: card, one sheet of transparent film (option A only), glue, scissors or a craft knife, a split pin and some thread. The film must suit the printer: inkjet and laser printers need different types.
