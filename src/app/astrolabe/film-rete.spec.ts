@@ -2,8 +2,18 @@ import { pointOnCircle } from './clip';
 import { CAPRICORN_RADIUS } from './constants';
 import type { Star, StarCatalogue } from './data/types';
 import data from './data/stars.json';
-import { buildFilmRete, starRadius } from './film-rete';
-import { boxCorners, boxesOverlap, boxTouchesDisc, CHARACTER_WIDTH } from './label-placement';
+import { buildFilmRete, starPoint, starRadius } from './film-rete';
+import {
+  boxCorners,
+  boxesOverlap,
+  boxTouchesDisc,
+  CHARACTER_WIDTH,
+  dotGap,
+  LABEL_CLEARANCE,
+  LABEL_GAP,
+  LABEL_LEAD,
+  RIVAL_DOT,
+} from './label-placement';
 import { flatten, type PathCommand, type TextPrimitive } from './primitives';
 import type { Point } from './projection';
 
@@ -79,6 +89,32 @@ describe('film rete', () => {
         labels[i].text,
       ).toEqual([]);
     });
+  });
+
+  it('names every star of the paper rete, including the fainter ones', () => {
+    const names = labels.map((l) => l.text);
+    const paper = catalogue.stars.filter((s) => s.rete.includes('paper')).map((s) => s.name);
+
+    expect(names).toEqual(expect.arrayContaining(['Schedar', 'Alphecca', 'Markab', ...paper]));
+  });
+
+  it('keeps every name too close to its star to be read as another', () => {
+    for (const label of labels) {
+      const star = catalogue.stars.find((s) => s.name === label.text)!;
+      const own = { centre: starPoint(star), radius: starRadius(star.magnitude) };
+      const gap = dotGap(boxOf(label), own);
+
+      expect(gap, label.text).toBeGreaterThanOrEqual(LABEL_CLEARANCE - 1e-9);
+      expect(gap, label.text).toBeLessThanOrEqual(LABEL_GAP + 1e-9);
+      for (const other of catalogue.stars) {
+        const radius = starRadius(other.magnitude);
+        if (other === star || radius < own.radius * RIVAL_DOT) continue;
+        expect(
+          dotGap(boxOf(label), { centre: starPoint(other), radius }),
+          `${label.text} and ${other.name ?? other.designation}`,
+        ).toBeGreaterThanOrEqual(gap + LABEL_LEAD - 1e-9);
+      }
+    }
   });
 
   it('takes the star names from the caller', () => {

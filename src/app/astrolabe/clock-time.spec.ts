@@ -25,6 +25,33 @@ describe('clock time', () => {
     expect(clockToUtc(date, hours, zone).toISOString()).toBe(expected);
   });
 
+  describe.each([
+    // Both changes of 2027 happen at 01:00 UTC. The Azores are one hour behind the others.
+    ['Europe/Lisbon', 1.5],
+    ['Atlantic/Madeira', 1.5],
+    ['Atlantic/Azores', 0.5],
+  ])('at the changes of summer time in %s', (zone, hours) => {
+    const spring = { year: 2027, month: 3, day: 28 };
+    const autumn = { year: 2027, month: 10, day: 31 };
+    const iso = (date: typeof spring, at: number) => clockToUtc(date, at, zone).toISOString();
+
+    it('moves a skipped time forward by the gap', () => {
+      // The clocks skip from `hours − 0.5` to `hours + 0.5`: half past means an hour later.
+      expect(iso(spring, hours)).toBe('2027-03-28T01:30:00.000Z');
+      expect(iso(spring, hours)).toBe(iso(spring, hours + 1));
+    });
+
+    it('takes the first occurrence of a repeated time', () => {
+      expect(iso(autumn, hours)).toBe('2027-10-31T00:30:00.000Z');
+    });
+
+    it('leaves the times around the changes alone', () => {
+      expect(iso(spring, hours - 1)).toBe('2027-03-28T00:30:00.000Z');
+      expect(iso(autumn, hours - 1)).toBe('2027-10-30T23:30:00.000Z');
+      expect(iso(autumn, hours + 1)).toBe('2027-10-31T02:30:00.000Z');
+    });
+  });
+
   it('applies clock = apparent − equation of time − 4 min × longitude + offset', () => {
     const place = { longitude: toRadians(-8.61), timeZone: 'Europe/Lisbon' };
     const { instant, clockHours } = apparentSolarToClock(

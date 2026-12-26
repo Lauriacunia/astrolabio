@@ -31,7 +31,7 @@ export interface FilmReteInput {
   starLabel?: (star: Star) => string | null;
 }
 
-/** Stars at least this bright get a label, if there is room. */
+/** Stars at least this bright, and every star of the paper rete, get a label if there is room. */
 export const LABEL_MAGNITUDE = 2.1;
 
 const BAND_WIDTH = 6.4;
@@ -192,10 +192,12 @@ export function buildFilmRete({
   };
 
   const labels: Primitive[] = [];
-  const brightest = visible
-    .filter((star) => star.magnitude <= LABEL_MAGNITUDE)
-    .sort((a, b) => a.magnitude - b.magnitude);
-  for (const star of brightest) {
+  // The key stars of the paper rete choose their place first, then the others by brightness.
+  const onPaper = (star: Star): number => Number(star.rete.includes('paper'));
+  const named = visible
+    .filter((star) => star.magnitude <= LABEL_MAGNITUDE || onPaper(star))
+    .sort((a, b) => onPaper(b) - onPaper(a) || a.magnitude - b.magnitude);
+  for (const star of named) {
     const text = starLabel(star);
     if (!text) continue;
     const box = placeLabel(

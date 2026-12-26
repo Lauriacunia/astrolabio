@@ -1,5 +1,5 @@
 // Development only: writes review drawings for Porto as SVG files.
-//   node scripts/render-review-svg.mjs <output folder>
+//   node scripts/render-review-svg.mjs <output folder> [pt-PT|es|en]
 // Node strips the TypeScript types itself; the hook below adds the missing ".ts" extensions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -25,14 +25,51 @@ const { altitudeAt } = await load('projection');
 const { STROKES } = await load('primitives');
 const { BRIGHT_STARS_J2000, rotate } = await load('testing');
 const { toDegrees, toRadians } = await load('constants');
+const { formatLatitude } = await load('format');
 
 const json = (name) =>
   JSON.parse(readFileSync(join(import.meta.dirname, astrolabe, 'data', name), 'utf8'));
 const porto = json('municipalities.json').find((m) => m.slug === 'porto');
 const catalogue = json('stars.json');
 
-const output = process.argv[2];
+// Sample labels for the review drawings. The app takes its own from the translations.
+const SAMPLE_LABELS = {
+  'pt-PT': {
+    north: 'N',
+    south: 'S',
+    east: 'E',
+    west: 'O',
+    twilight: 'crepúsculo',
+    equator: 'equador',
+    tropicOfCancer: 'trópico de Câncer',
+    tropicOfCapricorn: 'trópico de Capricórnio',
+  },
+  es: {
+    north: 'N',
+    south: 'S',
+    east: 'E',
+    west: 'O',
+    twilight: 'crepúsculo',
+    equator: 'ecuador',
+    tropicOfCancer: 'trópico de Cáncer',
+    tropicOfCapricorn: 'trópico de Capricornio',
+  },
+  en: {
+    north: 'N',
+    south: 'S',
+    east: 'E',
+    west: 'W',
+    twilight: 'twilight',
+    equator: 'equator',
+    tropicOfCancer: 'Tropic of Cancer',
+    tropicOfCapricorn: 'Tropic of Capricorn',
+  },
+};
+
+const [output, locale = 'pt-PT'] = process.argv.slice(2);
 if (!output) throw new Error('Give an output folder');
+const sample = SAMPLE_LABELS[locale];
+if (!sample) throw new Error(`Unknown locale: ${locale}`);
 mkdirSync(output, { recursive: true });
 
 const latitude = toRadians(porto.latitude);
@@ -40,11 +77,8 @@ const front = buildFront({
   latitude,
   labels: {
     place: porto.name,
-    latitude: `${porto.latitude.toFixed(2)}° N`,
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'W',
+    latitude: formatLatitude(porto.latitude, locale),
+    ...sample,
   },
 });
 const rete = buildFilmRete(catalogue);

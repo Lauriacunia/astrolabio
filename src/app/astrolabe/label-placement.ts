@@ -24,8 +24,16 @@ export interface Obstacles {
 /** Average width of a character as a fraction of the font size, on the generous side. */
 export const CHARACTER_WIDTH = 0.58;
 
-/** Dots at least this large are stars that a nearby label could be taken to name. */
-const NOTABLE_DOT = 0.7;
+/** A label is never closer to the dot it names than this, nor farther than `LABEL_GAP`. */
+export const LABEL_CLEARANCE = 0.15;
+export const LABEL_GAP = 1.8;
+
+/**
+ * Another dot could be taken to be the named one unless it is at least `LABEL_LEAD` farther from
+ * the label, or is small beside it: under `RIVAL_DOT` of its radius.
+ */
+export const LABEL_LEAD = 0.8;
+export const RIVAL_DOT = 0.65;
 
 /** Coordinates of `point` in the frame of the box. */
 function local(box: Box, point: Point): Point {
@@ -126,13 +134,22 @@ export function boxesOverlap(a: Box, b: Box): boolean {
   });
 }
 
+/** Distance from a label to the edge of a dot. */
+export function dotGap(box: Box, dot: Circle): number {
+  return distanceToBox(box, dot.centre) - dot.radius;
+}
+
 /** Directions from the star to try, in degrees from the baseline: the sides first. */
-const DIRECTIONS = [0, 180, 90, 270, 45, 135, 315, 225, 20, 160, 340, 200, 70, 110, 290, 250];
+const DIRECTIONS = [
+  0, 180, 90, 270, 45, 135, 315, 225, 20, 160, 340, 200, 70, 110, 290, 250, 10, 170, 350, 190, 30,
+  150, 330, 210, 55, 125, 305, 235, 80, 100, 280, 260,
+];
 
 /**
- * A free place for a label of `text` next to a dot, or `null` if there is none. The baseline is
- * kept tangent to the circle around the origin, so the label reads upright at the top; where
- * that does not fit, it is turned along the radius.
+ * A free place for a label of `text` next to a dot, or `null` if there is none that cannot be
+ * read as naming another dot. The baseline is kept tangent to the circle around the origin, so
+ * the label reads upright at the top; where that does not fit, it is turned along the radius or
+ * halfway between the two.
  */
 export function placeLabel(
   text: string,
@@ -151,10 +168,11 @@ export function placeLabel(
   let fallback: Box | null = null;
   let fewest = Infinity;
 
-  for (const rotation of [tangent, radial]) {
+  const halfway = (tangent + radial) / 2;
+  for (const rotation of [tangent, radial, halfway, halfway + Math.PI / 2]) {
     const cos = Math.cos(rotation);
     const sin = Math.sin(rotation);
-    for (const gap of [0.4, 1, 1.8, 2.8, 3.8]) {
+    for (const gap of [0.4, 0.7, 1, 1.4, LABEL_GAP]) {
       for (const direction of DIRECTIONS) {
         const dx = Math.cos((direction * Math.PI) / 180);
         const dy = Math.sin((direction * Math.PI) / 180);
@@ -174,17 +192,18 @@ export function placeLabel(
           boxCorners(box).some((p) => Math.hypot(p.x, p.y) > limit) ||
           obstacles.boxes.some((other) => boxesOverlap(box, other)) ||
           obstacles.discs.some((disc) => boxTouchesDisc(box, disc)) ||
-          obstacles.circles.some((circle) => boxCrossesCircle(box, circle)) ||
-          // The label must not look as if it named another star.
-          obstacles.discs.some(
-            (disc) =>
-              disc.radius >= NOTABLE_DOT &&
-              // Not the star itself, nor the centre mark around Polaris.
-              Math.hypot(disc.centre.x - anchor.x, disc.centre.y - anchor.y) >= disc.radius &&
-              distanceToBox(box, disc.centre) - disc.radius <
-                distanceToBox(box, anchor) - dotRadius,
-          );
+          obstacles.circles.some((circle) => boxCrossesCircle(box, circle));
         if (blocked) continue;
+        // The label must not look as if it named another star.
+        const own = dotGap(box, { centre: anchor, radius: dotRadius });
+        const ambiguous = obstacles.discs.some(
+          (disc) =>
+            disc.radius >= dotRadius * RIVAL_DOT &&
+            // Not the star itself, nor the centre mark around Polaris.
+            Math.hypot(disc.centre.x - anchor.x, disc.centre.y - anchor.y) >= disc.radius &&
+            dotGap(box, disc) < own + LABEL_LEAD,
+        );
+        if (own < LABEL_CLEARANCE || own > LABEL_GAP || ambiguous) continue;
         const crossings = obstacles.segments.filter((s) => boxCrossesSegment(box, s)).length;
         if (crossings === 0) return box;
         if (crossings < fewest) {

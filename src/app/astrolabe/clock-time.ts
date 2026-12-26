@@ -59,11 +59,24 @@ const wrapHours = (hours: number): number => ((hours % 24) + 24) % 24;
 /** Longitude as hours of time: 1 h per 15°. */
 const longitudeHours = (longitude: number): number => (longitude * 12) / Math.PI;
 
-/** The instant at which the clocks of `timeZone` show `clockHours` on `date`. */
+/**
+ * The instant at which the clocks of `timeZone` show `clockHours` on `date`.
+ *
+ * At the changes of summer time, the same rule applies in every zone:
+ * - a time that the clocks skip moves forward by the length of the gap (01:30 becomes 02:30);
+ * - a time that happens twice means the first occurrence.
+ */
 export function clockToUtc(date: CalendarDate, clockHours: number, timeZone: string): Date {
   const wallClock = midnightUtc(date) + clockHours * HOUR;
-  const guess = wallClock - utcOffsetHours(new Date(wallClock), timeZone) * HOUR;
-  return new Date(wallClock - utcOffsetHours(new Date(guess), timeZone) * HOUR);
+  // The offsets in force a day before and a day after, so on both sides of any change.
+  const offsetAt = (instant: number): number => utcOffsetHours(new Date(instant), timeZone);
+  const before = offsetAt(wallClock - 24 * HOUR);
+  const after = offsetAt(wallClock + 24 * HOUR);
+  const earlier = wallClock - before * HOUR;
+  const later = wallClock - after * HOUR;
+  // `earlier` also covers both special cases: the first of two, and a skipped time.
+  const onlyLaterExists = offsetAt(earlier) !== before && offsetAt(later) === after;
+  return new Date(onlyLaterExists ? later : earlier);
 }
 
 /** Apparent solar time (what a sundial shows) at a longitude, in hours from 0 to 24. */

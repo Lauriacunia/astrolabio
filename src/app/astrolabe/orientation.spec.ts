@@ -2,14 +2,14 @@ import { Body, DefineStar, Equator, Horizon, HourAngle, Observer } from 'astrono
 
 import { clockToUtc, siderealAngle } from './clock-time';
 import { intersectCircles } from './clip';
-import { toDegrees, toRadians } from './constants';
+import { EQUATOR_RADIUS, toDegrees, toRadians } from './constants';
 import type { StarCatalogue } from './data/types';
 import data from './data/stars.json';
 import { starPoint } from './film-rete';
 import { buildFront } from './front';
 import { flatten, type TextPrimitive } from './primitives';
 import { altitudeAt, altitudeCircle, declinationCircle, pointAt } from './projection';
-import { BRIGHT_STARS_J2000, distance, rotate } from './testing';
+import { BRIGHT_STARS_J2000, distance, horizontalToHourAngle, rotate } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 const PORTO = { latitude: 41.14961, longitude: -8.61099 };
@@ -17,7 +17,7 @@ const latitude = toRadians(PORTO.latitude);
 const longitude = toRadians(PORTO.longitude);
 
 describe('orientation of the plate', () => {
-  const texts = flatten(
+  const elements = flatten(
     buildFront({
       latitude,
       labels: {
@@ -29,14 +29,52 @@ describe('orientation of the plate', () => {
         west: 'west',
       },
     }),
-  ).filter((e): e is TextPrimitive => e.kind === 'text');
+  );
+  const texts = elements.filter((e): e is TextPrimitive => e.kind === 'text');
   const at = (value: string) => texts.find((t) => t.text === value)!.position;
 
   it('has east on the left, west on the right, south at the top and north below', () => {
-    expect(at('east').x).toBeLessThan(-60);
-    expect(at('west').x).toBeGreaterThan(60);
+    expect(at('east').x).toBeLessThan(-50);
+    expect(at('west').x).toBeGreaterThan(50);
     expect(at('south').y).toBeGreaterThan(60);
     expect(at('north').y).toBeLessThan(0);
+  });
+
+  // Azimuth is measured from south, positive towards the west: east is 270°, west is 90°.
+  describe.each([32.65, 37.02, 41.15, 42.1])('at latitude %d°', (degrees) => {
+    const local = toRadians(degrees);
+    const drawing = flatten(
+      buildFront({
+        latitude: local,
+        labels: {
+          place: 'place',
+          latitude: 'lat',
+          north: 'north',
+          south: 'south',
+          east: 'east',
+          west: 'west',
+        },
+      }),
+    );
+    const ticks = drawing.flatMap((e) =>
+      e.kind === 'line' && e.style === 'cardinal-tick' ? [e.from] : [],
+    );
+
+    it.each([
+      ['east', 270],
+      ['west', 90],
+    ])('marks true %s, azimuth %d° from south', (name, azimuth) => {
+      const { declination, hourAngle } = horizontalToHourAngle(0, toRadians(azimuth), local);
+      const radius = EQUATOR_RADIUS * Math.tan((Math.PI / 2 - declination) / 2);
+      const expected = { x: radius * Math.sin(hourAngle), y: radius * Math.cos(hourAngle) };
+      const label = drawing.find((e) => e.kind === 'text' && e.text === name) as TextPrimitive;
+
+      expect(ticks).toHaveLength(2);
+      expect(Math.min(...ticks.map((tick) => distance(tick, expected)))).toBeLessThan(1e-6);
+      expect(distance(label.position, expected)).toBeLessThan(5);
+      // Below the horizon.
+      expect(altitudeAt(label.position, local)).toBeLessThan(0);
+    });
   });
 
   it('has noon at the top and hours running clockwise', () => {

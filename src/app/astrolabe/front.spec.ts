@@ -1,8 +1,17 @@
 import { pointOnCircle } from './clip';
-import { CAPRICORN_RADIUS, MOTHER_RADIUS, toRadians } from './constants';
+import {
+  CAPRICORN_RADIUS,
+  EQUATOR_RADIUS,
+  MOTHER_RADIUS,
+  OBLIQUITY,
+  toDegrees,
+  toRadians,
+} from './constants';
 import { buildFront } from './front';
+import { CHARACTER_WIDTH } from './label-placement';
 import { flatten, STROKES, type Primitive, type StyleName } from './primitives';
-import { altitudeCircle, type Point } from './projection';
+import { altitudeAt, altitudeCircle, declinationCircle, zenith, type Point } from './projection';
+import { distance, horizontalToHourAngle } from './testing';
 
 const labels = {
   place: 'Vila Real de Santo António',
@@ -13,7 +22,7 @@ const labels = {
   west: 'O',
 };
 
-const LATITUDES = [32.65, 37.02, 38.72, 40, 41.15, 43];
+const LATITUDES = [32.65, 37.02, 38.72, 40, 41.15, 42.1, 43];
 
 /** Sample points of a line, arc or circle. */
 function samples(element: Primitive): Point[] {
@@ -93,6 +102,91 @@ describe.each(LATITUDES)('front at %d°', (degrees) => {
     for (const p of twilight.flatMap(samples)) {
       expect(Math.hypot(p.x, p.y - horizon.centre.y)).toBeGreaterThan(horizon.radius);
     }
+  });
+
+  const numbers = elements.flatMap((e) =>
+    e.kind === 'text' && /^\d+$/.test(e.text) && Math.hypot(e.position.x, e.position.y) < 85
+      ? [{ value: Number(e.text), ...e }]
+      : [],
+  );
+
+  it('repeats the altitude numbers south of the zenith, clear of other labels', () => {
+    const south = numbers.filter((n) => n.position.y > zenith(latitude).y);
+
+    expect(south.map((n) => n.value)).toEqual(expect.arrayContaining([40, 50, 60, 70, 80]));
+    for (const n of south) {
+      expect(n.position.x).toBeCloseTo(3.2, 9);
+      expect(toDegrees(altitudeAt(n.position, latitude))).toBeCloseTo(n.value, 6);
+      expect(Math.hypot(n.position.x, n.position.y)).toBeLessThan(CAPRICORN_RADIUS - 1.5);
+      expect(distance(n.position, zenith(latitude))).toBeGreaterThan(2);
+      for (const other of elements) {
+        if (other.kind === 'text' && other.position !== n.position) {
+          expect(distance(n.position, other.position), other.text).toBeGreaterThan(3);
+        }
+      }
+    }
+  });
+
+  it('numbers the azimuths along the horizon, from north through east', () => {
+    // Azimuth numbers are below the horizon; altitude numbers are all above it.
+    const azimuths = numbers.filter((n) => altitudeAt(n.position, latitude) < 0);
+    const values = azimuths.map((n) => n.value);
+
+    expect(values).toEqual(expect.arrayContaining([30, 60, 300, 330]));
+    for (const cardinal of [0, 90, 180, 270]) {
+      expect(values).not.toContain(cardinal);
+    }
+    for (const n of azimuths) {
+      expect(n.value % 30).toBe(0);
+      // Compass azimuth to azimuth from south, positive towards the west.
+      const { declination, hourAngle } = horizontalToHourAngle(
+        0,
+        toRadians(n.value - 180),
+        latitude,
+      );
+      const radius = EQUATOR_RADIUS * Math.tan((Math.PI / 2 - declination) / 2);
+      const expected = { x: radius * Math.sin(hourAngle), y: radius * Math.cos(hourAngle) };
+      expect(distance(n.position, expected), n.text).toBeCloseTo(2.2, 6);
+      // East of the meridian is on the left.
+      expect(Math.sign(n.position.x)).toBe(n.value < 180 ? -1 : 1);
+    }
+  });
+
+  it('writes the optional names beside their curves, below the horizon', () => {
+    const names = {
+      twilight: 'crepúsculo',
+      equator: 'equador',
+      tropicOfCancer: 'trópico de Câncer',
+      tropicOfCapricorn: 'trópico de Capricórnio',
+    };
+    const named = flatten(buildFront({ latitude, labels: { ...labels, ...names } }));
+    const curves = {
+      [names.twilight]: altitudeCircle(toRadians(-18), latitude),
+      [names.equator]: declinationCircle(0),
+      [names.tropicOfCancer]: declinationCircle(OBLIQUITY),
+      [names.tropicOfCapricorn]: declinationCircle(-OBLIQUITY),
+    };
+    const written = named.flatMap((e) => (e.kind === 'arc-text' && e.text in curves ? [e] : []));
+
+    // Every name fits at the latitudes of Portugal, which end below 42.2°.
+    if (degrees < 42.2) {
+      expect(written.map((e) => e.text).sort()).toEqual(Object.values(names).sort());
+    }
+    for (const name of written) {
+      const curve = curves[name.text];
+      expect(name.centre).toEqual(curve.centre);
+      expect(Math.abs(name.radius - curve.radius), name.text).toBeCloseTo(1.6, 6);
+      const span = (name.text.length * name.size * CHARACTER_WIDTH) / name.radius;
+      for (let i = 0; i <= 20; i++) {
+        const point = pointOnCircle(name, name.angle + span * (i / 20 - 0.5));
+        expect(altitudeAt(point, latitude), name.text).toBeLessThan(0);
+        expect(Math.hypot(point.x, point.y)).toBeLessThan(CAPRICORN_RADIUS);
+      }
+    }
+    // Names never cut a line.
+    expect(named.filter((e) => e.kind !== 'arc-text')).toEqual(
+      elements.filter((e) => e.kind !== 'arc-text'),
+    );
   });
 
   it('writes only the given labels and numbers', () => {
