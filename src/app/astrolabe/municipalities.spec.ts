@@ -1,20 +1,13 @@
 // The front for every municipality, not only for sample latitudes, and the longest names in the
 // three languages. Portuguese is used for the sweep: its curve names and cardinals are no shorter.
 
-import { pointOnCircle } from './clip';
 import { CAPRICORN_RADIUS, toRadians } from './constants';
 import { PART_NAMES, type NameLocale } from './data/names';
 import data from './data/municipalities.json';
 import type { Municipality } from './data/types';
 import { formatLatitude } from './format';
 import { buildFront } from './front';
-import {
-  boxCorners,
-  boxCrossesSegment,
-  boxesOverlap,
-  CHARACTER_WIDTH,
-  type Box,
-} from './label-placement';
+import { boxCorners, boxesOverlap } from './label-placement';
 import { buildDiscPage } from './page';
 import {
   flatten,
@@ -23,8 +16,7 @@ import {
   type Primitive,
   type TextPrimitive,
 } from './primitives';
-import type { Point } from './projection';
-import { SAMPLE_PAGE_TEXT, textBoxes } from './testing';
+import { crosses, ink, SAMPLE_PAGE_TEXT, textBoxes } from './testing';
 
 const municipalities = data as Municipality[];
 const LOCALES: NameLocale[] = ['pt-PT', 'es', 'en'];
@@ -49,36 +41,6 @@ const frontFor = (town: Municipality, locale: NameLocale = 'pt-PT') =>
 type Shape = Exclude<Primitive, GroupPrimitive>;
 type Text = TextPrimitive | ArcTextPrimitive;
 const isText = (e: Shape): e is Text => e.kind === 'text' || e.kind === 'arc-text';
-
-/**
- * The room the glyphs take, deliberately smaller than the estimate of `textBoxes`: digits and
- * capitals are about 0.7 em high.
- */
-const ink = (text: Text): Box[] =>
-  textBoxes(text).map((box) => ({
-    ...box,
-    halfWidth: (box.halfWidth * 0.55) / CHARACTER_WIDTH,
-    halfHeight: box.halfHeight * 0.7,
-  }));
-
-/** Whether a line, arc or circle runs through a box. Only the part of a curve near it is split. */
-function crosses(box: Box, element: Shape): boolean {
-  if (element.kind === 'line') return boxCrossesSegment(box, [element.from, element.to]);
-  if (element.kind !== 'arc' && element.kind !== 'circle') return false;
-  const { centre, radius } = element;
-  const reach = Math.hypot(box.halfWidth, box.halfHeight);
-  const away = Math.hypot(box.centre.x - centre.x, box.centre.y - centre.y);
-  if (Math.abs(away - radius) > reach) return false;
-  const [start, sweep] = element.kind === 'arc' ? [element.start, element.sweep] : [0, 2 * Math.PI];
-  const count = Math.ceil((sweep * radius) / 0.5);
-  const at = (i: number): Point => pointOnCircle(element, start + (sweep * i) / count);
-  const near = (p: Point) => Math.hypot(p.x - box.centre.x, p.y - box.centre.y) <= reach + 0.5;
-  for (let i = 0; i < count; i++) {
-    const a = at(i);
-    if (near(a) && boxCrossesSegment(box, [a, at(i + 1)])) return true;
-  }
-  return false;
-}
 
 describe('front of every municipality', () => {
   const problems = {
@@ -129,8 +91,7 @@ describe('front of every municipality', () => {
             problems.texts.push(`${town.name}: ${text.text} and ${texts[j].text}`);
           }
         }
-        // The azimuth 300 has its own test below.
-        if (text.text !== '300' && ink(text).some((b) => elements.some((e) => crosses(b, e)))) {
+        if (ink(text).some((b) => elements.some((e) => crosses(b, e)))) {
           problems.lines.push(`${town.name}: ${text.text}`);
         }
       });
@@ -158,14 +119,12 @@ describe('front of every municipality', () => {
     expect(problems.texts).toEqual([]);
   });
 
-  it('draws no line through a text, the azimuth 300 apart', () => {
+  it('draws no line through a text', () => {
     expect(problems.lines).toEqual([]);
   });
 
-  // BUG (front.ts, `AZIMUTH_TEXT.clear` = 1.55): three digits of size 2.1 reach about 1.75 from
-  // their middle, so the Tropic of Cancer or the equator runs into the last digit at the lower
-  // latitudes. 52 municipalities, up to 0.36 mm, among them Vila do Porto.
-  it.fails('draws no line through the azimuth 300 in Vila do Porto', () => {
+  // Three digits reach the farthest, and Vila do Porto is far south, where this used to fail.
+  it('draws no line through the azimuth 300 in Vila do Porto', () => {
     const elements = frontFor(municipalities.find((m) => m.name === 'Vila do Porto')!);
     const number = elements.filter(isText).find((t) => t.text === '300')!;
 

@@ -11,7 +11,7 @@ import { buildFront } from './front';
 import { CHARACTER_WIDTH } from './label-placement';
 import { flatten, STROKES, type Primitive, type StyleName } from './primitives';
 import { altitudeAt, altitudeCircle, declinationCircle, zenith, type Point } from './projection';
-import { distance, horizontalToHourAngle } from './testing';
+import { crosses, distance, horizontalToHourAngle, ink } from './testing';
 
 const labels = {
   place: 'Vila Real de Santo António',
@@ -96,6 +96,10 @@ describe.each(LATITUDES)('front at %d°', (degrees) => {
         ...points.map((p) => Math.hypot(p.x - element.position.x, p.y - element.position.y)),
       );
       expect(nearest, element.text).toBeGreaterThanOrEqual(element.size * 0.7);
+      // The middle is not enough: nothing may run into any of the glyphs, to the ends.
+      const boxes = ink(element);
+      const through = lines.filter((line) => boxes.some((box) => crosses(box, line)));
+      expect(through, element.text).toEqual([]);
     }
   });
 

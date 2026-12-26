@@ -210,15 +210,15 @@ Same axes, projection and star positions as the film rete. Right ascension 0h is
 
 - The strip directions were chosen to clear all 24 stars and to keep the pointers short.
 - The two rings touch at `(85, 0)`, the place of 270° (0° Capricorn). Beside it, the gap between them is too narrow to cut. The filler closes it wherever it is under 3 mm wide.
-- The graduation, signs and 30° lines are those of the film rete: a 6.4 mm band, with ticks starting on the outer edge.
+- The graduation, signs and 30° lines are those of the film rete: a 6.4 mm band, with ticks starting on the outer edge. The signs are smaller, 3.6 mm, and centred 3.7 mm inside it, so that they stay at least 0.8 mm from every cut.
 - Do not draw the equator or the constellations.
 
 ### Pointers
 
 - A pointer is an isosceles triangle. **Its apex is exactly the star.** Its axis is the shortest line from the star to the edge of its parent part, and the base is centred on the foot of that line.
 - Base width: 4 mm, or 6 mm if the pointer is 10 mm or longer.
-- Extend the base 1 mm into the parent with a rectangle of the same width. On a curved edge the triangle alone would leave a gap.
-- Do not print a dot at the tip, because it would hide the point. Print a thin line along the axis, from the foot to 3 mm before the tip.
+- Extend the base 1 mm into the parent with a rectangle of the same width. On a curved edge the triangle alone would leave a gap. On the hub, which curves sharply, let the sides of the triangle carry straight on for that 1 mm instead, or the rectangle shows as a step.
+- Do not print a dot at the tip, because it would hide the point. Print a thin line along the axis, from the foot to 3 mm before the tip. Leave it out where less than 1 mm of line would remain (Vega, Alkaid, Denebola and Altair).
 
 | Star | Tip | Attached to | Foot | Length | Base |
 | --- | --- | --- | --- | --- | --- |
@@ -255,7 +255,7 @@ These three lie on the ecliptic ring or almost touch it. Build them as follows. 
 
 | Star | Problem | Build it as |
 | --- | --- | --- |
-| Regulus | 0.38 mm inside the graduated edge, so it is on the card itself | A filled dot of 0.3 mm radius on the star, so that it stays inside the edge. Read the plate at the edge beside it: the error is under 0.5° |
+| Regulus | 0.38 mm inside the graduated edge, so it is on the card itself | A filled dot of 0.7 mm radius on the star. A smaller one is lost in the edge line; the 0.32 mm that reaches past the edge is cut off. Read the plate at the edge beside it: the error is under 0.5° |
 | Pollux | On the ring, 1.80 mm from its inner edge | A V-shaped notch cut into the inner edge, 4 mm wide, with its apex on the star. The ring is still 4.6 mm wide there |
 | Hamal | Only 0.94 mm beyond the inner edge | A blunt tooth with its apex on the star |
 

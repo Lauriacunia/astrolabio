@@ -107,15 +107,14 @@ const pointers = POINTERS.map(([name, id, parent, x, y, length, base]) => {
     x: foot.x - into.y * side + into.x * depth,
     y: foot.y + into.x * side + into.y * depth,
   });
-  const corners = [
-    tip,
-    corner(base / 2, 0),
-    corner(base / 2, 1),
-    corner(-base / 2, 1),
-    corner(-base / 2, 0),
-  ];
+  // On the hub the sides carry straight on for the 1 mm, so that they leave no step.
+  const wide = (base / 2) * ((reach + 1) / reach);
+  const corners =
+    parent === 'hub'
+      ? [tip, corner(wide, 1), corner(-wide, 1)]
+      : [tip, corner(base / 2, 0), corner(base / 2, 1), corner(-base / 2, 1), corner(-base / 2, 0)];
   // What shows of the pointer: the rest of its shape is hidden inside the parent.
-  const triangle = [tip, corners[4], corners[1]];
+  const triangle = [tip, corner(-base / 2, 0), corner(base / 2, 0)];
   return { name, id, parent, table: { x, y, length, base }, tip, foot, reach, corners, triangle };
 });
 
@@ -310,13 +309,28 @@ describe('paper rete', () => {
     }
   });
 
-  it('prints the Regulus dot on the star, inside the graduated edge', () => {
+  it('runs the sides of Mirfak straight into the hub, with no step', () => {
+    const tip = starAt(15863);
+    const sides = lines.filter(
+      (l) => l.style === 'edge' && [l.from, l.to].some((end) => distance(end, tip) <= 0.001),
+    );
+
+    expect(sides).toHaveLength(2);
+    for (const { from, to } of sides) {
+      const far = distance(from, tip) <= 0.001 ? to : from;
+      expect(distance(far, ORIGIN)).toBeCloseTo(8, 3);
+    }
+  });
+
+  it('prints the Regulus dot on the star, big enough to show beside the edge', () => {
     const dots = elements.flatMap((e) => (e.kind === 'circle' && e.filled ? [e] : []));
 
     expect(dots).toHaveLength(1);
     expect(distance(dots[0].centre, starAt(REGULUS))).toBeLessThanOrEqual(0.001);
-    expect(dots[0].radius).toBe(0.3);
-    expect(fromCentre(dots[0].centre) + dots[0].radius).toBeLessThan(OUTER_EDGE);
+    expect(dots[0].radius).toBe(0.7);
+    // The star is inside the card, and only a sliver of the dot is lost beyond the edge.
+    expect(fromCentre(dots[0].centre)).toBeLessThan(OUTER_EDGE);
+    expect(fromCentre(dots[0].centre) + dots[0].radius).toBeLessThan(OUTER_EDGE + 0.35);
     // No pointer and no notch for it.
     expect(ends.filter((end) => distance(end, dots[0].centre) < 1)).toEqual([]);
   });
@@ -507,8 +521,12 @@ describe('paper rete', () => {
     const axes = marks.filter((m) => isCard(m.from));
     const pin = axes.filter((m) => Math.hypot(m.from.x, m.from.y) < 1);
     expect(pin).toHaveLength(2);
-    expect(axes).toHaveLength(pointers.length + pin.length);
-    for (const { name, tip, foot, reach } of pointers) {
+    // Under 1 mm of axis would be left on these, so they have none.
+    const bare = pointers.filter((p) => p.reach < 4).map((p) => p.name);
+    expect(bare.sort()).toEqual(['Alkaid', 'Altair', 'Denebola', 'Vega']);
+    const lined = pointers.filter((p) => !bare.includes(p.name));
+    expect(axes).toHaveLength(lined.length + pin.length);
+    for (const { name, tip, foot, reach } of lined) {
       const axis = axes.find((m) => distance(m.from, foot) <= 0.001)!;
       expect(axis, name).toBeDefined();
       expect(distance(axis.to, tip), name).toBeCloseTo(3, 3);
@@ -583,6 +601,20 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('paper rete names in %s', (
       const toNotch = points.flatMap((p) => sides.map(([a, b]) => segmentDistance(p, a, b)));
       expect(Math.min(...toNotch), `sign ${i}`).toBeGreaterThan(0.3);
     });
+  });
+
+  it('keeps the signs well inside the cut edges', () => {
+    const cut = cutPoints(0.05);
+    const closest = strokes.map((points) => {
+      // A sign is under 6 mm across, so no nearer cut can be farther than this from its start.
+      const near = cut.filter((q) => distance(q, points[0]) < 10);
+      return points.reduce(
+        (least, p) => near.reduce((d, q) => Math.min(d, distance(p, q)), least),
+        Infinity,
+      );
+    });
+
+    expect(Math.min(...closest)).toBeGreaterThanOrEqual(0.8);
   });
 
   it('reads every name the right way up', () => {

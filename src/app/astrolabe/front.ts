@@ -61,7 +61,9 @@ const CARDINAL_OFFSET = 3.2;
 const CARDINAL_TICK = 2;
 
 /** `offset` is the distance below the horizon. */
-const AZIMUTH_TEXT = { size: 2.1, clear: 1.55, offset: 2.2 };
+const AZIMUTH_TEXT = { size: 2.1, offset: 2.2 };
+/** Radius kept free around an azimuth: three digits reach farther than two. */
+const azimuthClear = (compass: number): number => (compass < 100 ? 1.55 : 2);
 const CURVE_NAME_SIZE = 2;
 
 const PLACE_TEXT = { radius: 74, size: 4.6 };
@@ -216,9 +218,10 @@ function azimuthNumbers(
       y: point.y + AZIMUTH_TEXT.offset * Math.sin(out),
     };
     // Tropics and the equator are interrupted under a number, as under altitude numbers.
-    if (isFree({ centre: position, radius: AZIMUTH_TEXT.clear }, taken, [])) {
+    const clear = azimuthClear(compass);
+    if (isFree({ centre: position, radius: clear }, taken, [])) {
       // Letter tops towards the sky.
-      place(String(compass), position, AZIMUTH_TEXT.size, AZIMUTH_TEXT.clear, out + Math.PI / 2);
+      place(String(compass), position, AZIMUTH_TEXT.size, clear, out + Math.PI / 2);
     }
   }
 }

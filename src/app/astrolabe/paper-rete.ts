@@ -22,7 +22,15 @@ import type {
   TextPrimitive,
 } from './primitives';
 import { ORIGIN, eclipticCircle, type Circle, type Point } from './projection';
-import { annulus, disc, polygon, unionOutline, type Edge, type Region } from './union';
+import {
+  annulus,
+  disc,
+  distanceToEdge,
+  polygon,
+  unionOutline,
+  type Edge,
+  type Region,
+} from './union';
 
 export interface PaperReteInput {
   /** The catalogue: only the stars of the paper rete are used. */
@@ -98,10 +106,17 @@ const WIDE_FROM_LENGTH = 10;
 const OVERLAP = 1;
 /** The printed axis stops this far from the tip. */
 const AXIS_GAP = 3;
+/** An axis shorter than this looks like a stray mark, and is left out. */
+const SHORTEST_AXIS = 1;
 
 const NOTCH_WIDTH = 4;
-/** Radius of the dot for the star on the ecliptic ring: it stays inside the edge. */
-const DOT_RADIUS = 0.3;
+/**
+ * Radius of the dot for the star on the ecliptic ring. Big enough to show beside the edge line:
+ * it reaches 0.32 past the edge, which is cut off with the waste.
+ */
+const DOT_RADIUS = 0.7;
+/** Signs on this narrow card: smaller than on the film, and well inside both cut edges. */
+const SIGN_PLACE = { depth: 3.7, halfSize: 1.8 };
 
 const NAME_SIZE = 2.2;
 /** Radius of the names on the outer ring and in the hub. */
@@ -111,8 +126,11 @@ const BAND_NAME_SIZE = 2;
 /** Names on the ecliptic ring are centred this far inside its outer edge. */
 const BAND_NAME_DEPTH = 4.4;
 const POLLUX_NAME_GAP = 1;
-/** Signs keep this far from a name where they can. */
-const SIGN_PADDING = 0.05;
+/**
+ * Signs keep this far from a name where they can. It also covers how far a curved name leaves the
+ * straight box it is measured by.
+ */
+const SIGN_PADDING = 0.3;
 /** Much finer than on the film: between Regulus and Denebola there is hardly room for Virgo. */
 const SIGN_STEP = 0.1;
 const REGULUS_NAME_GAP = 1;
@@ -212,22 +230,26 @@ function foot(star: Point, parent: Parent): Point {
   }
 }
 
-/** An isosceles triangle with its apex on the star, carried into the parent by a rectangle. */
+/**
+ * An isosceles triangle with its apex on the star, carried into the parent by a rectangle. On the
+ * small hub a rectangle would leave a step at each side of the base, so there the sides of the
+ * triangle carry straight on.
+ */
 function pointerShape(tip: Point, parent: Parent): { region: Region; axis: Primitive[] } {
   const base = foot(tip, parent);
   const length = Math.hypot(base.x - tip.x, base.y - tip.y);
   const into = unit(tip, base);
   const half = (length >= WIDE_FROM_LENGTH ? WIDE_BASE : NARROW_BASE) / 2;
   const [left, right] = [half, -half].map((side) => along(base, normal(into), side));
-  const region = polygon([
-    tip,
-    left,
-    along(left, into, OVERLAP),
-    along(right, into, OVERLAP),
-    right,
-  ]);
+  const carriedOn = (corner: Point): Point =>
+    along(tip, { x: corner.x - tip.x, y: corner.y - tip.y }, (length + OVERLAP) / length);
+  const region = polygon(
+    parent === 'hub'
+      ? [tip, carriedOn(left), carriedOn(right)]
+      : [tip, left, along(left, into, OVERLAP), along(right, into, OVERLAP), right],
+  );
   const axis: Primitive[] =
-    length > AXIS_GAP
+    length - AXIS_GAP >= SHORTEST_AXIS
       ? [{ kind: 'line', from: base, to: along(tip, into, AXIS_GAP), style: 'mark' }]
       : [];
   return { region, axis };
@@ -341,8 +363,8 @@ function strokePoints(commands: readonly PathCommand[]): Point[] {
     const from = pen;
     pen = command.to;
     if (command.type === 'move') continue;
-    for (let i = 0; i <= 12; i++) {
-      const t = i / 12;
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
       const u = 1 - t;
       const mix = (a: number, b: number, c: number, d: number): number =>
         u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d;
@@ -368,25 +390,6 @@ function cutUnder(line: Primitive, names: readonly Box[]): Primitive[] {
       [[line.from, line.to]],
     )
     .map(([from, to]) => ({ ...line, from, to }));
-}
-
-function distanceToEdge(p: Point, edge: Edge): number {
-  const distance = (q: Point): number => Math.hypot(p.x - q.x, p.y - q.y);
-  if (edge.kind === 'segment') {
-    const dx = edge.to.x - edge.from.x;
-    const dy = edge.to.y - edge.from.y;
-    const t = ((p.x - edge.from.x) * dx + (p.y - edge.from.y) * dy) / (dx * dx + dy * dy);
-    return distance(along(edge.from, { x: dx, y: dy }, Math.max(0, Math.min(1, t))));
-  }
-  const { circle, start, sweep } = edge;
-  const turned = angleFrom(circle.centre, p) - start;
-  const onArc = ((turned % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) <= sweep;
-  return onArc
-    ? Math.abs(distance(circle.centre) - circle.radius)
-    : Math.min(
-        distance(pointOnCircle(circle, start)),
-        distance(pointOnCircle(circle, start + sweep)),
-      );
 }
 
 /** A small × on each point of a grid that is well inside an area to cut out. */
@@ -473,16 +476,20 @@ export function buildPaperRete({
   const bandNames = names.flatMap((name) =>
     name.kind === 'arc-text' && name.centre === ECLIPTIC.centre ? [bandNameBox(name)] : [],
   );
-  const signs = zodiacSigns((box, drawing) => {
-    // How much of the drawing runs into names; the dot and the notch weigh more than any of it.
-    const onNames = strokePoints(drawing).filter((p) =>
-      bandNames.some((name) => boxCrossesSegment(name, [p, p])),
-    ).length;
-    const onCard =
-      dots.filter((d) => boxTouchesDisc(box, { ...d, radius: d.radius + 0.3 })).length +
-      notchSides.filter((side) => boxCrossesSegment(box, side)).length;
-    return onCard * 1e6 + onNames;
-  }, SIGN_STEP);
+  const signs = zodiacSigns(
+    (box, drawing) => {
+      // How much of the drawing runs into names; the dot and the notch weigh more than any of it.
+      const onNames = strokePoints(drawing).filter((p) =>
+        bandNames.some((name) => boxCrossesSegment(name, [p, p])),
+      ).length;
+      const onCard =
+        dots.filter((d) => boxTouchesDisc(box, { ...d, radius: d.radius + 0.3 })).length +
+        notchSides.filter((side) => boxCrossesSegment(box, side)).length;
+      return onCard * 1e6 + onNames;
+    },
+    SIGN_STEP,
+    SIGN_PLACE,
+  );
 
   const outline = unionOutline(parts, cuts);
 

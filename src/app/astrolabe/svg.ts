@@ -38,14 +38,32 @@ function pathData(commands: readonly PathCommand[]): string {
 }
 
 /** SVG arc from one angle to another. A positive sweep is anticlockwise on screen. */
-function arcData(centre: Point, radius: number, start: number, sweep: number): string {
+function arcData(
+  centre: Point,
+  radius: number,
+  start: number,
+  sweep: number,
+  halfTurn = false,
+): string {
   const at = (angle: number): Point => ({
     x: centre.x + radius * Math.cos(angle),
     y: centre.y + radius * Math.sin(angle),
   });
   const large = Math.abs(sweep) > Math.PI ? 1 : 0;
   const clockwise = sweep < 0 ? 1 : 0;
-  return `M ${xy(at(start))} A ${number(radius)} ${number(radius)} 0 ${large} ${clockwise} ${xy(at(start + sweep))}`;
+  const [from, to] = [at(start), at(start + sweep)];
+  let written = number(radius);
+  if (halfTurn) {
+    // Rounding can leave the ends a little closer than the diameter, and the centre of such an
+    // arc then moves by tenths of a millimetre. A radius no longer than half the written chord
+    // is scaled up by SVG to exactly that, which keeps the centre in place.
+    const chord = Math.hypot(
+      Number(number(to.x)) - Number(number(from.x)),
+      Number(number(to.y)) - Number(number(from.y)),
+    );
+    written = number(Math.min(Number(written), Math.floor(chord * 500 + 1e-6) / 1000));
+  }
+  return `M ${xy(from)} A ${written} ${written} 0 ${large} ${clockwise} ${xy(to)}`;
 }
 
 export function renderSvg(
@@ -89,6 +107,7 @@ export function renderSvg(
           element.radius,
           element.angle - (direction * Math.PI) / 2,
           direction * Math.PI,
+          true,
         );
         return `<path id="${id}" d="${data}" fill="none"/><text font-size="${element.size}" text-anchor="middle" dominant-baseline="central" ${paint(element.style, true)}><textPath href="#${id}" startOffset="50%">${escape(element.text)}</textPath></text>`;
       }

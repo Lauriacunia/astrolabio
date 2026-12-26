@@ -145,15 +145,12 @@ describe('outline of joined shapes', () => {
     expect(unionOutline([box(0, -10, 20, 10), disc(circle(10, 5, 5))])).toHaveLength(4);
   });
 
-  // BUG (union.ts, `lineMeetsCircle` returns nothing for a tangent, and `pieces` then tests only
-  // the middle of the full circle, which is the point of tangency): the whole circle is kept, as a
-  // cut across the inside of the card.
-  it.fails('drops a disc that touches the inside of a box at its left', () => {
+  // The middle of the whole circle is the point of contact, where a single test goes wrong.
+  it('drops a disc that touches the inside of a box at its left', () => {
     expect(unionOutline([box(0, -10, 20, 10), disc(circle(5, 0, 5))])).toHaveLength(4);
   });
 
-  // BUG (union.ts, the same cause through `intersectCircles`, which loses a tangency to rounding).
-  it.fails('drops a disc that touches the inside of a disc at its left', () => {
+  it('drops a disc that touches the inside of a disc at its left', () => {
     const [outer, inner] = [37.3589, 6.1927];
     const outline = unionOutline([
       disc(circle(0.3, 0.7, outer)),
@@ -163,9 +160,7 @@ describe('outline of joined shapes', () => {
     expect(outline).toHaveLength(1);
   });
 
-  // LIMITATION (union.ts keeps both copies of a shared boundary; only paper-rete.ts avoids it, by
-  // overlapping its shapes): a line is cut across the inside of the joined card.
-  it.fails('draws no line along the side that two boxes share', () => {
+  it('draws no line along the side that two boxes share', () => {
     const parts = [box(-5, -3, 0, 3), box(0, -3, 5, 3)];
     const inner = unionOutline(parts).filter((e) => {
       const middle = pointOnEdge(e, 0.5);
@@ -173,5 +168,18 @@ describe('outline of joined shapes', () => {
     });
 
     expect(inner).toEqual([]);
+  });
+
+  it.each<[string, Region[], Region[], number]>([
+    ['two boxes that share part of a side', [box(-5, -3, 0, 3), box(0, -2, 5, 4)], [], 8],
+    ['two boxes flush along the top', [box(-5, -3, 1, 3), box(-1, -2, 5, 3)], [], 7],
+    ['a cut flush with the side of a part', [box(-5, -5, 5, 5)], [box(0, -2, 5, 2)], 8],
+    ['the same disc twice', [disc(circle(1, 2, 3)), disc(circle(1, 2, 3))], [], 1],
+  ])('draws each boundary of %s once, and only beside the card', (_, parts, cuts, edges) => {
+    const outline = unionOutline(parts, cuts);
+
+    expect(outline).toHaveLength(edges);
+    expect(looseEnds(outline)).toEqual([]);
+    expect(disagreements(parts, cuts)).toEqual([]);
   });
 });

@@ -117,6 +117,32 @@ describe('SVG arcs', () => {
   );
 });
 
+describe('SVG text paths', () => {
+  it('keep the centre of the circle, whatever the rounding of their ends', () => {
+    let farthest = 0;
+    for (let step = 0; step < 360; step++) {
+      const d = parse([
+        {
+          kind: 'arc-text',
+          centre: { x: 0, y: 0 },
+          radius: 74,
+          angle: toRadians(step + 0.137),
+          orientation: 'outward',
+          text: 'Porto',
+          size: 4,
+          style: 'label',
+        },
+      ])
+        .querySelector('path')!
+        .getAttribute('d')!;
+      const drawn = arcCentre(d);
+      farthest = Math.max(farthest, Math.hypot(drawn.x, drawn.y));
+    }
+
+    expect(farthest).toBeLessThan(0.002);
+  });
+});
+
 describe('SVG of a whole front', () => {
   const place = `Vila <Nova> de "São João" & d'Além ]]> &amp;`;
   const front = buildFront({
@@ -172,9 +198,8 @@ describe('a circle that only touches what clips it', () => {
     expect(shown(0).tagName).toBe('circle');
   });
 
-  // BUG (clip.ts `clipCircle`, shapes.ts `clippedCircle`): the sweep is 2π less one rounding
-  // step, so an arc is written whose two ends are the same point. SVG draws nothing for it.
-  it.fails('is drawn whole whatever the direction of the point of contact', () => {
+  // At this angle the sweep used to be 2π less one rounding step, which SVG draws as nothing.
+  it('is drawn whole whatever the direction of the point of contact', () => {
     const element = shown(1025 * 0.0031);
     const [x1, y1, , , , , , x2, y2] =
       (element.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];

@@ -1,6 +1,6 @@
 // The exact outline of several shapes joined together, with other shapes cut out of them. Every
 // boundary is a segment or an arc: each one is split where it meets the boundary of another shape,
-// and a piece is kept when nothing else covers it.
+// and a piece is kept when there is card on one side of it and none on the other.
 
 import { intersectCircles, pointOnCircle } from './clip';
 import type { Circle, Point } from './projection';
@@ -16,8 +16,15 @@ export interface Region {
 }
 
 const FULL_TURN = 2 * Math.PI;
-/** A point this close to the boundary of a shape is not inside it. */
+/** A point this close to the boundary of a shape is on it, not inside it. */
 const DEPTH = 1e-7;
+/** How far to each side of a boundary the card is looked for. */
+const SIDE_STEP = 1e-6;
+/**
+ * Where a piece is looked at, from 0 to 1. Where it touches another shape at one of these points
+ * the answer there is wrong, so the other two decide.
+ */
+const PROBES = [0.5, 0.21, 0.79];
 /** Shorter pieces are rounding errors where two boundaries touch. */
 const SHORTEST_PIECE = 1e-4;
 
@@ -118,8 +125,33 @@ function parameter(edge: Edge, p: Point): number {
   return turn(angleTo(edge.circle.centre, p) - edge.start) / edge.sweep;
 }
 
-/** The pieces of an edge, split at `others`, whose middle satisfies `keep`. */
-function pieces(edge: Edge, others: readonly Edge[], keep: (middle: Point) => boolean): Edge[] {
+export function distanceToEdge(p: Point, edge: Edge): number {
+  if (edge.kind === 'segment') {
+    const t = Math.max(0, Math.min(1, parameter(edge, p)));
+    return length(p, pointOnEdge(edge, t));
+  }
+  const { circle, start, sweep } = edge;
+  return turn(angleTo(circle.centre, p) - start) <= sweep
+    ? Math.abs(length(circle.centre, p) - circle.radius)
+    : Math.min(length(p, pointOnEdge(edge, 0)), length(p, pointOnEdge(edge, 1)));
+}
+
+/** Unit normal of an edge at `t`. */
+function normalAt(edge: Edge, t: number): Point {
+  if (edge.kind === 'arc') {
+    const angle = edge.start + edge.sweep * t;
+    return { x: Math.cos(angle), y: Math.sin(angle) };
+  }
+  const size = length(edge.from, edge.to);
+  return { x: (edge.from.y - edge.to.y) / size, y: (edge.to.x - edge.from.x) / size };
+}
+
+/** The pieces of an edge, split at `others`, that satisfy `keep` at most of the probes. */
+function pieces(
+  edge: Edge,
+  others: readonly Edge[],
+  keep: (point: Point, normal: Point) => boolean,
+): Edge[] {
   const cuts = [
     0,
     1,
@@ -129,14 +161,17 @@ function pieces(edge: Edge, others: readonly Edge[], keep: (middle: Point) => bo
       .filter((t) => t > 0 && t < 1),
   ].sort((a, b) => a - b);
 
+  const size =
+    edge.kind === 'segment' ? length(edge.from, edge.to) : edge.circle.radius * edge.sweep;
   const spans: [number, number][] = [];
   for (let i = 1; i < cuts.length; i++) {
     const [start, end] = [cuts[i - 1], cuts[i]];
-    const size =
-      edge.kind === 'segment' ? length(edge.from, edge.to) : edge.circle.radius * edge.sweep;
-    if ((end - start) * size < SHORTEST_PIECE || !keep(pointOnEdge(edge, (start + end) / 2))) {
-      continue;
-    }
+    if ((end - start) * size < SHORTEST_PIECE) continue;
+    const votes = PROBES.filter((probe) => {
+      const t = start + (end - start) * probe;
+      return keep(pointOnEdge(edge, t), normalAt(edge, t));
+    }).length;
+    if (2 * votes < PROBES.length) continue;
     const previous = spans.at(-1);
     if (previous && (start - previous[1]) * size < SHORTEST_PIECE) {
       previous[1] = end;
@@ -174,14 +209,20 @@ function pieces(edge: Edge, others: readonly Edge[], keep: (middle: Point) => bo
 /** The boundary of the union of `parts` with every one of `cuts` taken away from it. */
 export function unionOutline(parts: readonly Region[], cuts: readonly Region[] = []): Edge[] {
   const all = [...parts, ...cuts];
-  const inside = (regions: readonly Region[], point: Point, except: Region): boolean =>
-    regions.some((region) => region !== except && region.depth(point) > DEPTH);
+  const covers = (regions: readonly Region[], point: Point): boolean =>
+    regions.some((region) => region.depth(point) > DEPTH);
+  const isCard = (point: Point): boolean => covers(parts, point) && !covers(cuts, point);
+  const edges = all.flatMap((region) => region.edges.map((edge) => ({ region, edge })));
 
-  return all.flatMap((region) => {
-    const others = all.filter((other) => other !== region).flatMap((other) => other.edges);
-    const isCut = cuts.includes(region);
-    return region.edges.flatMap((edge) =>
-      pieces(edge, others, (p) => !inside(cuts, p, region) && inside(parts, p, region) === isCut),
-    );
+  return edges.flatMap(({ region, edge }, index) => {
+    const others = edges.filter((other) => other.region !== region).map((other) => other.edge);
+    // A boundary that two shapes share is drawn once, by the first of them.
+    const earlier = edges.slice(0, index).filter((other) => other.region !== region);
+    return pieces(edge, others, (p, normal) => {
+      const [left, right] = [SIDE_STEP, -SIDE_STEP].map((step) =>
+        isCard({ x: p.x + normal.x * step, y: p.y + normal.y * step }),
+      );
+      return left !== right && !earlier.some((other) => distanceToEdge(p, other.edge) <= DEPTH);
+    });
   });
 }

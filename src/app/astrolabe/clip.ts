@@ -16,6 +16,11 @@ export interface ArcSpan {
 
 const FULL_TURN = 2 * Math.PI;
 const TOLERANCE = 1e-9;
+/**
+ * Millimetres. An arc that misses less than this of its circle is the whole circle: it comes from
+ * a circle that only touches another, and SVG would draw nothing between two ends so close.
+ */
+const CLOSED_GAP = 0.002;
 
 export const inside = (circle: Circle): Constraint => ({ circle, keep: 'inside' });
 export const outside = (circle: Circle): Constraint => ({ circle, keep: 'outside' });
@@ -91,7 +96,10 @@ export function clipCircle(circle: Circle, constraints: readonly Constraint[]): 
     last.sweep += first.sweep;
     spans.shift();
   }
-  return spans;
+  return spans.map(({ start, sweep }) => ({
+    start,
+    sweep: (FULL_TURN - sweep) * circle.radius < CLOSED_GAP ? FULL_TURN : sweep,
+  }));
 }
 
 /** Parts of the segment from `from` to `to` that satisfy every constraint. */

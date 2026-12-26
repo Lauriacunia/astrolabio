@@ -1,8 +1,9 @@
 // Helpers for the specs of this folder. Spherical astronomy written out directly, so that the
 // drawing is compared with something that does not use the projection functions.
 
-import { CHARACTER_WIDTH, type Box } from './label-placement';
-import type { ArcTextPrimitive, TextPrimitive } from './primitives';
+import { pointOnCircle } from './clip';
+import { boxCrossesSegment, CHARACTER_WIDTH, type Box } from './label-placement';
+import type { ArcTextPrimitive, Primitive, TextPrimitive } from './primitives';
 import type { Point } from './projection';
 
 /** Equatorial coordinates of a point of the sky, from altitude and azimuth (south through west). */
@@ -155,3 +156,33 @@ export const SAMPLE_PAGE_TEXT = {
     },
   },
 };
+
+/**
+ * The room the glyphs take, deliberately smaller than the estimate of `textBoxes`: digits and
+ * capitals are about 0.7 em high.
+ */
+export const ink = (text: TextPrimitive | ArcTextPrimitive): Box[] =>
+  textBoxes(text).map((box) => ({
+    ...box,
+    halfWidth: (box.halfWidth * 0.55) / CHARACTER_WIDTH,
+    halfHeight: box.halfHeight * 0.7,
+  }));
+
+/** Whether a line, arc or circle runs through a box. Only the part of a curve near it is split. */
+export function crosses(box: Box, element: Primitive): boolean {
+  if (element.kind === 'line') return boxCrossesSegment(box, [element.from, element.to]);
+  if (element.kind !== 'arc' && element.kind !== 'circle') return false;
+  const { centre, radius } = element;
+  const reach = Math.hypot(box.halfWidth, box.halfHeight);
+  const away = Math.hypot(box.centre.x - centre.x, box.centre.y - centre.y);
+  if (Math.abs(away - radius) > reach) return false;
+  const [start, sweep] = element.kind === 'arc' ? [element.start, element.sweep] : [0, 2 * Math.PI];
+  const count = Math.ceil((sweep * radius) / 0.5);
+  const at = (i: number): Point => pointOnCircle(element, start + (sweep * i) / count);
+  const near = (p: Point) => Math.hypot(p.x - box.centre.x, p.y - box.centre.y) <= reach + 0.5;
+  for (let i = 0; i < count; i++) {
+    const a = at(i);
+    if (near(a) && boxCrossesSegment(box, [a, at(i + 1)])) return true;
+  }
+  return false;
+}

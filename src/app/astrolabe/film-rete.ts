@@ -84,6 +84,8 @@ export function eclipticTicks(): Primitive[] {
 export function zodiacSigns(
   obstacles: (box: Box, drawing: PathCommand[]) => number,
   step = 1,
+  /** How far inside the ecliptic the middle of a sign is, and half the side of its box. */
+  { depth, halfSize } = { depth: BAND_WIDTH * 0.62, halfSize: SIGN_HALF_SIZE },
 ): {
   elements: Primitive[];
   boxes: Box[];
@@ -95,15 +97,15 @@ export function zodiacSigns(
       // The middle first, then either side of it in turn, from 4° to 26° into the sign.
       i % 2 ? 15 - ((i + 1) / 2) * step : 15 + (i / 2) * step,
     ).map((offset) => {
-      const centre = eclipticPoint((index * 30 + offset) * DEGREE, BAND_WIDTH * 0.62);
+      const centre = eclipticPoint((index * 30 + offset) * DEGREE, depth);
       const box: Box = {
         centre,
-        halfWidth: SIGN_HALF_SIZE,
-        halfHeight: SIGN_HALF_SIZE,
+        halfWidth: halfSize,
+        halfHeight: halfSize,
         // Tops point away from the centre of the ecliptic.
         rotation: Math.atan2(centre.y - circle.centre.y, centre.x - circle.centre.x) - Math.PI / 2,
       };
-      const commands = placeSign(sign, centre, SIGN_HALF_SIZE, box.rotation);
+      const commands = placeSign(sign, centre, halfSize, box.rotation);
       return { box, commands, inTheWay: obstacles(box, commands) };
     });
     const best = candidates.reduce((best, c) => (c.inTheWay < best.inTheWay ? c : best));
