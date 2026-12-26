@@ -1,8 +1,9 @@
 import { pointOnCircle } from './clip';
 import { CAPRICORN_RADIUS } from './constants';
+import { STAR_NAMES } from './data/names';
 import type { Star, StarCatalogue } from './data/types';
 import data from './data/stars.json';
-import { buildFilmRete, starPoint, starRadius } from './film-rete';
+import { LABEL_MAGNITUDE, buildFilmRete, starPoint, starRadius } from './film-rete';
 import {
   boxCorners,
   boxesOverlap,
@@ -12,7 +13,6 @@ import {
   LABEL_CLEARANCE,
   LABEL_GAP,
   LABEL_LEAD,
-  RIVAL_DOT,
 } from './label-placement';
 import { flatten, type PathCommand, type TextPrimitive } from './primitives';
 import type { Point } from './projection';
@@ -98,24 +98,58 @@ describe('film rete', () => {
     expect(names).toEqual(expect.arrayContaining(['Schedar', 'Alphecca', 'Markab', ...paper]));
   });
 
-  it('keeps every name too close to its star to be read as another', () => {
-    for (const label of labels) {
-      const star = catalogue.stars.find((s) => s.name === label.text)!;
-      const own = { centre: starPoint(star), radius: starRadius(star.magnitude) };
-      const gap = dotGap(boxOf(label), own);
+  it.each(['pt-PT', 'es', 'en'] as const)(
+    'writes each name clearly nearer its own star than any other, in %s',
+    (locale) => {
+      const written = flatten(
+        buildFilmRete({ ...catalogue, starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name }),
+      ).flatMap((e) => (e.kind === 'text' ? [e] : []));
+      const report: string[] = [];
+      const named = new Set<number>();
 
-      expect(gap, label.text).toBeGreaterThanOrEqual(LABEL_CLEARANCE - 1e-9);
-      expect(gap, label.text).toBeLessThanOrEqual(LABEL_GAP + 1e-9);
-      for (const other of catalogue.stars) {
-        const radius = starRadius(other.magnitude);
-        if (other === star || radius < own.radius * RIVAL_DOT) continue;
-        expect(
-          dotGap(boxOf(label), { centre: starPoint(other), radius }),
-          `${label.text} and ${other.name ?? other.designation}`,
-        ).toBeGreaterThanOrEqual(gap + LABEL_LEAD - 1e-9);
+      for (const label of written) {
+        const star = catalogue.stars.find((s) => STAR_NAMES[s.id]?.[locale] === label.text)!;
+        const own = { centre: starPoint(star), radius: starRadius(star.magnitude) };
+        const gap = dotGap(boxOf(label), own);
+        named.add(star.id);
+
+        expect(gap, label.text).toBeGreaterThanOrEqual(LABEL_CLEARANCE - 1e-9);
+        expect(gap, label.text).toBeLessThanOrEqual(LABEL_GAP + 1e-9);
+        const rivals = catalogue.stars
+          .filter((other) => other !== star)
+          .map((other) => ({
+            name: other.name ?? other.designation,
+            lead:
+              dotGap(boxOf(label), {
+                centre: starPoint(other),
+                radius: starRadius(other.magnitude),
+              }) - gap,
+          }))
+          .sort((a, b) => a.lead - b.lead);
+        const nearest = rivals[0];
+        // Only a star of the paper rete may keep a name that could be read as another's.
+        if (!star.rete.includes('paper')) {
+          expect(nearest.lead, `${label.text} and ${nearest.name}`).toBeGreaterThanOrEqual(
+            LABEL_LEAD - 1e-9,
+          );
+        }
+        if (
+          nearest.lead < LABEL_LEAD - 1e-9 ||
+          ['Algol', 'Alhena', 'Bellatrix', 'Alphecca', 'Altair'].includes(star.name!)
+        ) {
+          report.push(`${star.name}: lead ${nearest.lead.toFixed(2)} mm over ${nearest.name}`);
+        }
       }
-    }
-  });
+
+      const omitted = catalogue.stars
+        .filter((s) => s.magnitude <= LABEL_MAGNITUDE && !named.has(s.id))
+        .map((s) => s.name);
+      console.info(
+        `Film rete names in ${locale}: ${written.length} written. ${report.join('; ')}. ` +
+          `Omitted: ${omitted.join(', ')}`,
+      );
+    },
+  );
 
   it('takes the star names from the caller', () => {
     const texts = flatten(buildFilmRete({ ...catalogue, starLabel: (s) => `#${s.id}` }))

@@ -5,12 +5,12 @@ import {
   CAPRICORN_RADIUS,
   DEGREE,
   EQUATOR_RADIUS,
-  MOTHER_RADIUS,
   OBLIQUITY,
   TWILIGHT_ALTITUDE,
 } from './constants';
 import { CHARACTER_WIDTH } from './label-placement';
-import type { ArcTextPrimitive, GroupPrimitive, Primitive, TextPrimitive } from './primitives';
+import { centreMark, motherOutline } from './outline';
+import type { ArcTextPrimitive, GroupPrimitive, Primitive } from './primitives';
 import {
   ORIGIN,
   altitudeCircle,
@@ -21,7 +21,7 @@ import {
   type Circle,
   type Point,
 } from './projection';
-import { clippedCircle, clippedLine } from './shapes';
+import { clippedCircle, clippedLine, textAt } from './shapes';
 
 export interface FrontLabels {
   /** Municipality name. */
@@ -72,16 +72,9 @@ const polar = (radius: number, clockwiseFromTop: number): Point => ({
   y: radius * Math.cos(clockwiseFromTop),
 });
 
-function text(value: string, position: Point, size: number, rotation = 0): TextPrimitive {
-  return { kind: 'text', text: value, position, size, rotation, anchor: 'middle', style: 'label' };
-}
-
 /** Outer ring: 24 hours, noon at the top, running clockwise. */
 function hourScale(): Primitive[] {
-  const elements: Primitive[] = [
-    { kind: 'circle', centre: ORIGIN, radius: MOTHER_RADIUS, style: 'edge' },
-    { kind: 'circle', centre: ORIGIN, radius: 88.4, style: 'dial' },
-  ];
+  const elements: Primitive[] = [{ kind: 'circle', centre: ORIGIN, radius: 88.4, style: 'dial' }];
   // One tick every 5 minutes of time.
   for (let index = 0; index < 288; index++) {
     const angle = index * 1.25 * DEGREE;
@@ -98,7 +91,7 @@ function hourScale(): Primitive[] {
     // Numerals in the lower half are turned so that none reads upside down.
     const upsideDown = Math.cos(angle) < -1e-9;
     elements.push(
-      text(String(hour), polar(91.7, angle), 3.4, upsideDown ? Math.PI - angle : -angle),
+      textAt(String(hour), polar(91.7, angle), 3.4, upsideDown ? Math.PI - angle : -angle),
     );
   }
   return elements;
@@ -130,7 +123,7 @@ function labelGaps(latitude: number, labels: FrontLabels) {
     rotation = 0,
   ): void => {
     discs.push({ centre: position, radius: clear });
-    texts.push(text(value, position, size, rotation));
+    texts.push(textAt(value, position, size, rotation));
   };
 
   // Altitude numbers beside the meridian, north of the zenith (`side` -1) or south of it (+1).
@@ -333,7 +326,7 @@ export function buildFront({ latitude, labels }: FrontInput): GroupPrimitive {
   const { gaps, texts, taken } = labelGaps(latitude, labels);
   const plate = [inside(PLATE), ...gaps];
   const horizon = altitudeCircle(0, latitude);
-  const elements: Primitive[] = [...hourScale()];
+  const elements: Primitive[] = [motherOutline(), ...hourScale()];
 
   for (const [declination, style] of [
     [-OBLIQUITY, 'edge'],
@@ -382,9 +375,7 @@ export function buildFront({ latitude, labels }: FrontInput): GroupPrimitive {
 
   // Centre mark for the split pin, and the zenith.
   elements.push(
-    { kind: 'circle', centre: ORIGIN, radius: 1.2, style: 'mark' },
-    { kind: 'line', from: { x: -0.7, y: 0 }, to: { x: 0.7, y: 0 }, style: 'mark' },
-    { kind: 'line', from: { x: 0, y: -0.7 }, to: { x: 0, y: 0.7 }, style: 'mark' },
+    ...centreMark(),
     { kind: 'circle', centre: zenith(latitude), radius: 0.6, style: 'mark', filled: true },
     ...texts,
     ...placeNames(labels),

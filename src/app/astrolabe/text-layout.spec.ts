@@ -1,0 +1,139 @@
+// No text may overlap another text or a cut line, in any language.
+
+import { buildBack } from './back';
+import { pointOnCircle } from './clip';
+import { toRadians } from './constants';
+import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES, type NameLocale } from './data/names';
+import data from './data/stars.json';
+import type { StarCatalogue } from './data/types';
+import { buildFilmRete } from './film-rete';
+import { formatLatitude } from './format';
+import { buildFront } from './front';
+import { boxCrossesSegment, boxesOverlap } from './label-placement';
+import { buildDiscPage, buildPartsPage, type Page } from './page';
+import { flatten, type GroupPrimitive, type Primitive } from './primitives';
+import type { Point } from './projection';
+import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, textBoxes } from './testing';
+
+const catalogue = data as unknown as StarCatalogue;
+
+/** A line, arc or circle as short segments. */
+type Shape = Exclude<Primitive, GroupPrimitive>;
+
+function segments(element: Shape): [Point, Point][] {
+  switch (element.kind) {
+    case 'line':
+      return [[element.from, element.to]];
+    case 'arc':
+    case 'circle': {
+      const [start, sweep] =
+        element.kind === 'arc' ? [element.start, element.sweep] : [0, 2 * Math.PI];
+      const count = Math.ceil(sweep * element.radius);
+      const at = (i: number) => pointOnCircle(element, start + (sweep * i) / count);
+      return Array.from({ length: count }, (_, i) => [at(i), at(i + 1)]);
+    }
+    default:
+      return [];
+  }
+}
+
+/** Descriptions of the texts that collide with each other or with one of `lines`. */
+function collisions(drawing: GroupPrimitive, isLine: (e: Shape) => boolean): string[] {
+  const elements = flatten(drawing);
+  const texts = elements.flatMap((e) =>
+    e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: textBoxes(e) }] : [],
+  );
+  const lines = elements.filter(isLine).flatMap(segments);
+  expect(texts.length).toBeGreaterThan(0);
+  expect(lines.length).toBeGreaterThan(0);
+  return texts.flatMap(({ text, boxes }, i) => [
+    ...texts
+      .slice(i + 1)
+      .filter((other) => boxes.some((a) => other.boxes.some((b) => boxesOverlap(a, b))))
+      .map((other) => `"${text}" overlaps "${other.text}"`),
+    ...(boxes.some((box) => lines.some((line) => boxCrossesSegment(box, line)))
+      ? [`"${text}" crosses a line`]
+      : []),
+  ]);
+}
+
+const asGroup = ({ elements }: Page): GroupPrimitive => ({
+  kind: 'group',
+  name: 'page',
+  rotation: 0,
+  children: elements,
+});
+
+const isCut = (e: Shape): boolean => e.style === 'edge' || e.style === 'rete-edge';
+
+describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text in %s', (locale) => {
+  it.each([32.65, 37.02, 41.15, 43])('is clear on the front at %d°', (degrees) => {
+    const front = buildFront({
+      latitude: toRadians(degrees),
+      labels: {
+        place: 'Vila Real de Santo António',
+        latitude: formatLatitude(degrees, locale),
+        north: 'N',
+        south: 'S',
+        east: 'E',
+        west: locale === 'en' ? 'W' : 'O',
+        twilight: PART_NAMES.twilight[locale],
+        equator: PART_NAMES.equator[locale],
+        tropicOfCancer: PART_NAMES.tropicOfCancer[locale],
+        tropicOfCapricorn: PART_NAMES.tropicOfCapricorn[locale],
+      },
+    });
+
+    expect(collisions(front, isCut)).toEqual([]);
+  });
+
+  it('is clear of every line on the back', () => {
+    const back = buildBack({
+      labels: {
+        signs: SIGN_NAMES.map((n) => n[locale]),
+        months: MONTH_NAMES.map((n) => n[locale]),
+        sunWarning: SAMPLE_SUN_WARNINGS[locale],
+      },
+    });
+
+    expect(collisions(back, (e) => e.kind !== 'text' && e.kind !== 'arc-text')).toEqual([]);
+  });
+
+  it('is clear on the film rete', () => {
+    const rete = buildFilmRete({
+      ...catalogue,
+      starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
+    });
+
+    expect(collisions(rete, isCut)).toEqual([]);
+  });
+
+  it('is clear on the page of loose parts', () => {
+    const text = SAMPLE_PAGE_TEXT[locale];
+    const page = buildPartsPage({
+      labels: {
+        rule: PART_NAMES.rule[locale],
+        alidade: PART_NAMES.alidade[locale],
+        pinholeVane: text.vanes.pinhole,
+        targetVane: text.vanes.target,
+      },
+      text: text.parts,
+    });
+    const names = flatten(asGroup(page)).flatMap((e) => (e.kind === 'text' ? [e.text] : []));
+
+    // Both strips have room for their names.
+    expect(names).toContain(text.vanes.pinhole);
+    expect(names).toContain(text.vanes.target);
+    expect(collisions(asGroup(page), (e) => e.kind !== 'text' && e.kind !== 'arc-text')).toEqual(
+      [],
+    );
+  });
+
+  it.each(['front', 'back', 'rete'] as const)('is clear below the %s on its page', (side) => {
+    const drawing: GroupPrimitive = { kind: 'group', name: side, rotation: 0, children: [] };
+    const page = buildDiscPage({ drawing, text: SAMPLE_PAGE_TEXT[locale][side] });
+
+    // The disc ends 237 from the top, above the ruler: see page.spec.ts and the checks above.
+    expect(collisions(asGroup(page), (e) => e.kind === 'line')).toEqual([]);
+  });
+});

@@ -74,8 +74,14 @@ describe.each(LATITUDES)('front at %d°', (degrees) => {
     );
   });
 
-  it('keeps everything inside the outer edge of the mother', () => {
-    expect(farthest(elements.flatMap(samples))).toBeCloseTo(MOTHER_RADIUS, 6);
+  it('keeps everything but the throne inside the outer edge of the mother', () => {
+    const outline = buildFront({ latitude, labels }).children.find(
+      (c) => c.kind === 'group' && c.name === 'outline',
+    )!;
+    const throne = new Set(flatten(outline).map((e) => JSON.stringify(e)));
+    const disc = elements.filter((e) => !throne.has(JSON.stringify(e)));
+
+    expect(farthest(disc.flatMap(samples))).toBeLessThanOrEqual(MOTHER_RADIUS);
   });
 
   it('keeps lines off every label', () => {

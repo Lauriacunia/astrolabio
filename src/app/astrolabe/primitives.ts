@@ -30,6 +30,8 @@ export const STROKES = {
   twilight: { width: 0.2, dash: [1.4, 0.9] },
   axis: { width: 0.15 },
   mark: { width: 0.2 },
+  /** Where card is folded, not cut. */
+  fold: { width: 0.15, dash: [1, 0.7] },
   'cardinal-tick': { width: 0.35 },
   label: { width: 0 },
   'rete-edge': { width: 0.3 },

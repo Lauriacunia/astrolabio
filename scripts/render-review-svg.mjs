@@ -17,13 +17,16 @@ registerHooks({
 
 const astrolabe = '../src/app/astrolabe';
 const load = (name) => import(`${astrolabe}/${name}.ts`);
+const { buildBack } = await load('back');
 const { buildFront } = await load('front');
 const { buildFilmRete, starPoint } = await load('film-rete');
+const { buildDiscPage, buildPartsPage } = await load('page');
 const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
 const { altitudeAt } = await load('projection');
 const { STROKES } = await load('primitives');
-const { BRIGHT_STARS_J2000, rotate } = await load('testing');
+const { BRIGHT_STARS_J2000, SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, rotate } = await load('testing');
+const { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } = await load('data/names');
 const { toDegrees, toRadians } = await load('constants');
 const { formatLatitude } = await load('format');
 
@@ -32,44 +35,17 @@ const json = (name) =>
 const porto = json('municipalities.json').find((m) => m.slug === 'porto');
 const catalogue = json('stars.json');
 
-// Sample labels for the review drawings. The app takes its own from the translations.
-const SAMPLE_LABELS = {
-  'pt-PT': {
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'O',
-    twilight: 'crepúsculo',
-    equator: 'equador',
-    tropicOfCancer: 'trópico de Câncer',
-    tropicOfCapricorn: 'trópico de Capricórnio',
-  },
-  es: {
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'O',
-    twilight: 'crepúsculo',
-    equator: 'ecuador',
-    tropicOfCancer: 'trópico de Cáncer',
-    tropicOfCapricorn: 'trópico de Capricornio',
-  },
-  en: {
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'W',
-    twilight: 'twilight',
-    equator: 'equator',
-    tropicOfCancer: 'Tropic of Cancer',
-    tropicOfCapricorn: 'Tropic of Capricorn',
-  },
+// Cardinal points for the review drawings. The app takes its own from the translations.
+const CARDINALS = {
+  'pt-PT': { north: 'N', south: 'S', east: 'E', west: 'O' },
+  es: { north: 'N', south: 'S', east: 'E', west: 'O' },
+  en: { north: 'N', south: 'S', east: 'E', west: 'W' },
 };
 
 const [output, locale = 'pt-PT'] = process.argv.slice(2);
 if (!output) throw new Error('Give an output folder');
-const sample = SAMPLE_LABELS[locale];
-if (!sample) throw new Error(`Unknown locale: ${locale}`);
+const cardinals = CARDINALS[locale];
+if (!cardinals) throw new Error(`Unknown locale: ${locale}`);
 mkdirSync(output, { recursive: true });
 
 const latitude = toRadians(porto.latitude);
@@ -78,10 +54,24 @@ const front = buildFront({
   labels: {
     place: porto.name,
     latitude: formatLatitude(porto.latitude, locale),
-    ...sample,
+    ...cardinals,
+    twilight: PART_NAMES.twilight[locale],
+    equator: PART_NAMES.equator[locale],
+    tropicOfCancer: PART_NAMES.tropicOfCancer[locale],
+    tropicOfCapricorn: PART_NAMES.tropicOfCapricorn[locale],
   },
 });
-const rete = buildFilmRete(catalogue);
+const back = buildBack({
+  labels: {
+    signs: SIGN_NAMES.map((name) => name[locale]),
+    months: MONTH_NAMES.map((name) => name[locale]),
+    sunWarning: SAMPLE_SUN_WARNINGS[locale],
+  },
+});
+const rete = buildFilmRete({
+  ...catalogue,
+  starLabel: (star) => STAR_NAMES[star.id]?.[locale] ?? star.name,
+});
 
 const instant = clockToUtc({ year: 2027, month: 1, day: 15 }, 21, porto.timeZone);
 const turn = siderealAngle(instant, toRadians(porto.longitude));
@@ -113,9 +103,30 @@ const table = ['Altitude: drawing / calculated', ...rows].map((text, i) => ({
 
 const reteStyles = Object.keys(STROKES).filter((name) => name.startsWith('rete-'));
 const violet = Object.fromEntries(reteStyles.map((name) => [name, '#3D2BE0']));
-const write = (name, elements, colours) =>
-  writeFileSync(join(output, name), renderSvg(elements, { size: 192, colours }));
+const text = SAMPLE_PAGE_TEXT[locale];
+const pages = {
+  front: buildDiscPage({ drawing: front, text: text.front }),
+  back: buildDiscPage({ drawing: back, text: text.back }),
+  'film-rete': buildDiscPage({ drawing: rete, text: text.rete }),
+  'rule-alidade': buildPartsPage({
+    labels: {
+      rule: PART_NAMES.rule[locale],
+      alidade: PART_NAMES.alidade[locale],
+      pinholeVane: text.vanes.pinhole,
+      targetVane: text.vanes.target,
+    },
+    text: text.parts,
+  }),
+};
 
-write('porto-front.svg', [front]);
-write('porto-film-rete.svg', [rete]);
-write('porto-overlay-2027-01-15-21h.svg', [front, turned, ...table], violet);
+const write = (name, elements, options) =>
+  writeFileSync(join(output, name), renderSvg(elements, options));
+
+for (const [name, { width, height, elements }] of Object.entries(pages)) {
+  write(`porto-page-${name}.svg`, elements, { size: { width, height } });
+}
+// The mother needs room for the throne, which reaches 125 mm above the centre.
+write('porto-overlay-2027-01-15-21h.svg', [front, turned, ...table], {
+  size: 256,
+  colours: violet,
+});

@@ -1,7 +1,8 @@
-// Helpers that build clipped primitives.
+// Helpers that build primitives.
 
 import { clipCircle, clipSegment, type Constraint } from './clip';
-import type { Primitive, StyleName } from './primitives';
+import { CHARACTER_WIDTH } from './label-placement';
+import type { Primitive, StyleName, TextPrimitive } from './primitives';
 import type { Circle, Point } from './projection';
 
 export function clippedCircle(
@@ -28,4 +29,24 @@ export function clippedLine(
     to: b,
     style,
   }));
+}
+
+/** A label centred on `position`. */
+export function textAt(text: string, position: Point, size: number, rotation = 0): TextPrimitive {
+  return { kind: 'text', text, position, size, rotation, anchor: 'middle', style: 'label' };
+}
+
+/** Greedy wrapping to lines no wider than `width`, by the estimated width of a character. */
+export function wrapText(value: string, size: number, width: number): string[] {
+  const limit = Math.floor(width / (size * CHARACTER_WIDTH));
+  const lines: string[] = [];
+  for (const word of value.split(/\s+/).filter(Boolean)) {
+    const joined = `${lines.at(-1)} ${word}`;
+    if (lines.length && joined.length <= limit) {
+      lines[lines.length - 1] = joined;
+    } else {
+      lines.push(word);
+    }
+  }
+  return lines;
 }

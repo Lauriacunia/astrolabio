@@ -15,6 +15,8 @@ export interface Obstacles {
   circles: Circle[];
   /** Filled areas that a label must not touch. */
   discs: Circle[];
+  /** Dots that a label could be taken to name. */
+  stars: Circle[];
   /** Placed labels and signs. */
   boxes: Box[];
   /** Lines that a label should not cross, but may if there is no other place. */
@@ -29,11 +31,10 @@ export const LABEL_CLEARANCE = 0.15;
 export const LABEL_GAP = 1.8;
 
 /**
- * Another dot could be taken to be the named one unless it is at least `LABEL_LEAD` farther from
- * the label, or is small beside it: under `RIVAL_DOT` of its radius.
+ * A label is clearly nearer its own dot when every other dot, whatever its size, is at least this
+ * much farther from it.
  */
 export const LABEL_LEAD = 0.8;
-export const RIVAL_DOT = 0.65;
 
 /** Coordinates of `point` in the frame of the box. */
 function local(box: Box, point: Point): Point {
@@ -139,17 +140,43 @@ export function dotGap(box: Box, dot: Circle): number {
   return distanceToBox(box, dot.centre) - dot.radius;
 }
 
-/** Directions from the star to try, in degrees from the baseline: the sides first. */
-const DIRECTIONS = [
-  0, 180, 90, 270, 45, 135, 315, 225, 20, 160, 340, 200, 70, 110, 290, 250, 10, 170, 350, 190, 30,
-  150, 330, 210, 55, 125, 305, 235, 80, 100, 280, 260,
-];
+/** By how much the nearest other dot is farther from the label than its own dot. */
+function lead(box: Box, own: Circle, stars: readonly Circle[]): number {
+  const gap = dotGap(box, own);
+  return Math.min(
+    ...stars
+      // A dot centred inside its own is drawn as part of it.
+      .filter((s) => Math.hypot(s.centre.x - own.centre.x, s.centre.y - own.centre.y) >= own.radius)
+      .map((s) => dotGap(box, s) - gap),
+  );
+}
+
+/** Places to try: distances from the dot, and directions in degrees from the baseline. */
+interface Search {
+  gaps: readonly number[];
+  directions: readonly number[];
+}
+
+/** The usual places, best first: the sides before the rest. */
+const COARSE: Search = {
+  gaps: [0.4, 0.2, 0.7, 1, 1.4, LABEL_GAP],
+  directions: [
+    0, 180, 90, 270, 45, 135, 315, 225, 20, 160, 340, 200, 70, 110, 290, 250, 10, 170, 350, 190, 30,
+    150, 330, 210, 55, 125, 305, 235, 80, 100, 280, 260,
+  ],
+};
+
+/** A closer look, only where none of the usual places is clearly nearer its own dot. */
+const FINE: Search = {
+  gaps: Array.from({ length: 17 }, (_, i) => LABEL_CLEARANCE + 0.05 + i * 0.1),
+  directions: Array.from({ length: 72 }, (_, i) => i * 5),
+};
 
 /**
- * A free place for a label of `text` next to a dot, or `null` if there is none that cannot be
- * read as naming another dot. The baseline is kept tangent to the circle around the origin, so
- * the label reads upright at the top; where that does not fit, it is turned along the radius or
- * halfway between the two.
+ * A free place for a label of `text` next to a dot, clearly nearer that dot than any other. Where
+ * there is none, `null`, or the least ambiguous free place if the label is `required`. The
+ * baseline is kept tangent to the circle around the origin, so the label reads upright at the
+ * top; where that does not fit, it is turned along the radius or halfway between the two.
  */
 export function placeLabel(
   text: string,
@@ -158,6 +185,7 @@ export function placeLabel(
   dotRadius: number,
   obstacles: Obstacles,
   limit: number,
+  required = false,
 ): Box | null {
   const halfWidth = (text.length * size * CHARACTER_WIDTH) / 2;
   const halfHeight = size * 0.55;
@@ -165,53 +193,58 @@ export function placeLabel(
   const tangent = Math.hypot(anchor.x, anchor.y) < 3 ? 0 : -Math.atan2(anchor.x, anchor.y);
   // The radial baseline that reads from left to right.
   const radial = tangent + (Math.sin(tangent) > 0 ? -Math.PI / 2 : Math.PI / 2);
-  let fallback: Box | null = null;
-  let fewest = Infinity;
-
+  const own: Circle = { centre: anchor, radius: dotRadius };
   const halfway = (tangent + radial) / 2;
-  for (const rotation of [tangent, radial, halfway, halfway + Math.PI / 2]) {
-    const cos = Math.cos(rotation);
-    const sin = Math.sin(rotation);
-    for (const gap of [0.4, 0.7, 1, 1.4, LABEL_GAP]) {
-      for (const direction of DIRECTIONS) {
-        const dx = Math.cos((direction * Math.PI) / 180);
-        const dy = Math.sin((direction * Math.PI) / 180);
-        // Distance at which the label clears the dot in this direction.
-        const reach =
-          dotRadius + gap + Math.min(halfWidth / Math.abs(dx), halfHeight / Math.abs(dy));
-        const box: Box = {
-          centre: {
-            x: anchor.x + reach * (dx * cos - dy * sin),
-            y: anchor.y + reach * (dx * sin + dy * cos),
-          },
-          halfWidth,
-          halfHeight,
-          rotation,
-        };
-        const blocked =
-          boxCorners(box).some((p) => Math.hypot(p.x, p.y) > limit) ||
-          obstacles.boxes.some((other) => boxesOverlap(box, other)) ||
-          obstacles.discs.some((disc) => boxTouchesDisc(box, disc)) ||
-          obstacles.circles.some((circle) => boxCrossesCircle(box, circle));
-        if (blocked) continue;
-        // The label must not look as if it named another star.
-        const own = dotGap(box, { centre: anchor, radius: dotRadius });
-        const ambiguous = obstacles.discs.some(
-          (disc) =>
-            disc.radius >= dotRadius * RIVAL_DOT &&
-            // Not the star itself, nor the centre mark around Polaris.
-            Math.hypot(disc.centre.x - anchor.x, disc.centre.y - anchor.y) >= disc.radius &&
-            dotGap(box, disc) < own + LABEL_LEAD,
-        );
-        if (own < LABEL_CLEARANCE || own > LABEL_GAP || ambiguous) continue;
-        const crossings = obstacles.segments.filter((s) => boxCrossesSegment(box, s)).length;
-        if (crossings === 0) return box;
-        if (crossings < fewest) {
-          fewest = crossings;
-          fallback = box;
+  const rotations = [tangent, radial, halfway, halfway + Math.PI / 2];
+  // Clear places that cross a line, and places that are not clearly nearer this dot.
+  // Written as a cast, or the compiler narrows it to `never` after the loops.
+  let crossing = null as { box: Box; crossings: number } | null;
+  let ambiguous: { box: Box; lead: number; crossings: number } | null = null;
+
+  for (const { gaps, directions } of [COARSE, FINE]) {
+    for (const rotation of rotations) {
+      const cos = Math.cos(rotation);
+      const sin = Math.sin(rotation);
+      for (const gap of gaps) {
+        for (const direction of directions) {
+          const dx = Math.cos((direction * Math.PI) / 180);
+          const dy = Math.sin((direction * Math.PI) / 180);
+          // Distance at which the label clears the dot in this direction.
+          const reach =
+            dotRadius + gap + Math.min(halfWidth / Math.abs(dx), halfHeight / Math.abs(dy));
+          const box: Box = {
+            centre: {
+              x: anchor.x + reach * (dx * cos - dy * sin),
+              y: anchor.y + reach * (dx * sin + dy * cos),
+            },
+            halfWidth,
+            halfHeight,
+            rotation,
+          };
+          const blocked =
+            boxCorners(box).some((p) => Math.hypot(p.x, p.y) > limit) ||
+            obstacles.boxes.some((other) => boxesOverlap(box, other)) ||
+            obstacles.discs.some((disc) => boxTouchesDisc(box, disc)) ||
+            obstacles.circles.some((circle) => boxCrossesCircle(box, circle));
+          if (blocked) continue;
+          const ownGap = dotGap(box, own);
+          if (ownGap < LABEL_CLEARANCE || ownGap > LABEL_GAP) continue;
+          const crossings = obstacles.segments.filter((s) => boxCrossesSegment(box, s)).length;
+          const margin = lead(box, own, obstacles.stars);
+          if (margin >= LABEL_LEAD) {
+            if (crossings === 0) return box;
+            if (!crossing || crossings < crossing.crossings) crossing = { box, crossings };
+          } else if (
+            !ambiguous ||
+            margin > ambiguous.lead + 1e-9 ||
+            (margin > ambiguous.lead - 1e-9 && crossings < ambiguous.crossings)
+          ) {
+            ambiguous = { box, lead: margin, crossings };
+          }
         }
       }
     }
+    if (crossing) return crossing.box;
   }
-  return fallback;
+  return required ? (ambiguous?.box ?? null) : null;
 }

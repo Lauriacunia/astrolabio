@@ -5,8 +5,8 @@ import { STROKES, type PathCommand, type Primitive, type StyleName } from './pri
 import type { Point } from './projection';
 
 export interface SvgOptions {
-  /** Width and height in millimetres. The origin is in the middle. */
-  size: number;
+  /** Millimetres: one number for a square, or both sides. The origin is in the middle. */
+  size: number | { width: number; height: number };
   /** Colours by style name; black where not given. */
   colours?: Partial<Record<StyleName, string>>;
   fontFamily?: string;
@@ -101,9 +101,9 @@ export function renderSvg(
     }
   };
 
-  const half = size / 2;
+  const { width, height } = typeof size === 'number' ? { width: size, height: size } : size;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}mm" height="${size}mm" viewBox="${-half} ${-half} ${size} ${size}" font-family="${escape(fontFamily)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="${-width / 2} ${-height / 2} ${width} ${height}" font-family="${escape(fontFamily)}">`,
     ...elements.map(render),
     '</svg>',
     '',

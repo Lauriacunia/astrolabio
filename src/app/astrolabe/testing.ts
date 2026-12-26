@@ -1,6 +1,8 @@
 // Helpers for the specs of this folder. Spherical astronomy written out directly, so that the
 // drawing is compared with something that does not use the projection functions.
 
+import { CHARACTER_WIDTH, type Box } from './label-placement';
+import type { ArcTextPrimitive, TextPrimitive } from './primitives';
 import type { Point } from './projection';
 
 /** Equatorial coordinates of a point of the sky, from altitude and azimuth (south through west). */
@@ -36,3 +38,105 @@ export const BRIGHT_STARS_J2000 = [
   { name: 'Betelgeuse', hours: 5 + 55 / 60 + 10.31 / 3600, degrees: 7 + 24 / 60 + 25.4 / 3600 },
   { name: 'Vega', hours: 18 + 36 / 60 + 56.34 / 3600, degrees: 38 + 47 / 60 + 1.3 / 3600 },
 ];
+
+/**
+ * The Sun warning as the specs and the review script write it. The English sentence is the one of
+ * docs/parts-spec.md; the other two are unreviewed drafts, not the translations of the app.
+ */
+export const SAMPLE_SUN_WARNINGS = {
+  'pt-PT': 'Nunca olhe para o Sol através das miras. Use a sombra ou o ponto de luz.',
+  es: 'Nunca mires al Sol a través de las miras. Usa la sombra o el punto de luz.',
+  en: 'Never look at the Sun through the sights. Use the shadow or the spot of light.',
+};
+
+/**
+ * The boxes a text takes, from the estimated character width: one for a straight text, one per
+ * character along a circle. A middle anchor is assumed.
+ */
+export function textBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
+  const width = text.size * CHARACTER_WIDTH;
+  const halfHeight = text.size * 0.5;
+  if (text.kind === 'text') {
+    const halfWidth = (text.text.length * width) / 2;
+    return [{ centre: text.position, halfWidth, halfHeight, rotation: text.rotation }];
+  }
+  const reading = text.orientation === 'outward' ? -1 : 1;
+  return Array.from({ length: text.text.length }, (_, i) => {
+    const offset = (i + 0.5 - text.text.length / 2) * width;
+    const angle = text.angle + (reading * offset) / text.radius;
+    return {
+      centre: {
+        x: text.centre.x + text.radius * Math.cos(angle),
+        y: text.centre.y + text.radius * Math.sin(angle),
+      },
+      halfWidth: width / 2,
+      halfHeight,
+      rotation: angle + (reading * Math.PI) / 2,
+    };
+  });
+}
+
+/**
+ * Page titles, notes and vane names for the specs and the review script. They are drafts in the
+ * three languages, not reviewed, and not the translations of the app.
+ */
+export const SAMPLE_PAGE_TEXT = {
+  'pt-PT': {
+    vanes: { pinhole: 'Orifício', target: 'Alvo' },
+    front: {
+      title: 'Astrolábio do Porto: frente',
+      notes: 'Imprima a 100 % e confirme a régua de 100 mm. Recorte pelo contorno exterior.',
+    },
+    back: {
+      title: 'Astrolábio do Porto: verso',
+      notes: 'Imprima a 100 %. Cole costas com costas com a frente, com um cartão rígido no meio.',
+    },
+    rete: {
+      title: 'Astrolábio do Porto: aranha em película',
+      notes: 'Imprima a 100 % em película transparente. Recorte o círculo exterior.',
+    },
+    parts: {
+      title: 'Astrolábio do Porto: régua, alidade e miras',
+      notes: `Recorte pelas linhas cheias e dobre pelas tracejadas. Fure os dois orifícios. ${SAMPLE_SUN_WARNINGS['pt-PT']}`,
+    },
+  },
+  es: {
+    vanes: { pinhole: 'Orificio', target: 'Diana' },
+    front: {
+      title: 'Astrolabio de Porto: anverso',
+      notes: 'Imprime al 100 % y comprueba la regla de 100 mm. Recorta por el contorno exterior.',
+    },
+    back: {
+      title: 'Astrolabio de Porto: reverso',
+      notes:
+        'Imprime al 100 %. Pega espalda con espalda con el anverso, con un cartón rígido en medio.',
+    },
+    rete: {
+      title: 'Astrolabio de Porto: araña en película',
+      notes: 'Imprime al 100 % en película transparente. Recorta el círculo exterior.',
+    },
+    parts: {
+      title: 'Astrolabio de Porto: regla, alidada y pínulas',
+      notes: `Recorta por las líneas continuas y dobla por las discontinuas. Perfora los dos orificios. ${SAMPLE_SUN_WARNINGS.es}`,
+    },
+  },
+  en: {
+    vanes: { pinhole: 'Pinhole', target: 'Target' },
+    front: {
+      title: 'Porto astrolabe: front',
+      notes: 'Print at 100 % and check the 100 mm ruler. Cut along the outer outline.',
+    },
+    back: {
+      title: 'Porto astrolabe: back',
+      notes: 'Print at 100 %. Glue back to back with the front, with stiff card between them.',
+    },
+    rete: {
+      title: 'Porto astrolabe: film rete',
+      notes: 'Print at 100 % on transparent film. Cut out the outer circle.',
+    },
+    parts: {
+      title: 'Porto astrolabe: rule, alidade and vanes',
+      notes: `Cut along the solid lines and fold along the dashed ones. Pierce the two pinholes. ${SAMPLE_SUN_WARNINGS.en}`,
+    },
+  },
+};

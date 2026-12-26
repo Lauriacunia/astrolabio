@@ -187,6 +187,7 @@ export function buildFilmRete({
       { centre: circle.centre, radius: circle.radius - BAND_WIDTH },
     ],
     discs: [...dots, { centre: ORIGIN, radius: 1.4 }],
+    stars: dots,
     boxes: [...signBoxes],
     segments: figures,
   };
@@ -207,6 +208,8 @@ export function buildFilmRete({
       starRadius(star.magnitude),
       obstacles,
       CAPRICORN_RADIUS - 0.5,
+      // A star of the paper rete is named even where no place is clearly its own.
+      onPaper(star) === 1,
     );
     if (!box) continue;
     // Padded, so that two labels do not end up touching.
