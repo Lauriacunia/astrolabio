@@ -54,3 +54,17 @@ describe('Sun against astronomy-engine', () => {
     expect(largestEquation).toBeLessThan(17);
   });
 });
+
+// sun.ts: "about 0.01° between 1950 and 2050".
+describe('Sun at the edges of its supported range', () => {
+  it.each([1950, 2050])('is still within 0.01° through %d', (year) => {
+    let worst = 0;
+    for (let day = 0; day < 365; day += 5) {
+      const instant = new Date(Date.UTC(year, 0, 1 + day, 12));
+      const error = toDegrees(sunPosition(instant).apparentLongitude) - SunPosition(instant).elon;
+      worst = Math.max(worst, Math.abs(((error + 540) % 360) - 180));
+    }
+
+    expect(worst).toBeLessThan(0.01);
+  });
+});

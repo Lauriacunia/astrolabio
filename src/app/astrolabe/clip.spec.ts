@@ -26,7 +26,11 @@ describe('clipping', () => {
   it('returns arcs that respect every constraint', () => {
     const subject = circle(4, 3, 9);
     const hole = circle(8, 8, 3);
-    for (const { start, sweep } of clipCircle(subject, [inside(unit), outside(hole)])) {
+    const spans = clipCircle(subject, [inside(unit), outside(hole)]);
+
+    // Without this the loop below could run zero times and still pass.
+    expect(spans.length).toBeGreaterThan(0);
+    for (const { start, sweep } of spans) {
       for (let step = 0; step <= 20; step++) {
         const p = pointOnCircle(subject, start + (sweep * step) / 20);
         expect(Math.hypot(p.x, p.y)).toBeLessThanOrEqual(10 + 1e-6);

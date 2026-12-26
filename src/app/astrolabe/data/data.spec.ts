@@ -57,6 +57,15 @@ describe('stars.json', () => {
     }
   });
 
+  it('lists the stars of the paper rete, with the replacements of the parts spec', () => {
+    const paper = catalogue.stars.filter((s) => s.rete.includes('paper')).map((s) => s.id);
+
+    expect(paper).toHaveLength(25);
+    // Mirach, Denebola and Regulus, but not Hamal.
+    expect(paper).toEqual(expect.arrayContaining([5447, 57632, 49669]));
+    expect(paper).not.toContain(9884);
+  });
+
   it('joins known stars in pairs', () => {
     for (const { segments } of catalogue.constellationLines) {
       for (const pair of segments) {

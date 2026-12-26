@@ -61,11 +61,11 @@ GeoNames marks 248 seats as such. The others were matched by name and municipali
 | `constellation` | IAU three-letter abbreviation |
 | `magnitude` | Johnson V. Close double stars may have one combined value |
 | `rightAscension`, `declination` | Degrees, mean equator and equinox of J2030.0, epoch J2030.0 |
-| `rete` | `["film"]` or `["film", "paper"]` |
+| `rete` | `["film"]` or `["film", "paper"]`. `paper` means the star appears on the paper rete: as a pointer, as the Pollux notch or, for Regulus (HIP 49669), only as a printed dot |
 
 **Method:** Hipparcos positions (ICRS, epoch 1991.25) were moved to 2030.0 with their proper motions, then precessed with the IAU 2006 model, including frame bias. These are mean places: no nutation, aberration, parallax or refraction.
 
-**Selection:** V 3.5 or brighter, plus fainter stars needed for the figures, all north of declination −23.436°. That gives 330 stars, 24 of them also for paper.
+**Selection:** V 3.5 or brighter, plus fainter stars needed for the figures, all north of declination −23.436°. That gives 330 stars, 25 of them also for paper: 23 pointers, the Pollux notch and the Regulus dot. See [parts-spec.md](../parts-spec.md), section 4, for the choice of Denebola and Mirach over Hamal.
 
 ## Checks
 

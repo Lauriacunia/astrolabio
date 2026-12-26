@@ -95,6 +95,11 @@ export const SAMPLE_PAGE_TEXT = {
       title: 'Astrolábio do Porto: aranha em película',
       notes: 'Imprima a 100 % em película transparente. Recorte o círculo exterior.',
     },
+    paperRete: {
+      title: 'Astrolábio do Porto: aranha de cartão',
+      notes:
+        'Imprima a 100 % em cartão. Recorte as áreas marcadas com ×: primeiro as aberturas e por último o círculo exterior.',
+    },
     parts: {
       title: 'Astrolábio do Porto: régua, alidade e miras',
       notes: `Recorte pelas linhas cheias e dobre pelas tracejadas. Fure os dois orifícios. ${SAMPLE_SUN_WARNINGS['pt-PT']}`,
@@ -115,6 +120,11 @@ export const SAMPLE_PAGE_TEXT = {
       title: 'Astrolabio de Porto: araña en película',
       notes: 'Imprime al 100 % en película transparente. Recorta el círculo exterior.',
     },
+    paperRete: {
+      title: 'Astrolabio de Porto: araña de cartulina',
+      notes:
+        'Imprime al 100 % en cartulina. Recorta las áreas marcadas con ×: primero las aberturas y al final el círculo exterior.',
+    },
     parts: {
       title: 'Astrolabio de Porto: regla, alidada y pínulas',
       notes: `Recorta por las líneas continuas y dobla por las discontinuas. Perfora los dos orificios. ${SAMPLE_SUN_WARNINGS.es}`,
@@ -133,6 +143,11 @@ export const SAMPLE_PAGE_TEXT = {
     rete: {
       title: 'Porto astrolabe: film rete',
       notes: 'Print at 100 % on transparent film. Cut out the outer circle.',
+    },
+    paperRete: {
+      title: 'Porto astrolabe: paper rete',
+      notes:
+        'Print at 100 % on card. Cut out the areas marked ×: the openings first and the outer circle last.',
     },
     parts: {
       title: 'Porto astrolabe: rule, alidade and vanes',

@@ -141,14 +141,10 @@ describe('declination scale', () => {
     expect(numbers.some((n) => n.text.includes('-'))).toBe(false);
   });
 
-  // docs/parts-spec.md, section 4, replaces Hamal and Regulus by Mirach and Denebola in the
-  // catalogue later: all four are checked here.
-  const onPaper = catalogue.stars.filter(
-    (s) => s.rete.includes('paper') || s.name === 'Mirach' || s.name === 'Denebola',
-  );
+  const onPaper = catalogue.stars.filter((s) => s.rete.includes('paper'));
 
   it('reads each paper star at the distance of its tip on the rete', () => {
-    expect(onPaper).toHaveLength(26);
+    expect(onPaper).toHaveLength(25);
     for (const star of onPaper) {
       const reading = expectedDistance(star.declination);
       const tip = distance(starPoint(star), { x: 0, y: 0 });

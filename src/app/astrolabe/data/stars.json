@@ -167,7 +167,7 @@
       "magnitude": 2.07,
       "rightAscension": 17.8556,
       "declination": 35.7788,
-      "rete": ["film"]
+      "rete": ["film", "paper"]
     },
     {
       "id": 6537,
@@ -317,7 +317,7 @@
       "magnitude": 2.01,
       "rightAscension": 32.218,
       "declination": 23.6028,
-      "rete": ["film", "paper"]
+      "rete": ["film"]
     },
     {
       "id": 10064,
@@ -1597,7 +1597,7 @@
       "magnitude": 2.14,
       "rightAscension": 177.6469,
       "declination": 14.4043,
-      "rete": ["film"]
+      "rete": ["film", "paper"]
     },
     {
       "id": 57757,

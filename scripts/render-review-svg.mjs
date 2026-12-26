@@ -20,6 +20,7 @@ const load = (name) => import(`${astrolabe}/${name}.ts`);
 const { buildBack } = await load('back');
 const { buildFront } = await load('front');
 const { buildFilmRete, starPoint } = await load('film-rete');
+const { buildPaperRete } = await load('paper-rete');
 const { buildDiscPage, buildPartsPage } = await load('page');
 const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
@@ -68,10 +69,9 @@ const back = buildBack({
     sunWarning: SAMPLE_SUN_WARNINGS[locale],
   },
 });
-const rete = buildFilmRete({
-  ...catalogue,
-  starLabel: (star) => STAR_NAMES[star.id]?.[locale] ?? star.name,
-});
+const starLabel = (star) => STAR_NAMES[star.id]?.[locale] ?? star.name;
+const rete = buildFilmRete({ ...catalogue, starLabel });
+const paperRete = buildPaperRete({ ...catalogue, starLabel });
 
 const instant = clockToUtc({ year: 2027, month: 1, day: 15 }, 21, porto.timeZone);
 const turn = siderealAngle(instant, toRadians(porto.longitude));
@@ -108,6 +108,7 @@ const pages = {
   front: buildDiscPage({ drawing: front, text: text.front }),
   back: buildDiscPage({ drawing: back, text: text.back }),
   'film-rete': buildDiscPage({ drawing: rete, text: text.rete }),
+  'paper-rete': buildDiscPage({ drawing: paperRete, text: text.paperRete }),
   'rule-alidade': buildPartsPage({
     labels: {
       rule: PART_NAMES.rule[locale],

@@ -64,4 +64,32 @@ describe('calendar', () => {
     expect(noon.error).toBeLessThan(0.45);
     expect(anyHour.error).toBeLessThan(1);
   });
+
+  it('advances every day, with its one long step from 28 February to 1 March', () => {
+    const steps = CALENDAR.map(({ longitude }, i) =>
+      difference(toDegrees(CALENDAR[(i + 1) % 365].longitude), toDegrees(longitude)),
+    );
+    const afterFebruary = 31 + 28 - 1;
+
+    expect(CALENDAR[afterFebruary]).toMatchObject({ month: 2, day: 28 });
+    expect(steps[afterFebruary]).toBeCloseTo(1.255, 2);
+    steps.forEach((step, i) => {
+      if (i === afterFebruary) return;
+      // docs/parts-spec.md: from 0.953° in early July to about 1.02° in early January. The year
+      // end, from 31 December to 1 January, is the last step of the list.
+      expect(step, `${CALENDAR[i].day}/${CALENDAR[i].month}`).toBeGreaterThan(0.95);
+      expect(step).toBeLessThan(1.025);
+    });
+  });
+
+  it('serves 29 February from the middle of the gap, within 1°', () => {
+    const before = toDegrees(CALENDAR[58].longitude);
+    const middle = before + difference(toDegrees(CALENDAR[59].longitude), before) / 2;
+    for (const year of [2028, 2032]) {
+      for (const hour of [0, 12, 24]) {
+        const sun = SunPosition(new Date(Date.UTC(year, 1, 29, hour))).elon;
+        expect(Math.abs(difference(middle, sun)), `${year} ${hour} h`).toBeLessThan(1);
+      }
+    }
+  });
 });

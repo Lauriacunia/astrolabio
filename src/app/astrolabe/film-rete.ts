@@ -12,7 +12,7 @@ import {
   type Box,
   type Obstacles,
 } from './label-placement';
-import type { GroupPrimitive, Primitive } from './primitives';
+import type { GroupPrimitive, PathCommand, Primitive } from './primitives';
 import {
   ORIGIN,
   declinationCircle,
@@ -34,7 +34,8 @@ export interface FilmReteInput {
 /** Stars at least this bright, and every star of the paper rete, get a label if there is room. */
 export const LABEL_MAGNITUDE = 2.1;
 
-const BAND_WIDTH = 6.4;
+/** Width of the graduated band inside the ecliptic. */
+export const BAND_WIDTH = 6.4;
 const SIGN_HALF_SIZE = 2.2;
 const LABEL_SIZE = 2.6;
 const SHORTEST_LINE = 0.6;
@@ -52,7 +53,7 @@ export function starPoint(star: Star): Point {
 }
 
 /** Point of the ecliptic at a longitude, moved `inwards` towards the centre of its circle. */
-function eclipticPoint(longitude: number, inwards = 0): Point {
+export function eclipticPoint(longitude: number, inwards = 0): Point {
   const point = retePoint(eclipticToEquatorial(longitude));
   const { centre, radius } = eclipticCircle();
   const scale = (radius - inwards) / radius;
@@ -62,56 +63,54 @@ function eclipticPoint(longitude: number, inwards = 0): Point {
   };
 }
 
-function ecliptic(starDiscs: Circle[], signBoxes: Box[]): Primitive[] {
-  const circle = eclipticCircle();
-  const elements: Primitive[] = [
-    { kind: 'circle', ...circle, style: 'rete-ecliptic' },
-    {
-      kind: 'circle',
-      centre: circle.centre,
-      radius: circle.radius - BAND_WIDTH,
-      style: 'rete-ecliptic-band',
-    },
-  ];
-
-  // Ticks every degree, longer every 5°; divisions across the band every 30°.
-  for (let degrees = 0; degrees < 360; degrees++) {
+/** A tick every degree, longer every 5°, and a division across the band every 30°. */
+export function eclipticTicks(): Primitive[] {
+  return Array.from({ length: 360 }, (_, degrees): Primitive => {
     const length =
       degrees % 30 === 0 ? BAND_WIDTH : degrees % 10 === 0 ? 1.8 : degrees % 5 === 0 ? 1.3 : 0.7;
-    elements.push({
+    return {
       kind: 'line',
       from: eclipticPoint(degrees * DEGREE),
       to: eclipticPoint(degrees * DEGREE, length),
       style: degrees % 30 === 0 ? 'rete-ecliptic-band' : 'rete-ecliptic-tick',
-    });
-  }
+    };
+  });
+}
 
-  ZODIAC_SIGNS.forEach((sign, index) => {
-    // The middle of the sign, or the nearest place with the fewest stars in the way.
-    const candidates = Array.from({ length: 23 }, (_, i) =>
-      // 15, 14, 16, 13, 17 and so on, from 4° to 26° into the sign.
-      i % 2 ? 15 - (i + 1) / 2 : 15 + i / 2,
-    ).map((offset): Box => {
+/**
+ * The twelve signs on the band, each in the middle of its 30° or in the nearest place where
+ * `obstacles` counts the fewest things in the way of its box or of its drawing.
+ */
+export function zodiacSigns(
+  obstacles: (box: Box, drawing: PathCommand[]) => number,
+  step = 1,
+): {
+  elements: Primitive[];
+  boxes: Box[];
+} {
+  const circle = eclipticCircle();
+  const boxes: Box[] = [];
+  const elements = ZODIAC_SIGNS.map((sign, index): Primitive => {
+    const candidates = Array.from({ length: Math.round(22 / step) + 1 }, (_, i) =>
+      // The middle first, then either side of it in turn, from 4° to 26° into the sign.
+      i % 2 ? 15 - ((i + 1) / 2) * step : 15 + (i / 2) * step,
+    ).map((offset) => {
       const centre = eclipticPoint((index * 30 + offset) * DEGREE, BAND_WIDTH * 0.62);
-      return {
+      const box: Box = {
         centre,
         halfWidth: SIGN_HALF_SIZE,
         halfHeight: SIGN_HALF_SIZE,
         // Tops point away from the centre of the ecliptic.
         rotation: Math.atan2(centre.y - circle.centre.y, centre.x - circle.centre.x) - Math.PI / 2,
       };
+      const commands = placeSign(sign, centre, SIGN_HALF_SIZE, box.rotation);
+      return { box, commands, inTheWay: obstacles(box, commands) };
     });
-    const starsIn = (c: Box): number =>
-      starDiscs.filter((d) => boxTouchesDisc(c, { ...d, radius: d.radius + 0.3 })).length;
-    const box = candidates.reduce((best, c) => (starsIn(c) < starsIn(best) ? c : best));
-    signBoxes.push(box);
-    elements.push({
-      kind: 'path',
-      commands: placeSign(sign, box.centre, SIGN_HALF_SIZE, box.rotation),
-      style: 'rete-zodiac',
-    });
+    const best = candidates.reduce((best, c) => (c.inTheWay < best.inTheWay ? c : best));
+    boxes.push(best.box);
+    return { kind: 'path', commands: best.commands, style: 'rete-zodiac' };
   });
-  return elements;
+  return { elements, boxes };
 }
 
 function lineElements(segments: readonly [Point, Point][]): Primitive[] {
@@ -169,8 +168,22 @@ export function buildFilmRete({
     return { centre, radius: Math.min(starRadius(star.magnitude), room) };
   });
 
-  const signBoxes: Box[] = [];
-  const eclipticElements = ecliptic(dots, signBoxes);
+  const signs = zodiacSigns(
+    (box) => dots.filter((d) => boxTouchesDisc(box, { ...d, radius: d.radius + 0.3 })).length,
+  );
+  const signBoxes = signs.boxes;
+  const circle = eclipticCircle();
+  const eclipticElements: Primitive[] = [
+    { kind: 'circle', ...circle, style: 'rete-ecliptic' },
+    {
+      kind: 'circle',
+      centre: circle.centre,
+      radius: circle.radius - BAND_WIDTH,
+      style: 'rete-ecliptic-band',
+    },
+    ...eclipticTicks(),
+    ...signs.elements,
+  ];
   let figures = constellations(
     constellationLines,
     new Map(stars.map((star) => [star.id, star])),
@@ -178,7 +191,6 @@ export function buildFilmRete({
   );
 
   const equator = declinationCircle(0);
-  const circle = eclipticCircle();
   const obstacles: Obstacles = {
     circles: [
       equator,

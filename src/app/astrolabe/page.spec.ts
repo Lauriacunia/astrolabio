@@ -5,7 +5,7 @@ import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
 import { buildFront } from './front';
-import { boxCorners } from './label-placement';
+import { boxCorners, boxesOverlap } from './label-placement';
 import { buildDiscPage, buildPartsPage, translate, type Page } from './page';
 import {
   STROKES,
@@ -15,13 +15,14 @@ import {
   type Primitive,
 } from './primitives';
 import type { Point } from './projection';
+import { buildPaperRete } from './paper-rete';
 import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, rotate, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
 const built = new Map<NameLocale, [string, Page][]>();
 
-/** The four pages of a language, built once: placing the star names is slow. */
+/** The five pages of a language, built once: placing the star names is slow. */
 function pages(locale: NameLocale): [string, Page][] {
   const known = built.get(locale) ?? buildPages(locale);
   built.set(locale, known);
@@ -44,6 +45,10 @@ function buildPages(locale: NameLocale): [string, Page][] {
     ...catalogue,
     starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
   });
+  const paperRete = buildPaperRete({
+    ...catalogue,
+    starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
+  });
   const text = SAMPLE_PAGE_TEXT[locale];
   const labels = {
     rule: PART_NAMES.rule[locale],
@@ -56,6 +61,7 @@ function buildPages(locale: NameLocale): [string, Page][] {
     ['back', buildDiscPage({ drawing: back, text: text.back })],
     ['rete', buildDiscPage({ drawing: rete, text: text.rete })],
     ['parts', buildPartsPage({ labels, text: text.parts })],
+    ['paper rete', buildDiscPage({ drawing: paperRete, text: text.paperRete })],
   ];
 }
 
@@ -106,11 +112,28 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('A4 pages in %s', (locale) 
   });
 });
 
+describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text on the pages in %s', (locale) => {
+  it.each(pages(locale))('never lies over other text on the %s page', (_, page) => {
+    const texts = elementsOf(page).flatMap((e) =>
+      e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: textBoxes(e) }] : [],
+    );
+    const overlapping = texts.flatMap(({ text, boxes }, i) =>
+      texts
+        .slice(i + 1)
+        .filter((other) => boxes.some((a) => other.boxes.some((b) => boxesOverlap(a, b))))
+        .map((other) => `${text} and ${other.text}`),
+    );
+
+    expect(texts.length).toBeGreaterThan(10);
+    expect(overlapping).toEqual([]);
+  });
+});
+
 describe('page layout', () => {
-  const [[, front], [, back], [, rete]] = pages('en');
+  const [[, front], [, back], [, rete], , [, paperRete]] = pages('en');
 
   it('has a ruler of exactly 100 mm, from 55 to 155 and 250 to 260 from the top', () => {
-    for (const page of [front, back, rete]) {
+    for (const page of [front, back, rete, paperRete]) {
       const ruler = groupOf(page, 'ruler');
       const ticks = ruler.filter(
         (e): e is LinePrimitive => e.kind === 'line' && e.from.x === e.to.x,
@@ -133,8 +156,8 @@ describe('page layout', () => {
     }
   });
 
-  it('puts the pin at 105 from the left and 142 from the top on the three discs', () => {
-    for (const page of [front, back, rete]) {
+  it('puts the pin at 105 from the left and 142 from the top on the four discs', () => {
+    for (const page of [front, back, rete, paperRete]) {
       const pins = elementsOf(page).filter((e) => e.kind === 'circle' && e.radius === 1.2);
       expect(pins.map((p) => p.kind === 'circle' && p.centre)).toEqual([{ x: 0, y: 6.5 }]);
     }
@@ -143,8 +166,8 @@ describe('page layout', () => {
     expect(top?.kind === 'arc' && top.centre.y + top.radius).toBe(131.5);
   });
 
-  it('keeps the three discs above the ruler', () => {
-    for (const page of [front, back, rete]) {
+  it('keeps the four discs above the ruler', () => {
+    for (const page of [front, back, rete, paperRete]) {
       const disc = page.elements
         .filter((e) => e.kind !== 'group' || !['ruler', 'page-text'].includes(e.name))
         .flatMap(flatten);

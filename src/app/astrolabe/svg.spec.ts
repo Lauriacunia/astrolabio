@@ -1,5 +1,9 @@
-import { renderSvg } from './svg';
+import { outside } from './clip';
+import { toRadians } from './constants';
+import { buildFront } from './front';
 import type { Primitive } from './primitives';
+import { clippedCircle } from './shapes';
+import { renderSvg } from './svg';
 
 function parse(elements: Primitive[]): Element {
   const svg = renderSvg(elements, { size: 192, colours: { 'rete-star': '#3D2BE0' } });
@@ -77,5 +81,104 @@ describe('SVG renderer', () => {
     ]).querySelector('g')!;
 
     expect(group.getAttribute('transform')).toBe('rotate(90)');
+  });
+});
+
+/** Centre of an SVG arc, from its end points and flags (SVG 1.1, appendix F.6.5). */
+function arcCentre(d: string) {
+  const [x1, y1, r, , , large, sweep, x2, y2] = d.match(/-?[\d.]+/g)!.map(Number);
+  const [hx, hy] = [(x1 - x2) / 2, (y1 - y2) / 2];
+  const half = hx * hx + hy * hy;
+  const off = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, r * r - half) / half);
+  return { x: off * hy + (x1 + x2) / 2, y: -off * hx + (y1 + y2) / 2, large, sweep };
+}
+
+describe('SVG arcs', () => {
+  const centre = { x: 3, y: -7 };
+  const sweeps = [0.001, 0.4, 2, 3.1, 3.2, 4.5, 6, 6.28];
+
+  it.each([0, 1.3, 3, 4.6, 6])(
+    'bulge to the right side from angle %d, whether shorter or longer than half a turn',
+    (start) => {
+      for (const sweep of sweeps) {
+        const d = parse([{ kind: 'arc', centre, radius: 40, start, sweep, style: 'edge' }])
+          .querySelector('path')!
+          .getAttribute('d')!;
+        const drawn = arcCentre(d);
+
+        expect(drawn.large, `sweep ${sweep}`).toBe(Number(sweep > Math.PI));
+        expect(drawn.sweep).toBe(0);
+        // Very short and nearly whole arcs lose accuracy to the rounding of their ends.
+        if (sweep > 0.1 && sweep < 6.1) {
+          expect(Math.hypot(drawn.x - 3, drawn.y - 7), `sweep ${sweep}`).toBeLessThan(0.05);
+        }
+      }
+    },
+  );
+});
+
+describe('SVG of a whole front', () => {
+  const place = `Vila <Nova> de "São João" & d'Além ]]> &amp;`;
+  const front = buildFront({
+    latitude: toRadians(32.65),
+    labels: {
+      place,
+      latitude: '32,65° N',
+      north: 'N',
+      south: 'S',
+      east: 'E',
+      west: 'O',
+      equator: 'Equador',
+    },
+  });
+  // Parsed in each test, so that a broken file is reported by test and not as a suite error.
+  const root = () => parse([front]);
+
+  it('is valid XML that keeps a name with markup characters and accents', () => {
+    const written = [...root().querySelectorAll('textPath')].map((t) => t.textContent);
+
+    expect(written).toContain(place);
+    expect(written).toContain('Equador');
+  });
+
+  it('writes plain numbers, with no exponent and at most three decimals', () => {
+    const values = [...root().querySelectorAll('*')].flatMap((element) =>
+      ['d', 'cx', 'cy', 'r', 'x', 'y', 'transform'].flatMap(
+        (name) => element.getAttribute(name)?.match(/[^MLACZ()\s,a-z]+/g) ?? [],
+      ),
+    );
+
+    expect(values.length).toBeGreaterThan(1000);
+    expect(values.filter((v) => !/^-?\d+(\.\d{1,3})?$/.test(v))).toEqual([]);
+  });
+
+  it('gives every element its own id', () => {
+    const ids = [...root().querySelectorAll('[id]')].map((e) => e.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('a circle that only touches what clips it', () => {
+  const shown = (angle: number) => {
+    const touching = { centre: { x: 9 * Math.cos(angle), y: 9 * Math.sin(angle) }, radius: 4 };
+    const [element] = clippedCircle({ centre: { x: 0, y: 0 }, radius: 5 }, 'edge', [
+      outside(touching),
+    ]);
+    return parse([element]).querySelector('circle, path')!;
+  };
+
+  it('is drawn whole', () => {
+    expect(shown(0).tagName).toBe('circle');
+  });
+
+  // BUG (clip.ts `clipCircle`, shapes.ts `clippedCircle`): the sweep is 2π less one rounding
+  // step, so an arc is written whose two ends are the same point. SVG draws nothing for it.
+  it.fails('is drawn whole whatever the direction of the point of contact', () => {
+    const element = shown(1025 * 0.0031);
+    const [x1, y1, , , , , , x2, y2] =
+      (element.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
+
+    expect(element.tagName === 'circle' || Math.hypot(x2 - x1, y2 - y1) > 0.001).toBe(true);
   });
 });
