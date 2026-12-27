@@ -2,6 +2,7 @@
 // without loading the drawing code.
 
 import type { Municipality } from '../astrolabe/data/types';
+import type { Instrument, SharedParts } from './instrument';
 
 export interface Drawing {
   /** The SVG as a `data:` address, for an image: no script can run in it. */
@@ -25,6 +26,8 @@ export interface Fact {
 
 /** The drawings that are the same for every municipality. */
 export interface Parts {
+  /** The primitives of these parts, as they are put together. */
+  assembly: SharedParts;
   rule: Drawing;
   filmRete: Drawing;
   paperRete: Drawing;
@@ -40,6 +43,8 @@ export interface Preview {
   municipality: Municipality;
   /** Plate, rete and rule together, for the night sky of no particular hour. */
   assembled: Drawing;
+  /** The primitives of the same astrolabe, for the 3D view. */
+  instrument: Instrument;
   /** The front of the mother with the plate, in the colour for a light background. */
   plate: Drawing;
   callouts: Callout[];

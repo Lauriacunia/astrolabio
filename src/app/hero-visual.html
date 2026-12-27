@@ -1,16 +1,24 @@
 <figure class="brackets" [attr.aria-busy]="updating()">
   <div class="frame">
     @if (preview(); as drawn) {
+      @let description =
+        'Astrolábio montado (' +
+        drawn.municipality.name +
+        '): a placa, com a aranha e a régua por cima.';
       <img
+        [class.replaced]="solid()"
         [src]="drawn.assembled.url"
         [width]="drawn.assembled.width"
         [height]="drawn.assembled.height"
-        [alt]="
-          'Astrolábio montado (' +
-          drawn.municipality.name +
-          '): a placa, com a aranha e a régua por cima.'
-        "
+        [alt]="description"
+        (load)="loaded.set(true)"
         decoding="async"
+      />
+      <app-astrolabe-view
+        [instrument]="drawn.instrument"
+        [label]="description"
+        [drawn]="loaded()"
+        (shown)="solid.set($event)"
       />
     } @else if (failed()) {
       <p class="unavailable">

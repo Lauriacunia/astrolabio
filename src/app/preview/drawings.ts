@@ -5,7 +5,7 @@ import { buildBack } from '../astrolabe/back';
 import { CAPRICORN_RADIUS, DEGREE, MOTHER_RADIUS, toRadians } from '../astrolabe/constants';
 import { paperReteCounts } from '../astrolabe/counts';
 import { MONTH_NAMES, PART_NAMES, SIGN_NAMES } from '../astrolabe/data/names';
-import { SUN_WARNING } from '../astrolabe/data/page-text';
+import { SUN_WARNING, VANE_NAMES } from '../astrolabe/data/page-text';
 import type { Municipality } from '../astrolabe/data/types';
 import { formatLatitude } from '../astrolabe/format';
 import { buildFront } from '../astrolabe/front';
@@ -14,24 +14,24 @@ import { frontLabels } from '../astrolabe/pages';
 import { STROKES, flatten, type Colours, type GroupPrimitive } from '../astrolabe/primitives';
 import { altitudeCircle, zenith, type Circle, type Point } from '../astrolabe/projection';
 import type { Retes } from '../astrolabe/retes';
-import { buildAlidade, buildRule } from '../astrolabe/rule-alidade';
+import { buildAlidade, buildRule, buildVane } from '../astrolabe/rule-alidade';
 import { renderSvg } from '../astrolabe/svg';
+import {
+  DISC,
+  DISC_DROP,
+  LAVENDER,
+  LIGHT_VIOLET,
+  VIOLET_BLUE,
+  type SharedParts,
+} from './instrument';
 import type { Callout, Drawing, Fact, Parts, Preview } from './preview.types';
 
-/** The colours of styles.scss, repeated because an image cannot read the page's. */
-const VIOLET_BLUE = '#3d2be0';
-const LIGHT_VIOLET = '#8478ea';
-const LAVENDER = '#a99dff';
-
-/** One frame for every disc, with room for the throne, so that their pins line up. */
-const DISC = { width: 192, height: 222 };
-/** The pin, this far below the middle of the frame. */
-const DISC_DROP = 15;
 const TOOL = { width: 182, height: 24 };
 
-/** Turns of the rete and of the rule in the assembled drawing. Any would do. */
+/** Turns of the rete, the rule and the alidade when assembled. Any would do. */
 const RETE_TURN = -40 * DEGREE;
 const RULE_TURN = 28 * DEGREE;
+const ALIDADE_TURN = 35 * DEGREE;
 
 const number = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 });
 const millimetres = (value: number): string => `${number.format(value)}\u00a0mm`;
@@ -63,13 +63,24 @@ export function drawParts(retes: Retes): Parts {
   });
   const paper = paperReteCounts(retes.paper);
   const lines = painted(LAVENDER);
+  const rule = buildRule({ name: PART_NAMES.rule.text });
+  const alidade = buildAlidade({ name: PART_NAMES.alidade.text });
+  const assembly: SharedParts = {
+    rete: { ...retes.film, rotation: RETE_TURN },
+    rule: { ...rule, rotation: RULE_TURN },
+    back,
+    alidade: { ...alidade, rotation: ALIDADE_TURN },
+    pinholeVane: buildVane('pinhole', VANE_NAMES.pinhole),
+    targetVane: buildVane('target', VANE_NAMES.target),
+  };
 
   return {
-    rule: draw([buildRule({ name: PART_NAMES.rule.text })], TOOL, lines),
+    assembly,
+    rule: draw([rule], TOOL, lines),
     filmRete: disc(retes.film, LAVENDER),
     paperRete: disc(retes.paper, LAVENDER),
     back: disc(back, LAVENDER),
-    alidade: draw([buildAlidade({ name: PART_NAMES.alidade.text })], TOOL, lines),
+    alidade: draw([alidade], TOOL, lines),
     filmStars: flatten(retes.film).filter((e) => e.style === 'rete-star').length,
     paperStars: paper.stars,
     paperOpenings: paper.openings,
@@ -112,12 +123,9 @@ export function drawPlace(municipality: Municipality, retes: Retes, parts: Parts
     maximumFractionDigits: 2,
   }).format(Math.abs(municipality.longitude))}° ${municipality.longitude < 0 ? 'O' : 'E'}`;
 
+  const { rete, rule } = parts.assembly;
   const assembled = draw(
-    [
-      front,
-      { ...retes.film, rotation: RETE_TURN },
-      { ...buildRule({ name: PART_NAMES.rule.text }), rotation: RULE_TURN },
-    ],
+    [front, rete, rule],
     DISC,
     { ...painted(LIGHT_VIOLET), ...painted(VIOLET_BLUE, (style) => style.startsWith('rete-')) },
     DISC_DROP,
@@ -137,6 +145,7 @@ export function drawPlace(municipality: Municipality, retes: Retes, parts: Parts
   return {
     municipality,
     assembled,
+    instrument: { ...parts.assembly, front },
     plate: disc(front, VIOLET_BLUE),
     front: disc(front, LAVENDER),
     callouts: frontCallouts(latitude),

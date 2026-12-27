@@ -4,13 +4,17 @@
 }
 
 figure {
-  width: min(100%, 44rem);
+  /* The largest size of the astrolabe: change it here. */
+  --visual-size: 44rem;
+
+  width: min(100%, var(--visual-size));
   margin: 0 auto;
   padding: clamp(0.75rem, 3vw, 2rem);
 }
 
 /* The space is kept before the drawing arrives, so that nothing jumps. */
 .frame {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 192 / 222;
@@ -18,6 +22,11 @@ figure {
   img {
     width: 100%;
     height: auto;
+  }
+
+  /* It keeps its room under the 3D view. */
+  img.replaced {
+    visibility: hidden;
   }
 }
 
