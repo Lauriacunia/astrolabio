@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  background: var(--color-night);
+  color: var(--color-starlight);
+}
+
+.lead {
+  color: var(--color-starlight);
+}
+
+.display {
+  color: var(--color-starlight);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: clamp(3rem, 8vw, 7rem) clamp(2rem, 6vw, 6rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+figure {
+  margin: 0;
+  padding: 1rem;
+}
+
+.frame {
+  aspect-ratio: 192 / 222;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.wide .frame {
+  aspect-ratio: 182 / 24;
+}
+
+/* The callout: a square marker on the drawing, and a line down to the name. */
+figcaption {
+  position: relative;
+  margin-top: 1rem;
+  padding: 0.25rem 0 0 2rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2.5rem;
+    left: 0.75rem;
+    width: 1px;
+    height: 3.5rem;
+    background: var(--color-lavender);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -2.5rem;
+    left: calc(0.75rem - 3px);
+    width: 7px;
+    height: 7px;
+    background: var(--color-lavender);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-stretch: 125%;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--color-lavender);
+  }
+}

@@ -14,6 +14,9 @@
 
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --section-space: clamp(4rem, 12vw, 10rem);
 }
 
 body {
@@ -28,4 +31,51 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-violet-blue);
   outline-offset: 4px;
+}
+
+/* Small technical labels. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-section {
+  padding: var(--section-space) var(--gutter);
+}
+
+.display {
+  margin: 0 0 1.5rem;
+  color: var(--color-violet-blue);
+  font-size: clamp(2rem, 8vw, 6rem);
+  font-stretch: 125%;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.lead {
+  max-width: 36rem;
+  margin: 0 0 clamp(2rem, 6vw, 4rem);
+  color: var(--color-muted-ink);
+  font-size: 1.125rem;
+}
+
+/* Corner brackets. */
+.brackets {
+  --corner: linear-gradient(currentcolor 0 0);
+
+  background:
+    var(--corner) top left / 1.25rem 1px,
+    var(--corner) top left / 1px 1.25rem,
+    var(--corner) top right / 1.25rem 1px,
+    var(--corner) top right / 1px 1.25rem,
+    var(--corner) bottom left / 1.25rem 1px,
+    var(--corner) bottom left / 1px 1.25rem,
+    var(--corner) bottom right / 1.25rem 1px,
+    var(--corner) bottom right / 1px 1.25rem;
+  background-repeat: no-repeat;
 }

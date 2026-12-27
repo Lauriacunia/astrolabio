@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+figure {
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+/* The space is kept before the drawing arrives, so that nothing jumps. */
+.frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 192 / 222;
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.unavailable {
+  max-width: 24ch;
+  text-align: center;
+  color: var(--color-muted-ink);
+}
+
+figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  min-height: 3em;
+  margin-top: 1rem;
+  color: var(--color-muted-ink);
+}
+
+.name {
+  color: var(--color-ink);
+}

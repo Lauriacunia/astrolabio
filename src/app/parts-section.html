@@ -1,0 +1,32 @@
+<section class="page-section" aria-labelledby="parts">
+  <h2 class="display" id="parts">As peças</h2>
+  <p class="lead">
+    Um atache junta-as pelo centro. A régua e a aranha rodam na frente, a alidade roda no verso. Das
+    duas aranhas, só precisa de uma.
+  </p>
+
+  <ul>
+    @for (part of parts(); track part.name) {
+      <li [class.wide]="part.wide">
+        <figure class="brackets">
+          <div class="frame">
+            @if (part.image; as image) {
+              <img
+                [src]="image.url"
+                [width]="image.width"
+                [height]="image.height"
+                [alt]="'Desenho da peça: ' + part.name"
+                decoding="async"
+                loading="lazy"
+              />
+            }
+          </div>
+          <figcaption>
+            <h3>{{ part.name }}</h3>
+            <p class="label">{{ part.note }}</p>
+          </figcaption>
+        </figure>
+      </li>
+    }
+  </ul>
+</section>

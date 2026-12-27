@@ -1,0 +1,29 @@
+<figure class="brackets" [attr.aria-busy]="updating()">
+  <div class="frame">
+    @if (preview(); as drawn) {
+      <img
+        [src]="drawn.assembled.url"
+        [width]="drawn.assembled.width"
+        [height]="drawn.assembled.height"
+        [alt]="
+          'Astrolábio montado (' +
+          drawn.municipality.name +
+          '): a placa, com a aranha e a régua por cima.'
+        "
+        decoding="async"
+      />
+    } @else if (failed()) {
+      <p class="unavailable">
+        Não foi possível mostrar o desenho. Pode descarregar o PDF na mesma.
+      </p>
+    }
+  </div>
+
+  <figcaption class="label">
+    @if (preview(); as drawn) {
+      <span class="name">{{ example() ? 'Exemplo: ' : '' }}{{ drawn.municipality.name }}</span>
+      <span>Latitude {{ drawn.latitude }}</span>
+      <span>Raio da placa {{ drawn.plateRadius }}</span>
+    }
+  </figcaption>
+</figure>

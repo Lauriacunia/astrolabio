@@ -1,0 +1,62 @@
+@if (municipalities.error()) {
+  <div class="error" role="alert">
+    <p>
+      Não foi possível carregar a lista de concelhos. Se continuar a falhar, recarregue a página.
+    </p>
+    <button type="button" (click)="reload()">Tentar outra vez</button>
+  </div>
+}
+
+<div class="field">
+  <label class="label" for="place">Concelho</label>
+  <select
+    #placeSelect
+    id="place"
+    [attr.aria-invalid]="missing() || null"
+    [attr.aria-describedby]="missing() ? 'place-warning' : null"
+    (change)="choose(placeSelect.value)"
+  >
+    <option value="" [selected]="!selected()">
+      {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolha um concelho' }}
+    </option>
+    @for (municipality of all(); track municipality.slug) {
+      <option [value]="municipality.slug" [selected]="municipality === selected()">
+        {{ municipality.name }} ({{ municipality.districtOrIsland }})
+      </option>
+    }
+  </select>
+  @if (missing()) {
+    <p class="warning" id="place-warning">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M8 1 15.5 14.5H.5ZM7.2 6v4h1.6V6Zm0 5.2v1.6h1.6v-1.6Z"
+        />
+      </svg>
+      Por favor, selecione um concelho para gerar o seu astrolábio.
+    </p>
+  }
+</div>
+
+<button
+  #downloadButton
+  class="download"
+  type="button"
+  [class.unavailable]="!selected()"
+  [attr.aria-disabled]="generating() || null"
+  (click)="download()"
+>
+  {{ generating() ? 'A gerar…' : 'Descarregar PDF' }}
+</button>
+<p class="hint" role="status">{{ status() }}</p>
+
+@if (failedPlace(); as place) {
+  <div class="error" role="alert">
+    <p>
+      Não foi possível gerar o PDF ({{ place }}). Verifique a ligação à Internet e tente outra vez.
+      Se continuar a falhar, recarregue a página.
+    </p>
+    <button type="button" (click)="retry()">Tentar outra vez</button>
+  </div>
+}

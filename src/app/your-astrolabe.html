@@ -1,0 +1,62 @@
+<section class="page-section" aria-labelledby="yours">
+  <h2 class="display" id="yours">O seu astrolábio</h2>
+  <p class="lead">
+    A placa é calculada para a latitude da sede do concelho. Estes são os seus números.
+  </p>
+
+  @if (preview(); as drawn) {
+    <p class="label place">
+      {{ example() ? 'Exemplo: ' : '' }}{{ drawn.municipality.name }} ·
+      {{ drawn.municipality.districtOrIsland }}
+    </p>
+  } @else if (failed()) {
+    <p>Não foi possível mostrar o desenho. Pode descarregar o PDF na mesma.</p>
+  }
+
+  <div class="plate">
+    <div class="drawing">
+      <div class="frame">
+        @if (preview(); as drawn) {
+          <img
+            [src]="drawn.plate.url"
+            [width]="drawn.plate.width"
+            [height]="drawn.plate.height"
+            [alt]="
+              'Frente do astrolábio (' +
+              drawn.municipality.name +
+              '): o anel das horas, o horizonte e as curvas do céu.'
+            "
+            decoding="async"
+            loading="lazy"
+          />
+        }
+        <!-- Ties each name to its point where there is no room for lines. -->
+        @for (callout of preview()?.callouts; track callout.label; let i = $index) {
+          <span
+            class="marker"
+            aria-hidden="true"
+            [style.left.%]="callout.x"
+            [style.top.%]="callout.y"
+            >{{ i + 1 }}</span
+          >
+        }
+      </div>
+      <ol class="callouts" aria-label="Partes da frente">
+        @for (callout of preview()?.callouts; track callout.label; let i = $index) {
+          <li [class.left]="i < 3" [style.--x]="callout.x + '%'" [style.--y]="callout.y + '%'">
+            <span class="label">{{ callout.label }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+
+  <dl>
+    @for (fact of preview()?.facts; track fact.label) {
+      <div>
+        <dt class="label">{{ fact.label }}</dt>
+        <dd>{{ fact.value }}</dd>
+      </div>
+    }
+  </dl>
+</section>

@@ -1,5 +1,5 @@
 footer {
-  padding: 2rem clamp(1.25rem, 5vw, 4rem);
+  padding: var(--section-space) var(--gutter) 3rem;
   background: var(--color-night);
   color: var(--color-starlight);
 }
@@ -31,6 +31,11 @@ a {
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+
+  /* The arrow is decoration: it is not read out. */
+  &::after {
+    content: ' \2197' / '';
+  }
 }
 
 .notice,
