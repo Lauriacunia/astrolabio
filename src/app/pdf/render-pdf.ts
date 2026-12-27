@@ -167,9 +167,10 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
     };
     doc.text(text, ...local(0, 0), { angle: (rotation * 180) / Math.PI });
 
-    if (!link || !text.includes(link)) return;
-    const from = advance(text.slice(0, text.indexOf(link)));
-    const to = from + advance(link);
+    if (!link) return;
+    const written = text.includes(link) ? link : text;
+    const from = advance(text.slice(0, text.indexOf(written)));
+    const to = from + advance(written);
     const corners = [from, to].flatMap((along) =>
       [LINK_BOX.above, -LINK_BOX.below].map((above) => local(along, above * size)),
     );

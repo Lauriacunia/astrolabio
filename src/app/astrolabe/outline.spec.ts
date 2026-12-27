@@ -3,7 +3,8 @@ import { pointOnCircle } from './clip';
 import { toDegrees, toRadians } from './constants';
 import { MONTH_NAMES, SIGN_NAMES } from './data/names';
 import { buildFront } from './front';
-import { flatten, type GroupPrimitive, type Primitive } from './primitives';
+import { motherOutline } from './outline';
+import { STROKES, flatten, type GroupPrimitive, type Primitive } from './primitives';
 import type { Point } from './projection';
 import { distance } from './testing';
 
@@ -103,7 +104,10 @@ describe('outline of the mother', () => {
   });
 
   it('marks tilts of 0°, 0.5° and 1° at the bottom edge', () => {
-    const marks = outline.flatMap((e) => (e.kind === 'line' && e.style === 'mark' ? [e] : []));
+    // Those at the bottom: the cross of the suspension hole is at the top.
+    const marks = outline.flatMap((e) =>
+      e.kind === 'line' && e.style === 'mark' && e.from.y < 0 ? [e] : [],
+    );
     const sorted = [...marks].sort((a, b) => a.from.x - b.from.x);
 
     expect(sorted).toHaveLength(5);
@@ -114,5 +118,19 @@ describe('outline of the mother', () => {
     });
     const lengths = sorted.map((m) => m.to.y - m.from.y);
     expect(lengths[2]).toBeGreaterThan(Math.max(lengths[0], lengths[1], lengths[3], lengths[4]));
+  });
+});
+
+describe('the suspension hole', () => {
+  it('has a small cross at its centre, lighter than the cut lines', () => {
+    const cross = flatten(motherOutline()).flatMap((e) =>
+      e.kind === 'line' && e.style === 'mark' && e.from.y > 100 ? [e] : [],
+    );
+
+    expect(cross.map(({ from, to }) => [(from.x + to.x) / 2, (from.y + to.y) / 2])).toEqual([
+      [0, 115],
+      [0, 115],
+    ]);
+    expect(STROKES.mark.width).toBeLessThan(STROKES.edge.width);
   });
 });

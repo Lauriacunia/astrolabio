@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build && node scripts/copy-licenses.mjs",
     "generate:retes": "node scripts/generate-retes.mjs",
+    "generate:font-widths": "node scripts/generate-font-widths.mjs",
     "generate:pdf": "node scripts/generate-pdf.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

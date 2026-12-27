@@ -6,12 +6,15 @@ import { pointOnCircle } from './clip';
 import { DEGREE, MOTHER_RADIUS } from './constants';
 import type { GroupPrimitive, Primitive } from './primitives';
 import { ORIGIN, type Circle, type Point } from './projection';
+import { line } from './shapes';
 
 /** The outline leaves the edge of the disc this far from the axis. */
 const THRONE_HALF_WIDTH = 25;
 /** Circle that closes the top of the throne. The hole is at its centre. */
 const THRONE_TOP: Circle = { centre: { x: 0, y: 115 }, radius: 10 };
 const HOLE_RADIUS = 2.5;
+/** Half the arms of the cross at the centre of the hole, where a pin goes to align the sheets. */
+const HOLE_CROSS = 1.2;
 
 /** Tilt shown by each pair of balance marks, and the length of the mark. */
 const BALANCE_MARKS = [
@@ -46,6 +49,8 @@ function throne(): Primitive[] {
     { kind: 'line', from: mirrored(join), to: mirrored(tangent), style: 'edge' },
     { kind: 'arc', ...THRONE_TOP, start: touch, sweep: Math.PI - 2 * touch, style: 'edge' },
     { kind: 'circle', centre, radius: HOLE_RADIUS, style: 'edge' },
+    line(centre.x - HOLE_CROSS, centre.y, centre.x + HOLE_CROSS, centre.y, 'mark'),
+    line(centre.x, centre.y - HOLE_CROSS, centre.x, centre.y + HOLE_CROSS, 'mark'),
   ];
 }
 

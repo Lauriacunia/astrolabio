@@ -108,12 +108,13 @@ export function renderSvg(
           ? ` transform="rotate(${number(-degrees(element.rotation))} ${xy(element.position)})"`
           : '';
         const { link } = element;
-        const content = link
-          ? escape(element.text).replace(
-              escape(link),
-              `<a href="${escape(link)}">${escape(link)}</a>`,
-            )
-          : escape(element.text);
+        const anchored = (words: string): string => `<a href="${escape(link!)}">${words}</a>`;
+        let content = escape(element.text);
+        if (link) {
+          content = element.text.includes(link)
+            ? content.replace(escape(link), anchored(escape(link)))
+            : anchored(content);
+        }
         return `<text x="${number(element.position.x)}" y="${number(-element.position.y + BASELINE_OFFSET * element.size)}" font-size="${element.size}" text-anchor="${element.anchor}"${weight(element.style)}${turn} ${paint(element.style, true)}>${content}</text>`;
       }
       case 'arc-text': {

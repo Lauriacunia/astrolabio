@@ -3,8 +3,8 @@ import type { Point } from './projection';
 import { arcToCubics, wrapText } from './shapes';
 
 describe('wrapped text', () => {
-  // Room for 10 characters of size 1.
-  const wrap = (value: string) => wrapText(value, 1, 5.8);
+  // By the widths of Archivo at size 10: "escala 100" is 47.7 mm wide, and "escala 100 mm" 67.
+  const wrap = (value: string, width = 60) => wrapText(value, 10, width);
 
   it('breaks at ordinary spaces', () => {
     expect(wrap('escala 100 mm certa')).toEqual(['escala 100', 'mm certa']);
@@ -12,6 +12,10 @@ describe('wrapped text', () => {
 
   it('never breaks at a non-breaking space', () => {
     expect(wrap('escala 100\u00a0mm certa')).toEqual(['escala', '100\u00a0mm', 'certa']);
+  });
+
+  it('refuses a word wider than the line', () => {
+    expect(() => wrap('escala', 10)).toThrow(RangeError);
   });
 });
 

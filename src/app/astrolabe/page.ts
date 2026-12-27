@@ -33,7 +33,7 @@ export interface PartLabels {
 }
 
 /** A point given from the left and from the top of the paper. */
-const fromCorner = (left: number, top: number): Point => ({
+export const fromCorner = (left: number, top: number): Point => ({
   x: left - PAGE.width / 2,
   y: PAGE.height / 2 - top,
 });
@@ -163,6 +163,12 @@ function pageText({ title, notes }: PageText): GroupPrimitive {
 const page = (parts: Primitive[], text: PageText): Page => ({
   ...PAGE,
   elements: [...parts, ruler(), pageText(text), authorLine(text.author)],
+});
+
+/** A page of reading matter: no ruler, title or notes of its own, only the author line. */
+export const buildSheet = (elements: Primitive[], author: PageText['author']): Page => ({
+  ...PAGE,
+  elements: [...elements, authorLine(author)],
 });
 
 /** The front, the back or the rete, with its pin at the common centre. */

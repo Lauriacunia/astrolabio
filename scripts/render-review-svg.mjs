@@ -65,15 +65,14 @@ const table = ['Altitude: drawing / calculated', ...rows].map((text, i) => ({
 
 const reteStyles = Object.keys(STROKES).filter((name) => name.startsWith('rete-'));
 const violet = Object.fromEntries(reteStyles.map((name) => [name, '#3D2BE0']));
-// The pages of the PDF, in its order. The retes are built afresh, not read from the stored file.
-const names = ['front', 'back', 'film-rete', 'paper-rete', 'rule-alidade'];
+// The retes are built afresh, not read from the stored file.
 const pages = buildPages(porto, buildRetes(catalogue));
 
 const write = (name, elements, options) =>
   writeFileSync(join(output, name), renderSvg(elements, options));
 
-pages.forEach(({ width, height, elements }, i) => {
-  write(`porto-page-${names[i]}.svg`, elements, { size: { width, height } });
+Object.entries(pages).forEach(([name, { width, height, elements }]) => {
+  write(`porto-page-${name}.svg`, elements, { size: { width, height } });
 });
 // The mother needs room for the throne, which reaches 125 mm above the centre.
 write('porto-overlay-2027-01-15-21h.svg', [front, turned, ...table], {

@@ -265,3 +265,25 @@ describe('a circle that only touches what clips it', () => {
     expect(text.getAttribute('font-weight')).toBe('600');
   });
 });
+
+describe('a linked word', () => {
+  it('is linked whole when the address is not written in it', () => {
+    const svg = renderSvg(
+      [
+        {
+          kind: 'text',
+          text: 'CC & CC0',
+          position: { x: 0, y: 0 },
+          size: 3,
+          anchor: 'start',
+          rotation: 0,
+          style: 'label',
+          link: 'https://example.org',
+        },
+      ],
+      { size: 100 },
+    );
+
+    expect(svg).toContain('><a href="https://example.org">CC &#38; CC0</a></text>');
+  });
+});

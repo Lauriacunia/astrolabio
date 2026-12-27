@@ -4,6 +4,7 @@ import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } from './data/names';
 import { SUN_WARNING, VANE_NAMES, pageTexts } from './data/page-text';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
+import { textWidth } from './font-metrics';
 import { buildFilmRete } from './film-rete';
 import { buildFront } from './front';
 import { boxCorners, boxesOverlap } from './label-placement';
@@ -11,6 +12,7 @@ import { buildDiscPage, buildPartsPage, translate, type Page } from './page';
 import {
   STROKES,
   flatten,
+  weightOf,
   type GroupPrimitive,
   type LinePrimitive,
   type Primitive,
@@ -86,6 +88,14 @@ function extent(element: Exclude<Primitive, GroupPrimitive>): Point[] {
       return element.commands.flatMap((c) =>
         c.type === 'close' ? [] : c.type === 'curve' ? [c.control1, c.control2, c.to] : [c.to],
       );
+    case 'text':
+      // Straight texts, all anchored at their middle, at the real widths of the font.
+      return textBoxes(element).flatMap((box) =>
+        boxCorners({
+          ...box,
+          halfWidth: textWidth(element.text, element.size, weightOf(element.style) === 600) / 2,
+        }),
+      );
     default:
       return textBoxes(element).flatMap(boxCorners);
   }
@@ -143,7 +153,11 @@ describe('author line', () => {
 });
 
 describe('page layout', () => {
-  const [[, front], [, back], [, rete], , [, paperRete]] = pages();
+  const byName = Object.fromEntries(pages());
+  const front = byName['front'];
+  const back = byName['back'];
+  const rete = byName['rete'];
+  const paperRete = byName['paper rete'];
 
   it('has a ruler of exactly 100 mm, from 55 to 155 and 250 to 260 from the top', () => {
     for (const page of [front, back, rete, paperRete]) {

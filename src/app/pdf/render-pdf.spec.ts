@@ -4,16 +4,25 @@ import regularFile from '../../../public/fonts/archivo/Archivo-Regular.ttf' with
 import semiBoldFile from '../../../public/fonts/archivo/Archivo-SemiBold.ttf' with {
   loader: 'binary',
 };
-import { AUTHOR_LINE, AUTHOR_URL, pageTexts } from '../astrolabe/data/page-text';
+import {
+  AUTHOR_LINE,
+  AUTHOR_URL,
+  DATA_CREDITS,
+  pageTexts,
+  titlePlace,
+} from '../astrolabe/data/page-text';
 import data from '../astrolabe/data/municipalities.json';
 import type { Municipality } from '../astrolabe/data/types';
 import { formatLatitude } from '../astrolabe/format';
 import { buildFront } from '../astrolabe/front';
+import { renderSvg } from '../astrolabe/svg';
 import { toRadians } from '../astrolabe/constants';
+import { buildCover, buildInstructions, buildTimeTable } from '../astrolabe/text-pages';
+import { longestDay } from '../astrolabe/time-table';
 import { boxCorners, boxesOverlap, type Box } from '../astrolabe/label-placement';
 import { loadRetes } from '../astrolabe/load-retes';
 import { buildDiscPage, type Page } from '../astrolabe/page';
-import { buildPages, frontLabels } from '../astrolabe/pages';
+import { buildPages, frontLabels, type PageName } from '../astrolabe/pages';
 import {
   BASELINE_OFFSET,
   LINE_ENDS,
@@ -235,7 +244,9 @@ function textBoxes(element: TextPrimitive | ArcTextPrimitive): { text: string; b
       text: element.text,
       box: {
         centre: { x: want.at.x + offset.x, y: want.at.y + offset.y },
-        halfWidth: width / 2,
+        // Words in another style, or with a link, follow on without a space: boxes that only
+        // touch do not overlap.
+        halfWidth: width / 2 - 0.001,
         halfHeight: BASELINE_OFFSET * element.size,
         rotation: want.turn,
       },
@@ -266,8 +277,22 @@ function textProblems(page: Page): string[] {
   return [...outside, ...overlapping];
 }
 
+/** The names of the nine pages, in print order. */
+const NAMES: readonly PageName[] = [
+  'cover',
+  'front',
+  'back',
+  'filmRete',
+  'paperRete',
+  'parts',
+  'assembly1',
+  'assembly2',
+  'timeTable',
+];
+const WITH_PARTS: readonly PageName[] = ['front', 'back', 'filmRete', 'paperRete', 'parts'];
+
 describe('the PDF of Porto', () => {
-  let pages: Page[];
+  let pages: Record<PageName, Page>;
   let pdf: Awaited<ReturnType<typeof readPdf>>;
 
   beforeAll(async () => {
@@ -276,11 +301,14 @@ describe('the PDF of Porto', () => {
     pdf = await readPdf(await createPdf(porto, fonts));
   }, 30_000);
 
-  const texts = (index: number) =>
-    pdf.pages[index].paints.filter((paint): paint is PdfText => paint.kind === 'text');
+  const painted = (name: PageName) => pdf.pages[NAMES.indexOf(name)];
 
-  it('has five A4 pages', () => {
-    expect(pdf.pages).toHaveLength(5);
+  const texts = (name: PageName) =>
+    painted(name).paints.filter((paint): paint is PdfText => paint.kind === 'text');
+
+  it('has nine A4 pages, in print order', () => {
+    expect(Object.keys(pages)).toEqual(NAMES);
+    expect(pdf.pages).toHaveLength(9);
     for (const { mediaBox } of pdf.pages) {
       const [left, bottom, width, height] = mediaBox.map((v) => v * MM_PER_POINT);
       expect([left, bottom]).toEqual([0, 0]);
@@ -289,12 +317,12 @@ describe('the PDF of Porto', () => {
     }
   });
 
-  it.each([0, 1, 2, 3, 4])('paints every primitive of page %i where it is', (index) => {
-    compare(pdf.pages[index].paints, pages[index]);
+  it.each(NAMES)('paints every primitive of the %s page where it is', (name) => {
+    compare(painted(name).paints, pages[name]);
   });
 
-  it('has a ruler of 100 mm on every page', () => {
-    for (const { paints } of pdf.pages) {
+  it('has a ruler of 100 mm on every page with parts', () => {
+    for (const { paints } of WITH_PARTS.map(painted)) {
       // The ticks of the ruler hang from a line 250 mm from the top of the paper.
       const top = 148.5 - 250;
       const ticks = paints.flatMap((paint) => {
@@ -310,7 +338,7 @@ describe('the PDF of Porto', () => {
   });
 
   it('draws the outer circle of the front and the back 190 mm across', () => {
-    for (const { paints } of pdf.pages.slice(0, 2)) {
+    for (const { paints } of [painted('front'), painted('back')]) {
       const across = paints.flatMap((paint) =>
         paint.kind === 'path' && Math.abs(paint.width - STROKES.edge.width) < 1e-3
           ? // Fine enough to come within 0.002 mm of the leftmost and rightmost points.
@@ -330,7 +358,7 @@ describe('the PDF of Porto', () => {
   });
 
   it('keeps accents and signs as real text', () => {
-    const written = pdf.pages.flatMap((_, i) => texts(i).map((t) => t.text)).join('\n');
+    const written = NAMES.flatMap((name) => texts(name).map((t) => t.text)).join('\n');
 
     for (const character of ['á', 'ã', 'ç', 'é', 'í', 'ñ', '×', '°', '«', '»', '\u2212']) {
       expect(written).toContain(character);
@@ -339,17 +367,66 @@ describe('the PDF of Porto', () => {
   });
 
   it('prints the author line on every page, with a link on the address', () => {
-    pdf.pages.forEach(({ links }, i) => {
-      const line = texts(i).find((t) => t.text === AUTHOR_LINE)!;
-      expect(links.map((link) => link.url)).toEqual([AUTHOR_URL]);
-      const [link] = links;
+    for (const name of NAMES) {
+      const line = texts(name).find((t) => t.text === AUTHOR_LINE)!;
+      const link = painted(name).links.find((l) => l.url === AUTHOR_URL)!;
       const from = line.start.x + faces[400].width(AUTHOR_LINE.replace(AUTHOR_URL, ''), line.size);
       expect(link.left).toBeCloseTo(from, 1);
       expect(link.right).toBeCloseTo(from + faces[400].width(AUTHOR_URL, line.size), 1);
       expect(link.bottom).toBeLessThan(line.start.y);
       expect(link.top).toBeGreaterThan(line.start.y + BASELINE_OFFSET * line.size);
       expect(link.bottom).toBeGreaterThanOrEqual(-148.5 + 5);
-    });
+    }
+  });
+
+  it('links the words of the data credits on the first and last pages only', () => {
+    const wanted = DATA_CREDITS.flatMap(({ url }) => (url ? [url] : []));
+    for (const name of NAMES) {
+      const urls = painted(name).links.map((link) => link.url);
+      const credited = name === 'cover' || name === 'timeTable';
+      // A link broken over two lines is written twice.
+      expect([...new Set(urls)].sort()).toEqual(
+        [...new Set([AUTHOR_URL, ...(credited ? wanted : [])])].sort(),
+      );
+    }
+  });
+
+  it('puts each link over its own words, those broken over two lines included', () => {
+    for (const name of ['cover', 'timeTable'] as const) {
+      const linked = pages[name].elements
+        .flatMap(flatten)
+        .flatMap((e) => (e.kind === 'text' && e.link && e.link !== AUTHOR_URL ? [e] : []));
+      const links = painted(name).links.filter((l) => l.url !== AUTHOR_URL);
+
+      expect(links.map((l) => l.url)).toEqual(linked.map((t) => t.link));
+      linked.forEach((text, i) => {
+        const width = faceOf(text).width(text.text, text.size);
+        expect(links[i].left).toBeCloseTo(text.position.x, 1);
+        expect(links[i].right).toBeCloseTo(text.position.x + width, 1);
+        expect(links[i].bottom).toBeLessThan(text.position.y);
+        expect(links[i].top).toBeGreaterThan(text.position.y);
+      });
+    }
+  });
+
+  it('has the same texts, links and dashed lines in the SVG of every page', () => {
+    for (const name of NAMES.filter((n) => !WITH_PARTS.includes(n))) {
+      const svg = new DOMParser().parseFromString(
+        renderSvg(pages[name].elements, { size: { width: 210, height: 297 } }),
+        'image/svg+xml',
+      );
+      const elements = pages[name].elements.flatMap(flatten);
+
+      expect([...svg.querySelectorAll('text')].map((t) => t.textContent)).toEqual(
+        elements.flatMap((e) => (e.kind === 'text' ? [e.text] : [])),
+      );
+      expect([...svg.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(
+        elements.flatMap((e) => (e.kind === 'text' && e.link ? [e.link] : [])),
+      );
+      expect(svg.querySelectorAll('[stroke-dasharray]')).toHaveLength(
+        painted(name).paints.filter((p) => p.kind === 'path' && p.dash.length).length,
+      );
+    }
   });
 
   it('names the file, its author and its language, and asks not to be rescaled', () => {
@@ -362,7 +439,7 @@ describe('the PDF of Porto', () => {
   });
 
   it('keeps every text apart from the others and 5 mm from the edge, at its real width', () => {
-    expect(pages.map(textProblems)).toEqual([[], [], [], [], []]);
+    expect(Object.values(pages).flatMap(textProblems)).toEqual([]);
   });
 });
 
@@ -425,11 +502,14 @@ describe('turned groups', () => {
 });
 
 describe('every municipality', () => {
-  // Only the front and the titles depend on the municipality, so the rest is not built again.
+  // The front, the titles and the pages of text depend on the municipality. The other drawings do
+  // not, so they are not built again.
   const empty: GroupPrimitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
 
-  it('has a front and titles that fit, at their real widths', () => {
-    const problems = municipalities.flatMap(({ name, latitude }) => {
+  it('has a front and titles that fit, at their real widths', async () => {
+    const { paper: paperRete } = await loadRetes();
+    const problems = municipalities.flatMap((municipality) => {
+      const { name, latitude, longitude, timeZone } = municipality;
       const text = pageTexts(name);
       const front = buildFront({
         latitude: toRadians(latitude),
@@ -440,6 +520,20 @@ describe('every municipality', () => {
         ...[text.back, text.rete, text.paperRete, text.parts].map((t) =>
           buildDiscPage({ drawing: empty, text: t }),
         ),
+        buildCover({
+          place: name,
+          latitude: formatLatitude(latitude),
+          stars: 25,
+          openings: 11,
+        }).page,
+        ...buildInstructions({
+          place: name,
+          openings: 11,
+          latitude,
+          paperRete,
+          ...longestDay(latitude),
+        }).map((built) => built.page),
+        buildTimeTable({ place: name, longitude, timeZone }).page,
       ];
       return pages.flatMap(textProblems).map((problem) => `${name}: ${problem}`);
     });
@@ -447,6 +541,17 @@ describe('every municipality', () => {
     expect(municipalities).toHaveLength(308);
     expect(problems).toEqual([]);
   }, 120_000);
+
+  it('keeps the pages of the two Lagoas, titled with their district, free of overlaps', async () => {
+    const retes = await loadRetes();
+    const lagoas = municipalities.filter((m) => m.name === 'Lagoa');
+    const problems = lagoas.flatMap((m) =>
+      Object.values(buildPages(m, retes, titlePlace(m, municipalities))).flatMap(textProblems),
+    );
+
+    expect(lagoas).toHaveLength(2);
+    expect(problems).toEqual([]);
+  }, 30_000);
 
   const longest = municipalities.reduce((a, b) => (b.name.length > a.name.length ? b : a));
   const south = municipalities.reduce((a, b) => (b.latitude < a.latitude ? b : a));
@@ -465,9 +570,9 @@ describe('every municipality', () => {
       const pdf = await readPdf(await createPdf(municipality, fonts));
       const pages = buildPages(municipality, await loadRetes());
 
-      expect(pdf.pages).toHaveLength(5);
-      pages.forEach((page, i) => compare(pdf.pages[i].paints, page));
-      expect(pages.map(textProblems)).toEqual([[], [], [], [], []]);
+      expect(pdf.pages).toHaveLength(9);
+      Object.values(pages).forEach((page, i) => compare(pdf.pages[i].paints, page));
+      expect(Object.values(pages).flatMap(textProblems)).toEqual([]);
     },
     30_000,
   );
@@ -577,7 +682,7 @@ describe('unusual shapes', () => {
 
 describe('characters of the font', () => {
   it('has a glyph for every character of every page of every municipality', async () => {
-    const texts = buildPages(bySlug('porto'), await loadRetes())
+    const texts = Object.values(buildPages(bySlug('porto'), await loadRetes()))
       .flatMap((page) => page.elements.flatMap(flatten))
       .flatMap((e) => (e.kind === 'text' || e.kind === 'arc-text' ? [e.text] : []));
     for (const { name, latitude } of municipalities) {
@@ -652,15 +757,16 @@ describe('titles of municipalities that share a name', () => {
 
       const texts = pdf.pages.map((page) => textsOf(page.paints).map((t) => t.text));
       for (const page of texts) {
-        expect(page.filter((t) => t.startsWith(`Astrolábio (${expected}): `))).toHaveLength(1);
+        // The cover and the time table have no colon after the name.
+        expect(page.filter((t) => t.includes(`(${expected})`)).length).toBeGreaterThan(0);
       }
       const pages = buildPages(municipality, await loadRetes(), expected);
       // The plate has the name alone.
-      expect(pages[0].elements.flatMap(flatten)).toContainEqual(
+      expect(pages.front.elements.flatMap(flatten)).toContainEqual(
         expect.objectContaining({ text: name }),
       );
-      expect(pages.map(textProblems)).toEqual([[], [], [], [], []]);
-      for (const page of pages) {
+      expect(Object.values(pages).flatMap(textProblems)).toEqual([]);
+      for (const page of WITH_PARTS.map((key) => pages[key])) {
         expect(page.elements.flatMap(flatten)).toContainEqual(
           expect.objectContaining({ style: 'title', size: 4.4 }),
         );

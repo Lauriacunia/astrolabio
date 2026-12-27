@@ -48,6 +48,11 @@ export const STROKES = {
   label: { width: 0 },
   /** The title of a page. */
   title: { width: 0, weight: 600 },
+  /** Words that stand out in running text. */
+  strong: { width: 0, weight: 600 },
+  /** Borders and rules of the text pages. */
+  frame: { width: 0.2 },
+  'frame-thick': { width: 0.8 },
   'rete-edge': { width: 0.3 },
   'rete-equator': { width: 0.15 },
   'rete-ecliptic': { width: 0.4 },
@@ -129,7 +134,10 @@ export interface TextPrimitive {
   /** Anticlockwise rotation around `position`. */
   rotation: number;
   style: StyleName;
-  /** An address written in `text`: that part of it is a clickable link. */
+  /**
+   * The address of a clickable link. Where it is written in `text`, only that part of it is
+   * clickable; otherwise all of it is.
+   */
   link?: string;
 }
 

@@ -1,7 +1,7 @@
 // Helpers that build primitives.
 
 import { clipCircle, clipSegment, type Constraint } from './clip';
-import { CHARACTER_WIDTH } from './label-placement';
+import { textWidth } from './font-metrics';
 import type {
   GroupPrimitive,
   PathCommand,
@@ -84,15 +84,17 @@ export function textAt(text: string, position: Point, size: number, rotation = 0
 }
 
 /**
- * Greedy wrapping to lines no wider than `width`, by the estimated width of a character. Lines
- * break at ordinary white space only, never at a non-breaking space.
+ * Greedy wrapping to lines no wider than `width`, by the widths of the font. Lines break at
+ * ordinary white space only, never at a non-breaking space. A word wider than the line is an error.
  */
 export function wrapText(value: string, size: number, width: number): string[] {
-  const limit = Math.floor(width / (size * CHARACTER_WIDTH));
   const lines: string[] = [];
   for (const word of value.split(/[ \t\r\n]+/).filter(Boolean)) {
+    if (textWidth(word, size) > width) {
+      throw new RangeError(`"${word}" is wider than the ${width} mm of its line`);
+    }
     const joined = `${lines.at(-1)} ${word}`;
-    if (lines.length && joined.length <= limit) {
+    if (lines.length && textWidth(joined, size) <= width) {
       lines[lines.length - 1] = joined;
     } else {
       lines.push(word);

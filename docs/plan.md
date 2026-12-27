@@ -33,7 +33,7 @@ All 308 municipalities (*concelhos*) of Portugal: 278 on the mainland, 11 in Mad
 
 ### PDF
 
-A4, black on white, vector. Proposed pages:
+A4, black on white, vector. Nine pages:
 
 1. Cover: municipality, latitude, materials, print settings
 2. Front: mother with its hour scale, and the plate for the municipality
@@ -42,7 +42,8 @@ A4, black on white, vector. Proposed pages:
 5. Rete, option B: openwork version, to print on paper or card and cut out
 6. Rule and alidade
 7. Illustrated assembly instructions, covering both rete options
-8. Solar time to clock time table, and the Sun safety warning
+8. Instructions, continued, and the final checks
+9. Solar time to clock time table, first steps, and the Sun safety warning
 
 The user builds one rete, not both. The cover explains the choice:
 

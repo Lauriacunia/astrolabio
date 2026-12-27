@@ -37,7 +37,8 @@ describe('PdfDownload', () => {
     expect(file.size).toBeGreaterThan(50_000);
 
     const { pages } = await readPdf(await file.arrayBuffer());
-    const title = pages[0].paints
+    const title = pages
+      .flatMap((page) => page.paints)
       .flatMap((paint) => (paint.kind === 'text' ? [paint] : []))
       .find((paint) => paint.text === 'Astrolábio (Porto): frente')!;
     expect(title.font.boundingBox).toEqual(readFont(semiBoldFile).boundingBox);
@@ -88,6 +89,23 @@ describe('PdfDownload', () => {
 
     expect((await file.text()).startsWith('%PDF-')).toBe(true);
   }, 30_000);
+
+  // An error on a page must reach the page of the app at once, not after the 30 seconds.
+  it.each([
+    ['a character without a glyph', 'Porto \u2648', /No width|no glyph/],
+    ['a name that fits on no line', 'Porto'.repeat(60), /wider than|do not fit/],
+  ])(
+    'fails at once, saying why, on %s',
+    async (_, name, reason) => {
+      vi.stubGlobal(
+        'fetch',
+        serve(() => regularFile),
+      );
+
+      await expect(TestBed.inject(PdfDownload).create({ ...porto, name })).rejects.toThrow(reason);
+    },
+    10_000,
+  );
 
   it('releases the address of each saved file, a minute later and not before', () => {
     vi.useFakeTimers();

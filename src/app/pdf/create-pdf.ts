@@ -15,5 +15,5 @@ export async function createPdf(
   const [municipalities, retes] = await Promise.all([loadMunicipalities(), loadRetes()]);
   const titleName = titlePlace(place, municipalities);
   const pages = buildPages(place, retes, titleName);
-  return renderPdf(pages, { fonts, details: pdfDetails(titleName) });
+  return renderPdf(Object.values(pages), { fonts, details: pdfDetails(titleName) });
 }

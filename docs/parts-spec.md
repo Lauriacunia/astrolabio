@@ -13,7 +13,7 @@ Dimensions, layouts and text sizes are design choices unless a formula or a sour
 - Outline: the 95 mm disc and the throne of section 3, the same as the front. Print it unmirrored.
 - The throne is at the top on both sides, above 12h (noon) on the front.
 - Glued back to back, up stays up and left and right swap: the front point `(x, y)` is behind the back point `(−x, y)`. East on the plate, at the left of the front, is behind the right half of the back.
-- Mark the centre exactly as on the front: a 1.2 mm radius circle with a cross. To align the sheets, push a needle through both centres, then match the thrones.
+- Mark the centre exactly as on the front: a 1.2 mm radius circle with a cross. The suspension hole has a small cross at its centre on both sheets. To align them, glue the back to the card first, push one pin through the centre and another through the suspension hole, and pass both pins through the same points of the front.
 
 ### Rings
 
@@ -134,12 +134,12 @@ To read a declination, turn the rule until the edge touches the star or the Sun'
 
 Two separate strips, glued on and folded up. Cutting tabs out of the alidade itself would leave only thin strips of card beside each opening.
 
-- Each strip is 9 mm wide and 44 mm long. Fold lines cross it at 8, 22 and 36 mm. The two ends are glue tabs and the middle folds into a double wall 14 mm high.
+- Each strip is 9 mm wide and 44 mm long. Fold lines cross it at 8, 22 and 36 mm. The two ends are glue tabs, which fold outwards as feet. The middle, between the folds at 8 and 36 mm, folds into a double wall 14 mm high. Only the wall is glued to itself.
 - Glue them on the body between `y = −9.5` and `y = −0.5`, with the wall at `x = 60` and `x = −60`. Print the outline of the glue tabs there, from 52 to 68 mm on each side.
 - Sight points are on the centre line of the strip, 8 mm above the alidade: at 16 and 28 mm along the strip.
 - **Pinhole vane**, at `x = 60`: a 1 mm hole through both layers at the sight points.
 - **Target vane**, at `x = −60`: no hole. Print a cross with circles of 1 mm and 2 mm radius at both sight points, so the vane works either way round.
-- Notch, for the night only: at the 22 mm fold, a diamond 3 mm wide and 4 mm long, which becomes a V 2 mm deep in the top of the wall. Sight a star along the two notches.
+- Notch, for the night only: at the 22 mm fold, a diamond 3 mm wide and 4 mm long, which becomes a V 2 mm deep in the top of the wall. The reader cuts it after folding the strip, when it is a triangle on the fold, so the note on the page must not ask for it earlier. Sight a star along the two notches.
 
 The sight line runs from `(60, −5)` to `(−60, −5)`: parallel to the fiducial edge, so it adds no error. If one hole is 1 mm off, the altitude is wrong by 0.48°. The Sun is 0.53° wide, so the spot is about 1.1 mm plus the size of the hole.
 
