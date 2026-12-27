@@ -34,6 +34,8 @@ describe('App', () => {
   const status = () => get('[role="status"]').textContent!.trim();
   const optionTexts = () => [...select().options].map((o) => o.textContent!.trim());
   const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
+  const ready = (slug: string) =>
+    `Já está! O teu PDF chama-se astrolabio-${slug}.pdf. Antes de o imprimires, vê as definições aqui em baixo.`;
 
   async function choose(slug: string): Promise<void> {
     select().value = slug;
@@ -46,19 +48,121 @@ describe('App', () => {
     await fixture.whenStable();
   }
 
-  it('names the project, with a single main heading inside the main landmark', async () => {
+  it('has a single main heading inside the main landmark', async () => {
     await open();
 
-    expect(get('header').textContent).toContain('Astrolabio');
     expect(page.querySelectorAll('h1').length).toBe(1);
     expect(get('h1').closest('main')).not.toBeNull();
+  });
+
+  describe('brand', () => {
+    it('names the project in one link to the top, beside a mark that is not read', async () => {
+      await open();
+
+      const links = [...page.querySelectorAll<HTMLAnchorElement>('header a')];
+
+      expect(links).toHaveLength(1);
+      expect(text(links[0])).toBe('Astrolab');
+      expect(links[0].getAttribute('href')).toBe('#top');
+      expect(links[0].querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    // With `<base href="/">`, a bare `#top` would lead to `/` and lose the municipality.
+    it('keeps the municipality in the link to the top', async () => {
+      await open('/?place=porto');
+
+      expect(get('header a').getAttribute('href')).toBe('?place=porto#top');
+    });
+
+    it('repeats the mark in the footer, with the name as its text alternative', async () => {
+      await open();
+
+      const mark = get('footer app-brand-mark');
+
+      expect(mark.getAttribute('role')).toBe('img');
+      expect(mark.getAttribute('aria-label')).toBe('Astrolab');
+    });
+  });
+
+  describe('first screen', () => {
+    it('has the title in three lines, the description, the label and the astrolabe', async () => {
+      await open();
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+
+      expect([...page.querySelectorAll('h1 span')].map(text)).toEqual([
+        'Constrói',
+        'o teu',
+        'astrolábio',
+      ]);
+      expect(text(get('.hero .intro'))).toBe(
+        'Que horas são? Pergunta às estrelas. Um astrolábio é um mapa do céu que roda e te dá as horas, de dia e de noite. Imprime o teu.',
+      );
+      expect(text(get('.hero .country'))).toBe('Portugal');
+      expect(page.querySelector('.hero app-hero-visual img')).not.toBeNull();
+      expect(get('.hero .leader').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('leaves the choice, the download and the settings to the next block', async () => {
+      await open();
+
+      expect(
+        page.querySelector('.hero :is(select, button, input, app-print-settings, figcaption)'),
+      ).toBeNull();
+      expect(text(get('.hero'))).not.toContain('Latitude');
+    });
+
+    it('comes before the create block, and then the other sections', async () => {
+      await open();
+
+      expect(
+        [...get('main').children].map((child) => child.classList[0] ?? child.localName),
+      ).toEqual(['hero', 'create', 'app-your-astrolabe', 'app-parts-section', 'app-make-section']);
+      expect(
+        [
+          ...get('.create').querySelectorAll('h2, p.lead, select, .download, app-print-settings'),
+        ].map((element) => element.localName),
+      ).toEqual(['h2', 'p', 'select', 'button', 'app-print-settings']);
+      expect(text(get('.create h2'))).toBe('Cria o teu astrolábio grátis');
+    });
+  });
+
+  describe('informal copy', () => {
+    const FORMAL =
+      /\b(Construa|Escolha|Descarregue|Imprima|Recorte|Cole|Confirme|confirme|Aguarde|Verifique|recarregue|selecione|Faça|Veja|Use só|Não use|o seu|a sua|os seus|as suas|Pode descarregar)(?![\p{L}])/u;
+
+    it.each(['/', '/?place=porto'])('has no formal form anywhere at %s', async (url) => {
+      await open(url);
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      await click(button());
+
+      const written = [
+        text(page),
+        ...[...page.querySelectorAll('img[alt], [aria-label]')].map(
+          (element) => element.getAttribute('alt') ?? element.getAttribute('aria-label'),
+        ),
+      ].join(' ');
+
+      expect(written).not.toMatch(FORMAL);
+    });
+
+    it('has one exclamation mark, in the message that the PDF is ready', async () => {
+      await open('/?place=porto');
+      expect(text(page)).not.toContain('!');
+
+      await click(button());
+
+      expect(text(page).match(/!/g)).toHaveLength(1);
+      expect(status()).toContain('Já está!');
+    });
   });
 
   describe('selector', () => {
     it('offers the 308 municipalities with their district or island, none chosen', async () => {
       await open();
 
-      expect(select().labels[0].textContent).toBe('Concelho');
+      expect(select().labels[0].textContent).toBe('O teu concelho');
       expect(select().options).toHaveLength(309);
       expect(select().value).toBe('');
       expect(optionTexts()).toContain('Lagoa (Faro)');
@@ -115,9 +219,7 @@ describe('App', () => {
       failFirstLoad();
       await open('/?place=porto');
       expect(get('[role="alert"]').textContent).toContain('lista de concelhos');
-      expect(text(get('[role="alert"] p'))).toContain(
-        'Se continuar a falhar, recarregue a página.',
-      );
+      expect(text(get('[role="alert"] p'))).toContain('Se continuar a falhar, recarrega a página.');
       expect(select().options).toHaveLength(1);
 
       await click(get('[role="alert"] button'));
@@ -187,7 +289,7 @@ describe('App', () => {
 
   describe('warning without a municipality', () => {
     const warning = () => page.querySelector<HTMLElement>('#place-warning');
-    const MESSAGE = 'Por favor, selecione um concelho para gerar o seu astrolábio.';
+    const MESSAGE = 'Falta o concelho. Escolhe um na lista para criares o teu astrolábio.';
 
     it('is not there before the button is pressed', async () => {
       await open();
@@ -240,7 +342,7 @@ describe('App', () => {
       button().click();
       TestBed.tick();
 
-      expect(status()).toBe('Os concelhos ainda estão a carregar. Aguarde um momento.');
+      expect(status()).toBe('Os concelhos ainda estão a carregar. Espera só um momento.');
       expect(warning()).toBeNull();
 
       await fixture.whenStable();
@@ -280,8 +382,8 @@ describe('App', () => {
       expect(pdf.create.mock.calls[0][0]).toMatchObject({ slug: 'porto', name: 'Porto' });
       expect(pdf.save).toHaveBeenCalledExactlyOnceWith(file, 'astrolabio-porto.pdf');
       // The status names the file that was made, not the municipality now chosen.
-      expect(status()).toBe('PDF pronto: astrolabio-porto.pdf');
-      expect(text(button())).toBe('Descarregar PDF');
+      expect(status()).toBe(ready('porto'));
+      expect(text(button())).toBe('Descarregar o PDF');
     });
 
     it('names the municipality that failed, though another was chosen meanwhile', async () => {
@@ -295,7 +397,7 @@ describe('App', () => {
       fail(new Error('offline'));
       await settle();
 
-      expect(text(get('[role="alert"] p'))).toContain('gerar o PDF (Lagoa, Faro).');
+      expect(text(get('[role="alert"] p'))).toContain('criar o PDF (Lagoa, Faro).');
 
       // Trying again is for the municipality that the message names.
       await click(get('[role="alert"] button'));
@@ -335,7 +437,7 @@ describe('App', () => {
 
       expect(document.activeElement).toBe(button());
       expect(pdf.create).toHaveBeenCalledTimes(2);
-      expect(get('[role="alert"]').textContent).toContain('Não foi possível gerar o PDF');
+      expect(get('[role="alert"]').textContent).toContain('Não deu para criar o PDF');
     });
 
     it('reports a failure to save the file, without claiming that it is ready', async () => {
@@ -348,7 +450,7 @@ describe('App', () => {
       await click(button());
       await settle();
 
-      expect(get('[role="alert"]').textContent).toContain('Não foi possível gerar o PDF');
+      expect(get('[role="alert"]').textContent).toContain('Não deu para criar o PDF');
       expect(status()).toBe('');
     });
 
@@ -372,7 +474,7 @@ describe('App', () => {
         expect.objectContaining<Partial<Municipality>>({ name: 'Porto', latitude: 41.1485 }),
       );
       expect(pdf.save).toHaveBeenCalledWith(file, 'astrolabio-porto.pdf');
-      expect(status()).toBe('PDF pronto: astrolabio-porto.pdf');
+      expect(status()).toBe(ready('porto'));
     });
 
     it('announces that it is working, and ignores another click', async () => {
@@ -383,9 +485,9 @@ describe('App', () => {
       await click(button());
       await click(button());
 
-      expect(text(button())).toBe('A gerar…');
+      expect(text(button())).toBe('A criar o PDF…');
       expect(button().getAttribute('aria-disabled')).toBe('true');
-      expect(status()).toBe('A gerar o PDF…');
+      expect(status()).toBe('O teu PDF está a ser criado. Espera um bocadinho.');
       expect(pdf.create).toHaveBeenCalledTimes(1);
 
       finish(file);
@@ -393,7 +495,7 @@ describe('App', () => {
       await new Promise((resolve) => setTimeout(resolve));
       await fixture.whenStable();
 
-      expect(text(button())).toBe('Descarregar PDF');
+      expect(text(button())).toBe('Descarregar o PDF');
       expect(button().hasAttribute('aria-disabled')).toBe(false);
     });
 
@@ -404,7 +506,7 @@ describe('App', () => {
 
       await click(button());
 
-      expect(get('[role="alert"]').textContent).toContain('Não foi possível gerar o PDF');
+      expect(get('[role="alert"]').textContent).toContain('Não deu para criar o PDF');
       expect(pdf.save).not.toHaveBeenCalled();
 
       await click(get('[role="alert"] button'));
@@ -424,14 +526,25 @@ describe('App', () => {
       expect(page.querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('shows the print settings beside the button', async () => {
+    it('shows the print settings in short under the button, and in full further down', async () => {
       await open();
 
-      const settings = text(get('section'));
+      const short = get('.create app-print-settings');
+      const full = get('app-make-section app-print-settings');
 
-      for (const wanted of ['A4', '100 %', 'Margens: nenhuma', '100 mm']) {
-        expect(settings).toContain(wanted);
+      for (const settings of [short, full]) {
+        for (const wanted of ['A4', '100 %', 'ajustar à página', 'Margens: nenhumas', '100 mm']) {
+          expect(text(settings)).toContain(wanted);
+        }
       }
+      expect(short.classList).toContain('compact');
+      expect(full.classList).not.toContain('compact');
+      expect(text(full)).toContain('Faz um teste:');
+      expect(
+        button().compareDocumentPosition(short) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      // Below the heading of the create block in level.
+      expect(short.querySelector('h3')).not.toBeNull();
     });
   });
 
@@ -461,7 +574,7 @@ describe('App', () => {
       await open();
 
       expect(text(get('.notice'))).toBe(
-        'Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras.',
+        'Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras.',
       );
     });
 

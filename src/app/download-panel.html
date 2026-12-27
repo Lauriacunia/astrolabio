@@ -1,14 +1,15 @@
 @if (municipalities.error()) {
   <div class="error" role="alert">
     <p>
-      Não foi possível carregar a lista de concelhos. Se continuar a falhar, recarregue a página.
+      Não deu para carregar a lista de concelhos. Tenta outra vez. Se continuar a falhar, recarrega
+      a página.
     </p>
     <button type="button" (click)="reload()">Tentar outra vez</button>
   </div>
 }
 
 <div class="field">
-  <label class="label" for="place">Concelho</label>
+  <label class="label" for="place">O teu concelho</label>
   <div class="select">
     <select
       #placeSelect
@@ -18,7 +19,7 @@
       (change)="choose(placeSelect.value)"
     >
       <option value="" [selected]="!selected()">
-        {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolha um concelho' }}
+        {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolhe um concelho' }}
       </option>
       @for (municipality of all(); track municipality.slug) {
         <option [value]="municipality.slug" [selected]="municipality === selected()">
@@ -39,7 +40,7 @@
           d="M8 1 15.5 14.5H.5ZM7.2 6v4h1.6V6Zm0 5.2v1.6h1.6v-1.6Z"
         />
       </svg>
-      Por favor, selecione um concelho para gerar o seu astrolábio.
+      Falta o concelho. Escolhe um na lista para criares o teu astrolábio.
     </p>
   }
 </div>
@@ -52,15 +53,15 @@
   [attr.aria-disabled]="generating() || null"
   (click)="download()"
 >
-  {{ generating() ? 'A gerar…' : 'Descarregar PDF' }}
+  {{ generating() ? 'A criar o PDF…' : 'Descarregar o PDF' }}
 </button>
 <p class="hint" role="status">{{ status() }}</p>
 
 @if (failedPlace(); as place) {
   <div class="error" role="alert">
     <p>
-      Não foi possível gerar o PDF ({{ place }}). Verifique a ligação à Internet e tente outra vez.
-      Se continuar a falhar, recarregue a página.
+      Não deu para criar o PDF ({{ place }}). Vê se tens ligação à Internet e tenta outra vez. Se
+      continuar a falhar, recarrega a página.
     </p>
     <button type="button" (click)="retry()">Tentar outra vez</button>
   </div>

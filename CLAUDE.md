@@ -1,4 +1,4 @@
-# Astrolabio
+# Astrolab
 
 A static web app that generates a printable planispheric astrolabe (PDF) for any municipality in Portugal. A later stage will teach people how to use it.
 

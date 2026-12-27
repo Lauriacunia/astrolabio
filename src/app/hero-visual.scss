@@ -4,12 +4,7 @@
 }
 
 figure {
-  /* The largest size of the astrolabe: change it here. */
-  --visual-size: 44rem;
-
-  width: min(100%, var(--visual-size));
-  margin: 0 auto;
-  padding: clamp(0.75rem, 3vw, 2rem);
+  margin: 0;
 }
 
 /* The space is kept before the drawing arrives, so that nothing jumps. */
@@ -18,6 +13,7 @@ figure {
   display: grid;
   place-items: center;
   aspect-ratio: 192 / 222;
+  margin: 1rem auto 0;
 
   img {
     width: 100%;
@@ -36,16 +32,97 @@ figure {
   color: var(--color-muted-ink);
 }
 
-figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  min-height: 3em;
-  margin-top: 1rem;
-  color: var(--color-muted-ink);
+/* Shown only beside the text: a phone has no room for it. */
+.leader,
+.point,
+.country {
+  display: none;
 }
 
-.name {
-  color: var(--color-ink);
+/* A phone: nearly the whole width of the screen. */
+@media (max-width: 39.99rem) {
+  :host {
+    margin-inline: calc(0.5rem - var(--gutter));
+  }
+}
+
+/* A tall tablet: not so large that it pushes the description off the screen. */
+@media (min-width: 40rem) {
+  .frame {
+    width: min(100%, max(20rem, (100svh - 26rem) * 192 / 222));
+  }
+}
+
+/* Beside the text, as in app.scss. The host covers both columns of the hero. */
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
+  /* Its size comes from the hero alone, never from what is in it. */
+  :host {
+    container-type: size;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+  }
+
+  /* THE SIZE OF THE ASTROLABE: as high as the hero, and at most two thirds of its width. It is
+     centred in those two thirds. */
+  .frame {
+    --width: min(66.667cqw, 100cqh * 192 / 222);
+    --left: calc(66.667cqw - var(--width) / 2);
+
+    width: var(--width);
+    margin: 0 0 0 var(--left);
+  }
+
+  /* THE CALLOUT, in millimetres of the 192 x 222 drawing. It runs level at 202 to x = 20, then
+     slants up to (33.1, 188.9), 89mm from the middle of the body: on its rim both in the flat
+     drawing and in the 3D view at rest, which is slightly narrower. */
+  .leader {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke: var(--color-ink);
+
+    path {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .point {
+    position: absolute;
+    top: calc(188.9 / 222 * 100%);
+    left: calc(33.1 / 192 * 100%);
+    display: block;
+    width: 7px;
+    height: 7px;
+    translate: -50% -50%;
+    background: var(--color-violet-blue);
+  }
+
+  .country {
+    position: absolute;
+    top: calc(202 / 222 * 100%);
+    left: calc(-1 * var(--left));
+    right: calc(100% - 20 / 192 * 100%);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 0;
+    pointer-events: auto;
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-ink);
+    }
+  }
 }

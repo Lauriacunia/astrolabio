@@ -3,6 +3,15 @@
   margin: 0 0 3rem;
   padding-left: 1rem;
   border-left: 3px solid var(--color-violet-blue);
+  font-weight: 600;
+}
+
+.lead strong {
+  color: var(--color-ink);
+}
+
+.same {
+  margin-top: 0;
 }
 
 .block {

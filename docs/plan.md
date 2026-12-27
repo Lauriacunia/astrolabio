@@ -2,6 +2,8 @@
 
 Status: approved by the owner. Steps 1 and 2 are done, except for checking the first Vercel deploy.
 
+The project is called **Astrolab**. The instrument is «astrolábio», in lower case. The repository, package name, addresses and downloaded file names keep `astrolabio`.
+
 ## Goal
 
 Choose your municipality in Portugal, download a PDF, and build an astrolabe that works there. Then learn how to use it.
@@ -16,6 +18,7 @@ Out of scope for now: 3D models, the mariner's astrolabe, locations outside Port
 ### Web app
 
 - Municipality selector (the browser's own, with no search box, by the owner's decision on 2026-12-27), live preview and download button, on a single page.
+- The web page speaks to the reader as «tu» ([web-copy.md](web-copy.md)). The PDF texts that still use the formal form are a later job.
 - European Portuguese only, at `/`, for both the app and the PDF. The owner decided this on 2026-12-27, because the app only covers Portugal. It replaces the earlier plan of three languages.
 - Look: modern and minimal, with a striking 3D astrolabe. See [Visual design](#visual-design).
 - Footer with the author's GitHub and LinkedIn links.
@@ -59,7 +62,7 @@ The instructions explain why Antares and Fomalhaut are missing: they are visible
 
 The back, rule, alidade, throne and paper rete are specified in [parts-spec.md](parts-spec.md), with the names in Portuguese.
 
-Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings must be impossible to miss: on the cover, before any page with parts, and beside the download button.
+Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings must be impossible to miss on the cover, before any page with parts. On the web page they are shown in full in «Como fazer», and in short, small and muted, below the download block, so that they don't compete with it (owner's decision, 2026-12-27).
 
 - Paper size A4, scale **100 %** ("actual size"), margins **None**. Never "fit to page".
 - Print one page on plain paper first and measure the ruler. If it is not 100 mm, correct the settings before using card or film.
@@ -121,11 +124,12 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 
 ### Page outline
 
-1. **Hero, light:** heading, municipality selector, download button and the 3D astrolabe
-2. **Your astrolabe, light:** the flat drawing for the municipality, with its real data
-3. **The parts, night:** exploded view with callouts
-4. **Make it, light:** materials, the two rete options and the steps
-5. **Footer, night**
+1. **First screen, light:** the header with the mark and the name, then the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
+2. **Create, light, centred:** «Cria o teu astrolábio grátis», the municipality selector, the download button. Below, clearly apart, the print settings in short
+3. **Your astrolabe, light:** the flat drawing for the municipality, with its real data
+4. **The parts, night:** exploded view with callouts
+5. **Make it, light:** materials, the two rete options and the steps
+6. **Footer, night**, with the mark
 
 ### Footer
 
@@ -141,7 +145,7 @@ Requested by the owner on 2026-12-27. All three are mandatory. The notice and cr
 
 **Notice:**
 
-> Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras.
+> Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras.
 
 **Data credits,** with links to each source and licence listed in [data/README.md](data/README.md):
 

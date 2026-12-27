@@ -5,7 +5,7 @@
 // `\u00a0` is a non-breaking space: it keeps a number on the same line as its unit.
 
 export const SUN_WARNING =
-  'Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada.';
+  'Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.';
 
 export const AUTHOR_NAME = 'Laura Acuña';
 export const AUTHOR_URL = 'https://github.com/Lauriacunia';
@@ -19,7 +19,7 @@ export interface TextRun {
 /** The notice, as worded in docs/plan.md. */
 export const NOTICE: readonly TextRun[] = [
   {
-    text: 'Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras.',
+    text: 'Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras.',
   },
 ];
 

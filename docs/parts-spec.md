@@ -95,7 +95,7 @@ Both are inside the 1° limit of the plan.
 
 ### Warning
 
-In the upper half, inside radius 62 and clear of the hub, print the Sun warning in Portuguese: "Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada."
+In the upper half, inside radius 62 and clear of the hub, print the Sun warning in Portuguese: "Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada."
 
 ## 2. Rule and alidade
 

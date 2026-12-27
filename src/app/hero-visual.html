@@ -1,8 +1,9 @@
-<figure class="brackets" [attr.aria-busy]="updating()">
+<figure [attr.aria-busy]="updating()">
   <div class="frame">
     @if (preview(); as drawn) {
       @let description =
         'Astrolábio montado (' +
+        (example() ? 'exemplo: ' : '') +
         drawn.municipality.name +
         '): a placa, com a aranha e a régua por cima.';
       <img
@@ -20,18 +21,15 @@
         [drawn]="loaded()"
         (shown)="solid.set($event)"
       />
+
+      <!-- The line to the label: its slanted end, in millimetres of the drawing. -->
+      <svg class="leader" viewBox="0 0 192 222" aria-hidden="true" focusable="false">
+        <path d="M20 202 33.1 188.9" />
+      </svg>
+      <span class="point" aria-hidden="true"></span>
+      <span class="country"><span class="label">Portugal</span></span>
     } @else if (failed()) {
-      <p class="unavailable">
-        Não foi possível mostrar o desenho. Pode descarregar o PDF na mesma.
-      </p>
+      <p class="unavailable">Não deu para mostrar o desenho. Podes descarregar o PDF na mesma.</p>
     }
   </div>
-
-  <figcaption class="label">
-    @if (preview(); as drawn) {
-      <span class="name">{{ example() ? 'Exemplo: ' : '' }}{{ drawn.municipality.name }}</span>
-      <span>Latitude {{ drawn.latitude }}</span>
-      <span>Raio da placa {{ drawn.plateRadius }}</span>
-    }
-  </figcaption>
 </figure>

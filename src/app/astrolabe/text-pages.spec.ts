@@ -76,6 +76,14 @@ describe('the pages of text', () => {
     expect(written).toContain(whole(DATA_CREDITS));
   });
 
+  it('writes the whole notice in its «tu» wording', () => {
+    const whole = NOTICE.map((run) => run.text).join('');
+
+    expect(whole).toBe(
+      'Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras.',
+    );
+  });
+
   it('writes the values of the municipality', () => {
     const written = assembly.map((built) => read(built.page)).join(' ');
 
@@ -88,7 +96,7 @@ describe('the pages of text', () => {
   it('warns about the Sun at the sights, after the checks and by the time table', () => {
     const written = assembly.map((built) => read(built.page)).join(' ');
 
-    expect(written).toContain('Nunca olhe para o Sol através das miras.');
+    expect(written).toContain('Nunca olhes para o Sol através das miras.');
     expect(written).toContain('nem ao longo da alidade');
     expect(read(table.page)).toContain('Sol: nunca olhe para o Sol através das miras.');
   });
@@ -197,6 +205,20 @@ describe('the composed pages of the municipalities with the longest titles', () 
     });
 
     expect(found).toEqual([]);
+  });
+
+  it('still fit on pages 1 and 9 with the whole notice and credits', async () => {
+    const retes = await loadRetes();
+    const squeezed = (words: string) => words.replace(/\s/g, '');
+    for (const municipality of places) {
+      // A page with no room for a block throws.
+      const pages = buildPages(municipality, retes, titlePlace(municipality, all));
+      for (const page of [pages.cover, pages.timeTable]) {
+        for (const runs of [NOTICE, DATA_CREDITS]) {
+          expect(squeezed(read(page))).toContain(squeezed(runs.map((run) => run.text).join('')));
+        }
+      }
+    }
   });
 
   // The notes under the front and the back send the reader to «passos 2 a 4, página 7».

@@ -1,7 +1,13 @@
 <section class="page-section" aria-labelledby="yours">
-  <h2 class="display" id="yours">O seu astrolábio</h2>
+  <h2 class="display" id="yours">O teu astrolábio</h2>
   <p class="lead">
-    A placa é calculada para a latitude da sede do concelho. Estes são os seus números.
+    @if (example()) {
+      Por agora, isto é só um exemplo. Escolhe o teu concelho e o desenho muda, porque a placa
+      depende da latitude.
+    } @else {
+      A placa, com as curvas do céu, foi calculada para a latitude da sede do teu concelho. Aqui
+      tens os números do teu astrolábio.
+    }
   </p>
 
   @if (preview(); as drawn) {
@@ -10,7 +16,7 @@
       {{ drawn.municipality.districtOrIsland }}
     </p>
   } @else if (failed()) {
-    <p>Não foi possível mostrar o desenho. Pode descarregar o PDF na mesma.</p>
+    <p>Não deu para mostrar o desenho. Podes descarregar o PDF na mesma.</p>
   }
 
   <div class="plate">

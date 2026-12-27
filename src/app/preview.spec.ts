@@ -7,7 +7,7 @@ import type { Municipality } from './astrolabe/data/types';
 import { PdfDownload } from './pdf-download';
 import { PreviewBuilder } from './preview/preview-builder';
 
-const FAILURE = 'Não foi possível mostrar o desenho. Pode descarregar o PDF na mesma.';
+const FAILURE = 'Não deu para mostrar o desenho. Podes descarregar o PDF na mesma.';
 
 describe('preview', () => {
   let fixture: ComponentFixture<App>;
@@ -43,7 +43,8 @@ describe('preview', () => {
     page.querySelector<T>(selector)!;
   const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
   const hero = () => page.querySelector<HTMLImageElement>('app-hero-visual img');
-  const caption = () => text(get('app-hero-visual figcaption'));
+  /** The text alternative of the hero drawing, which names what is drawn. */
+  const named = () => hero()!.alt;
   const svgOf = (image: Element) => decodeURIComponent(image.getAttribute('src')!.split(',')[1]);
   const fact = (label: string) =>
     [...page.querySelectorAll('app-your-astrolabe dl div')]
@@ -59,10 +60,13 @@ describe('preview', () => {
   }
 
   describe('drawings', () => {
-    it('shows Porto as a labelled example, without choosing it', async () => {
+    it('shows Porto as a named example, without choosing it', async () => {
       await open();
 
-      expect(caption()).toContain('Exemplo: Porto');
+      expect(named()).toBe(
+        'Astrolábio montado (exemplo: Porto): a placa, com a aranha e a régua por cima.',
+      );
+      expect(text(get('app-your-astrolabe .place'))).toContain('Exemplo: Porto');
       expect(svgOf(hero()!)).toContain('41,15° N');
       expect(get<HTMLSelectElement>('select').value).toBe('');
       expect(TestBed.inject(Router).url).toBe('/');
@@ -84,15 +88,15 @@ describe('preview', () => {
 
       await choose('funchal');
 
-      expect(caption()).toContain('Funchal');
-      expect(caption()).not.toContain('Exemplo');
-      expect(hero()!.alt).toContain('(Funchal)');
+      expect(named()).toContain('(Funchal)');
+      expect(text(get('app-your-astrolabe .lead'))).toContain('a sede do teu concelho');
       expect(svgOf(hero()!)).toContain('>Funchal<');
       expect(svgOf(get('app-your-astrolabe img'))).toContain('>Funchal<');
 
       await choose('');
 
-      expect(caption()).toContain('Exemplo: Porto');
+      expect(named()).toContain('(exemplo: Porto)');
+      expect(text(get('app-your-astrolabe .lead'))).toContain('isto é só um exemplo');
     });
 
     it('gives the numbers of the municipality, from the geometry', async () => {
@@ -227,7 +231,7 @@ describe('preview', () => {
       await requests[1].answer();
       await settle();
 
-      expect(caption()).toContain('Évora');
+      expect(named()).toContain('(Évora)');
       expect(text(page)).not.toContain(FAILURE);
     });
 
@@ -244,7 +248,7 @@ describe('preview', () => {
       await requests[0].answer();
       await settle();
 
-      expect(caption()).toContain('Funchal');
+      expect(named()).toContain('(Funchal)');
       expect(svgOf(hero()!)).toContain('>Funchal<');
     });
 
@@ -256,13 +260,13 @@ describe('preview', () => {
 
       await pick('evora');
 
-      expect(caption()).toContain('Porto');
+      expect(named()).toContain('Porto');
       expect(get('app-hero-visual figure').getAttribute('aria-busy')).toBe('true');
 
       await requests[1].answer();
       await settle();
 
-      expect(caption()).toContain('Évora');
+      expect(named()).toContain('(Évora)');
       expect(get('app-hero-visual figure').getAttribute('aria-busy')).toBe('false');
     });
   });
@@ -272,26 +276,25 @@ describe('preview', () => {
       await open();
 
       expect([...page.querySelectorAll('main h2')].map(text)).toEqual([
-        'Antes de imprimir',
-        'O seu astrolábio',
+        'Cria o teu astrolábio grátis',
+        'O teu astrolábio',
         'As peças',
         'Como fazer',
-        'Antes de imprimir',
       ]);
       const levels = [...page.querySelectorAll('h1, h2, h3, h4')].map((h) => Number(h.tagName[1]));
       expect(levels[0]).toBe(1);
       expect(levels.every((level, i) => i === 0 || level <= levels[i - 1] + 1)).toBe(true);
     });
 
-    it('puts the selector and the button before the drawing', async () => {
+    it('puts the drawing before the selector and the button', async () => {
       await open();
 
-      const follows = get('.download').compareDocumentPosition(get('app-hero-visual'));
+      const follows = get('app-hero-visual').compareDocumentPosition(get('select'));
 
       expect(follows & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('gives materials and steps as the PDF does, with the Sun warning', async () => {
+    it('gives its own short materials and steps, with the Sun warning', async () => {
       await open();
       const make = text(get('app-make-section'));
 
@@ -300,6 +303,10 @@ describe('preview', () => {
       expect(make).toContain('Ferramentas: tesoura');
       expect(make).not.toContain('**');
       expect(page.querySelectorAll('app-make-section ol li')).toHaveLength(9);
+      expect(make).toContain('Vê o máximo que a tua impressora aceita');
+      expect(make).toContain('Recorta o corpo (trabalho para um adulto)');
+      expect(make).toContain('Recortar 11 aberturas');
+      expect(make).toContain('E depois? O astrolábio dá a hora solar');
     });
   });
 });

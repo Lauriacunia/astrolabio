@@ -3,54 +3,113 @@
 }
 
 header {
-  padding: 1.25rem var(--gutter);
+  padding: 1rem var(--gutter);
   border-bottom: 1px solid var(--color-hairline);
 }
 
 .brand {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-violet-blue);
+  font-size: 1.25rem;
   font-stretch: 125%;
   font-weight: 600;
+  text-decoration: none;
+
+  span {
+    color: var(--color-ink);
+  }
 }
 
 .hero {
-  display: grid;
-  gap: 2.5rem clamp(2rem, 5vw, 5rem);
-  padding: clamp(2rem, 7vh, 5rem) var(--gutter) var(--section-space);
+  padding: 1.5rem var(--gutter) 0;
 }
 
-/* «astrolábio», the longest word, is 5.39em wide: at 2rem, 173px of the 280px of a 320px screen.
-   The 10vw limit keeps «para Portugal», 7.41em, inside it with enlarged text too. */
+/* «astrolábio», the longest word, is 5.39em wide. The 16vw limit keeps it inside a 320px screen
+   with enlarged text too, and each line is kept whole. */
 h1 {
-  max-width: 15em;
   margin: 0;
   color: var(--color-violet-blue);
-  font-size: min(clamp(2rem, 5vw, 4.5rem), 10vw);
+  font-size: min(clamp(2rem, 12vw, 4.5rem), 16vw);
   font-stretch: 125%;
   font-weight: 500;
-  line-height: 0.98;
+  line-height: 0.95;
   letter-spacing: -0.025em;
   hyphens: none;
-  text-wrap: balance;
+
+  span {
+    display: block;
+    white-space: nowrap;
+  }
 }
 
 .intro {
-  margin: 0 0 2rem;
+  margin: 1rem 0 0;
   color: var(--color-muted-ink);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+
+  strong {
+    color: var(--color-ink);
+  }
+}
+
+.create {
+  padding: var(--section-space) var(--gutter) 0;
+  text-align: center;
+
+  h2 {
+    max-width: 48rem;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+
+  .lead {
+    margin-inline: auto;
+    margin-bottom: 2.5rem;
+  }
 }
 
 .start {
   max-width: 30rem;
+  margin: 0 auto;
+  text-align: left;
 }
 
-@media (min-width: 60rem) {
+/* Clearly apart from the download. */
+.create app-print-settings {
+  max-width: 64rem;
+  margin: clamp(3.5rem, 8vw, 6rem) auto 0;
+}
+
+/* Side by side, on wide and on landscape windows. hero-visual.scss repeats this condition. */
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
+  /* One window high, less the header, so that the astrolabe is as large as it can be. The text
+     makes it taller when it needs to. */
   .hero {
-    grid-template-columns: minmax(20rem, 26rem) 1fr;
-    align-items: start;
+    box-sizing: border-box;
+    display: grid;
+    grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr);
+    min-height: max(20rem, min(100svh - 4.5rem, 75vw));
+    padding-block: 0.5rem 0;
   }
 
+  /* The word is as wide as the first column at about 5.4vw. */
   h1 {
-    grid-column: 1 / -1;
+    grid-area: 1 / 1;
+    padding-top: 2svh;
+    font-size: min(clamp(2rem, min(5.2vw, 14svh), 6.5rem), 5.4vw);
+  }
+
+  /* The room below is for the label «Portugal». */
+  .intro {
+    grid-area: 2 / 1;
+    padding: 0 1rem calc(10svh + 1rem) 0;
+    font-size: clamp(1rem, 1.3vw, 1.375rem);
+  }
+
+  /* Over both columns, so that its label can start at the left. */
+  app-hero-visual {
+    grid-area: 1 / 1 / -1 / -1;
   }
 }

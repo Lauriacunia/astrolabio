@@ -61,10 +61,11 @@ export class DownloadPanel {
     return result?.failed ? titlePlace(result.municipality, this.all()) : undefined;
   });
   protected readonly status = computed(() => {
-    if (this.generating()) return 'A gerar o PDF…';
-    if (this.tooSoon()) return 'Os concelhos ainda estão a carregar. Aguarde um momento.';
+    if (this.generating()) return 'O teu PDF está a ser criado. Espera um bocadinho.';
+    if (this.tooSoon()) return 'Os concelhos ainda estão a carregar. Espera só um momento.';
     const result = this.result();
-    return result && !result.failed ? `PDF pronto: ${fileName(result.municipality.slug)}` : '';
+    if (!result || result.failed) return '';
+    return `Já está! O teu PDF chama-se ${fileName(result.municipality.slug)}. Antes de o imprimires, vê as definições aqui em baixo.`;
   });
 
   protected choose(slug: string): void {

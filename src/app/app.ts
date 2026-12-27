@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
 
+import { BrandMark } from './brand-mark';
 import { DownloadPanel } from './download-panel';
 import { HeroVisual } from './hero-visual';
 import { MakeSection } from './make-section';
@@ -17,6 +18,7 @@ const EXAMPLE = 'porto';
 @Component({
   selector: 'app-root',
   imports: [
+    BrandMark,
     DownloadPanel,
     HeroVisual,
     MakeSection,
@@ -38,6 +40,12 @@ export class App {
     () => this.place.selected() ?? this.place.all().find(({ slug }) => slug === EXAMPLE),
   );
   protected readonly example = computed(() => !this.place.selected());
+
+  /** The top of this page. The base address is `/`, so a bare `#top` would drop `?place=`. */
+  protected readonly top = computed(() => {
+    const slug = this.place.selected()?.slug;
+    return slug ? `?place=${slug}#top` : '#top';
+  });
 
   private readonly drawing = resource({
     params: () => this.shown(),

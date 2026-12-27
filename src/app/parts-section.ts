@@ -12,12 +12,17 @@ interface Part {
 
 /** In the order in which they are put on the pin, the body shown by both of its faces. */
 const PARTS: readonly Part[] = [
-  { name: 'Régua', note: 'Na frente, por cima', wide: true, drawing: (p) => p.parts.rule },
-  { name: 'Aranha A', note: 'Película transparente', drawing: (p) => p.parts.filmRete },
-  { name: 'Aranha B', note: 'Cartolina recortada', drawing: (p) => p.parts.paperRete },
-  { name: 'Frente', note: 'Corpo com a placa do concelho', drawing: (p) => p.front },
+  { name: 'Régua', note: 'Na frente, marca a hora', wide: true, drawing: (p) => p.parts.rule },
+  { name: 'Aranha A', note: 'Mapa das estrelas, em película', drawing: (p) => p.parts.filmRete },
+  { name: 'Aranha B', note: 'Mapa das estrelas, em cartolina', drawing: (p) => p.parts.paperRete },
+  { name: 'Frente', note: 'Horas à volta, placa ao centro', drawing: (p) => p.front },
   { name: 'Verso', note: 'Escalas de altura, signos e datas', drawing: (p) => p.parts.back },
-  { name: 'Alidade', note: 'No verso, com as miras', wide: true, drawing: (p) => p.parts.alidade },
+  {
+    name: 'Alidade',
+    note: 'No verso, mede alturas com as miras',
+    wide: true,
+    drawing: (p) => p.parts.alidade,
+  },
 ];
 
 @Component({
