@@ -3,20 +3,12 @@
 }
 
 header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
   padding: 1.25rem var(--gutter);
   border-bottom: 1px solid var(--color-hairline);
-
-  p {
-    margin: 0;
-  }
 }
 
 .brand {
+  margin: 0;
   font-stretch: 125%;
   font-weight: 600;
 }
@@ -27,17 +19,19 @@ header {
   padding: clamp(2rem, 7vh, 5rem) var(--gutter) var(--section-space);
 }
 
+/* «astrolábio», the longest word, is 5.39em wide: at 2rem, 173px of the 280px of a 320px screen.
+   The 10vw limit keeps «para Portugal», 7.41em, inside it with enlarged text too. */
 h1 {
-  max-width: 16ch;
+  max-width: 15em;
   margin: 0;
   color: var(--color-violet-blue);
-  font-size: clamp(2rem, 8vw, 6.5rem);
+  font-size: min(clamp(2rem, 5vw, 4.5rem), 10vw);
   font-stretch: 125%;
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.025em;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  hyphens: none;
+  text-wrap: balance;
 }
 
 .intro {

@@ -18,27 +18,68 @@ button {
   margin-bottom: 2rem;
 }
 
+.field:focus-within label {
+  color: var(--color-violet-blue);
+}
+
+.field:has([aria-invalid='true']) label {
+  color: var(--color-warning-ink);
+}
+
+.select {
+  position: relative;
+}
+
+/* An outlined field: one border, which grows on focus. The padding gives back what the border
+   takes, so that the text does not move. */
 select {
+  --border: 1px;
+
   display: block;
   width: 100%;
-  padding: 0 0.25rem;
-  border: 0;
-  border-bottom: 1px solid var(--color-ink);
-  border-radius: 0;
+  padding: 0 calc(2.75rem - var(--border)) 0 calc(1rem - var(--border));
+  appearance: none;
+  border: var(--border) solid var(--color-muted-ink);
+  border-radius: 0.25rem;
   background: var(--color-paper);
   color: inherit;
   font-size: 1.125rem;
 
-  &[aria-invalid='true'] {
-    border-bottom: 3px solid var(--color-warning-border);
+  &:hover {
+    border-color: var(--color-ink);
   }
+
+  &:focus {
+    --border: 2px;
+
+    border-color: var(--color-violet-blue);
+    /* Not seen, except in high contrast mode. */
+    outline: 2px solid transparent;
+    outline-offset: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-warning-border);
+  }
+}
+
+/* 14px from the outer edge: 13px from the border at rest, 12px when it is 2px. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 12px;
+  height: 8px;
+  translate: 0 -50%;
+  pointer-events: none;
 }
 
 .warning {
   display: flex;
   gap: 0.5rem;
-  margin: 0;
+  margin: 0.25rem 0 0;
   padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
   background: var(--color-warning-surface);
   color: var(--color-warning-ink);
   font-size: 0.875rem;
