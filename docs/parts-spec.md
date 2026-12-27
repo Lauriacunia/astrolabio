@@ -312,7 +312,9 @@ On the ecliptic band, names are size 2.0 and centred 4.4 mm inside the outer edg
 
 The tips are the fragile part. If they bend in the paper test, use thicker card before making them wider.
 
-## 5. Names in three languages
+## 5. Names
+
+**Since 2026-12-27 the app is in European Portuguese only.** Use the pt-PT column of these tables. The Spanish and English columns stay as a record of the research.
 
 A translated name is used only if one of these sources, opened on 2026-12-26, prints it. Everything else keeps the international name.
 

@@ -9,13 +9,14 @@ import {
 } from './constants';
 import { buildFront } from './front';
 import { CHARACTER_WIDTH } from './label-placement';
+import { motherOutline } from './outline';
 import { flatten, STROKES, type Primitive, type StyleName } from './primitives';
 import { altitudeAt, altitudeCircle, declinationCircle, zenith, type Point } from './projection';
 import { crosses, distance, horizontalToHourAngle, ink } from './testing';
 
 const labels = {
   place: 'Vila Real de Santo António',
-  latitude: '37.19° N',
+  latitude: '37,19° N',
   north: 'N',
   south: 'S',
   east: 'E',
@@ -62,6 +63,14 @@ describe.each(LATITUDES)('front at %d°', (degrees) => {
 
     expect(plate.length).toBeGreaterThan(40);
     expect(farthest(plate.flatMap(samples))).toBeLessThanOrEqual(CAPRICORN_RADIUS + 1e-6);
+  });
+
+  it('draws the tropic of Capricorn as a tropic, so that only the mother has cut lines', () => {
+    const onCapricorn = (e: Primitive) =>
+      (e.kind === 'circle' || e.kind === 'arc') && e.radius === CAPRICORN_RADIUS;
+
+    expect(styled('tropic').some(onCapricorn)).toBe(true);
+    expect(styled('edge')).toEqual(flatten(motherOutline()).filter((e) => e.style === 'edge'));
   });
 
   it('draws azimuths above the horizon only', () => {

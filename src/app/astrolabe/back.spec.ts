@@ -10,12 +10,12 @@ import {
   type TextPrimitive,
 } from './primitives';
 import type { Point } from './projection';
-import { SAMPLE_SUN_WARNINGS, distance, textBoxes } from './testing';
+import { SAMPLE_SUN_WARNING, distance, textBoxes } from './testing';
 
 const labels = {
-  signs: SIGN_NAMES.map((n) => n.en),
-  months: MONTH_NAMES.map((n) => n.en),
-  sunWarning: SAMPLE_SUN_WARNINGS.en,
+  signs: SIGN_NAMES,
+  months: MONTH_NAMES,
+  sunWarning: SAMPLE_SUN_WARNING,
 };
 const back = buildBack({ labels });
 
@@ -242,13 +242,15 @@ describe('shadow square', () => {
 });
 
 describe('Sun warning', () => {
-  it.each(Object.entries(SAMPLE_SUN_WARNINGS))('is wrapped inside its area in %s', (_, value) => {
-    const warning = flatten(buildBack({ labels: { ...labels, sunWarning: value } })).filter(
+  it('is wrapped inside its area', () => {
+    const warning = flatten(
+      buildBack({ labels: { ...labels, sunWarning: SAMPLE_SUN_WARNING } }),
+    ).filter(
       (e): e is TextPrimitive => e.kind === 'text' && e.position.x === 0 && radius(e.position) < 62,
     );
 
     expect(warning.length).toBeGreaterThan(1);
-    expect(warning.map((t) => t.text).join(' ')).toBe(value);
+    expect(warning.map((t) => t.text).join(' ')).toBe(SAMPLE_SUN_WARNING);
     for (const corner of warning.flatMap(textBoxes).flatMap(boxCorners)) {
       expect(radius(corner)).toBeLessThan(62);
       // Upper half, clear of the hub of radius 10.

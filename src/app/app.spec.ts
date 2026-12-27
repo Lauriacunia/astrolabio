@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
@@ -8,7 +7,6 @@ describe('App', () => {
   let page: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(App);
     page = fixture.nativeElement;
     await fixture.whenStable();
@@ -27,7 +25,7 @@ describe('App', () => {
 
   it('sets the document title', () => {
     expect(TestBed.inject(Title).getTitle()).toBe(
-      'Astrolabio: a printable astrolabe for your municipality',
+      'Astrolabio: um astrolábio para imprimir para o seu concelho',
     );
   });
 

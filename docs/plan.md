@@ -16,7 +16,7 @@ Out of scope for now: 3D models, the mariner's astrolabe, locations outside Port
 ### Web app
 
 - Searchable municipality selector, live preview and download button, on a single page.
-- Portuguese, Spanish and English, at `/pt`, `/es` and `/en`. The PDF uses the language of the page.
+- European Portuguese only, at `/`, for both the app and the PDF. The owner decided this on 2026-12-27, because the app only covers Portugal. It replaces the earlier plan of three languages.
 - Look: modern and minimal, with a striking 3D astrolabe. See [Visual design](#visual-design).
 - Footer with the author's GitHub and LinkedIn links.
 - Works on a phone, by keyboard and with a screen reader. Target: WCAG 2.2 AA.
@@ -56,9 +56,14 @@ Option B must stay in one piece when cut. Connect the outer ring, the ecliptic r
 
 The instructions explain why Antares and Fomalhaut are missing: they are visible from Portugal, but lie beyond the edge of the plate.
 
-The back, rule, alidade, throne and paper rete are specified in [parts-spec.md](parts-spec.md), with the names in three languages.
+The back, rule, alidade, throne and paper rete are specified in [parts-spec.md](parts-spec.md), with the names in Portuguese.
 
-Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings say "actual size, 100 %".
+Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings must be impossible to miss: on the cover, before any page with parts, and beside the download button.
+
+- Paper size A4, scale **100 %** ("actual size"), margins **None**. Never "fit to page".
+- Print one page on plain paper first and measure the ruler. If it is not 100 mm, correct the settings before using card or film.
+
+The owner confirmed these settings on 2026-12-27: all five pages, printed from Chrome, measured 100 mm. With Chrome's default margins, three pages had come out at 90.6 %.
 
 Materials: card, one sheet of transparent film (option A only), glue, scissors or a craft knife, a split pin and some thread. The film must suit the printer: inkjet and laser printers need different types.
 
@@ -88,7 +93,7 @@ The owner supplied two images. They are third-party work, so they are described 
 | Body | Archivo, normal width | At least 16 px |
 | Labels and data | IBM Plex Mono | Small capitals style, at least 12 px |
 
-Both are under the SIL Open Font License. Serve them from the app, not from a font service, so no visitor data goes to a third party. Check headings in all three languages, because long words take a lot of room in an expanded font.
+Both are under the SIL Open Font License. Serve them from the app, not from a font service, so no visitor data goes to a third party. Check the headings with the longest words, because they take a lot of room in an expanded font.
 
 ### Colour
 
@@ -125,7 +130,7 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 
 - GitHub: <https://github.com/Lauriacunia>
 - LinkedIn: <https://www.linkedin.com/in/lauriacunia>
-- Language links, and the data credit required by the licences in [data/README.md](data/README.md).
+- The data credit required by the licences in [data/README.md](data/README.md).
 - Same style: hairline dividers, monospaced labels and arrow links. Links have visible text, not only icons.
 
 ## Geometry
@@ -182,7 +187,7 @@ Longitude is in degrees, positive towards the east, so it is negative in Portuga
 | Topic | Choice | Reason |
 | --- | --- | --- |
 | Framework | Angular 22, static build | Matches the `ng-mates` plugin |
-| Languages | Angular's built-in i18n | A real URL per language, and no runtime library |
+| Language | Portuguese text written directly in the app, `pt-PT` locale | One language needs no i18n tooling |
 | PDF | jsPDF (MIT) | Draws vectors in the browser |
 | Preview | SVG from the same primitives | It cannot drift from the PDF |
 | Independent check | astronomy-engine (MIT), tests only | Not used by the app, so it is a real cross-check |
@@ -190,9 +195,16 @@ Longitude is in degrees, positive towards the east, so it is negative in Portuga
 | Fonts | Archivo and IBM Plex Mono (OFL), self-hosted | Match the references, with no third-party requests |
 | Hosting | Vercel, connected to GitHub by the owner | No server needed |
 
-`vercel.json` must set the build command and the output directory, and redirect `/` to `/pt`. Confirm the output path against a real build.
+`vercel.json` must set the build command and the output directory. The app is served at `/`, with no redirect. Confirm the output path against a real build.
 
-The municipality is a query parameter with a unique slug, such as `/pt?place=porto`. Links can be shared and no extra routes are needed.
+**Generation time.** The PDF is made in the visitor's browser, so everything that doesn't depend on the municipality is calculated beforehand (owner's decision, 2026-12-27). On the development laptop the film rete alone takes about 2.8 s to build, and a phone can be much slower.
+
+- Calculate at build time every page or part that is the same for all of Portugal, such as both retes. The browser calculates only what changes, such as the plate and the municipality's name and latitude.
+- The precalculated drawings come from the same geometry code, through a build script. Never edit them by hand, and have a test fail if they are out of date.
+- Load the PDF library, the fonts and the precalculated drawings only when they are needed, and show progress while the PDF is made.
+- Measure the total time and the download size, on the laptop and on a phone.
+
+The municipality is a query parameter with a unique slug, such as `/?place=porto`. Links can be shared and no extra routes are needed.
 
 ## Work breakdown
 
@@ -201,10 +213,11 @@ Each step ends with something that can be checked.
 | # | Step | Lead | Done when |
 | --- | --- | --- | --- |
 | 1 | Municipality and star data | `astrolabe-expert` | All 308 entries are present, every value has a source, and stars have an epoch |
-| 2 | Angular project, three locales, `vercel.json` | `developer` | Build and tests pass, and all three URLs work locally |
+| 2 | Angular project, `vercel.json` | `developer` | Build and tests pass, and the app works locally |
+| 2b | Remove i18n: locales, `@angular/localize`, translation files and script, language links, Spanish and English texts. Do it after the validation of the parts and before the PDF | `developer` | One build at `/`, `lang="pt-PT"`, and no leftover translation code |
 | 3 | Geometry and drawing primitives | `developer`, `tester` | The accuracy criteria below pass |
 | 4 | PDF with all parts | `developer`, `tester` | Pages render, and measured sizes are correct |
-| 5 | Assembly instructions in three languages | `astrolabe-expert` | Content is sourced, and the owner has read it |
+| 5 | Assembly instructions in Portuguese | `astrolabe-expert` | Content is sourced, and the owner has read it |
 | 6 | Interface, visual design and footer | `developer` | The owner approves the look. Works on phone and desktop, and passes accessibility checks |
 | 7 | 3D astrolabe | `developer` | Matches the SVG drawing, and the page still works without it |
 | 8 | Final validation and README | `astrolabe-expert`, `reviewer` | No serious problem is open |
@@ -222,7 +235,7 @@ Each step ends with something that can be checked.
 ### PDF
 
 - The 100 mm ruler measures 100 mm in the file, and parts that go together have matching sizes.
-- Accented characters and zodiac symbols display correctly in all three languages.
+- Accented characters and zodiac symbols display correctly.
 - No text overlaps or falls outside the printable area.
 - It opens in Chrome, Firefox and a standard PDF reader.
 
@@ -248,7 +261,7 @@ An error of 15 to 30 minutes is a reasonable first expectation for a paper instr
 | Fine lines disappear or merge | Try line widths and spacing on paper early |
 | Film is hard to find or unsuitable | Offer the paper cut-out rete, and name the film type needed |
 | The paper rete is fragile or hard to cut | Wide strips, few stars, and an early paper test |
-| Text length differs between languages | Check every page in all three languages |
+| Long names or texts do not fit | Check every page with the longest municipality and star names |
 
 ## Stage 2: learn to use it
 

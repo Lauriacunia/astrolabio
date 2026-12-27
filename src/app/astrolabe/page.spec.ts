@@ -1,6 +1,6 @@
 import { buildBack } from './back';
 import { toRadians } from './constants';
-import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES, type NameLocale } from './data/names';
+import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } from './data/names';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
@@ -16,43 +16,38 @@ import {
 } from './primitives';
 import type { Point } from './projection';
 import { buildPaperRete } from './paper-rete';
-import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, rotate, textBoxes } from './testing';
+import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, rotate, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
-const built = new Map<NameLocale, [string, Page][]>();
+/** The five pages, built once: placing the star names is slow. */
+let built: [string, Page][] | undefined;
+const pages = (): [string, Page][] => (built ??= buildPages());
 
-/** The five pages of a language, built once: placing the star names is slow. */
-function pages(locale: NameLocale): [string, Page][] {
-  const known = built.get(locale) ?? buildPages(locale);
-  built.set(locale, known);
-  return known;
-}
-
-function buildPages(locale: NameLocale): [string, Page][] {
+function buildPages(): [string, Page][] {
   const front = buildFront({
     latitude: toRadians(41.15),
     labels: { place: 'Porto', latitude: '41', north: 'N', south: 'S', east: 'E', west: 'O' },
   });
   const back = buildBack({
     labels: {
-      signs: SIGN_NAMES.map((n) => n[locale]),
-      months: MONTH_NAMES.map((n) => n[locale]),
-      sunWarning: SAMPLE_SUN_WARNINGS[locale],
+      signs: SIGN_NAMES,
+      months: MONTH_NAMES,
+      sunWarning: SAMPLE_SUN_WARNING,
     },
   });
   const rete = buildFilmRete({
     ...catalogue,
-    starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
+    starLabel: (s) => STAR_NAMES[s.id]?.text ?? s.name,
   });
   const paperRete = buildPaperRete({
     ...catalogue,
-    starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
+    starLabel: (s) => STAR_NAMES[s.id]?.text ?? s.name,
   });
-  const text = SAMPLE_PAGE_TEXT[locale];
+  const text = SAMPLE_PAGE_TEXT;
   const labels = {
-    rule: PART_NAMES.rule[locale],
-    alidade: PART_NAMES.alidade[locale],
+    rule: PART_NAMES.rule.text,
+    alidade: PART_NAMES.alidade.text,
     pinholeVane: text.vanes.pinhole,
     targetVane: text.vanes.target,
   };
@@ -99,8 +94,8 @@ const elementsOf = (page: Page): Exclude<Primitive, GroupPrimitive>[] =>
 const groupOf = (page: Page, name: string): Primitive[] =>
   flatten(page.elements.find((e): e is GroupPrimitive => e.kind === 'group' && e.name === name)!);
 
-describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('A4 pages in %s', (locale) => {
-  it.each(pages(locale))('prints nothing within 5 mm of the edge of the %s page', (_, page) => {
+describe('A4 pages', () => {
+  it.each(pages())('prints nothing within 5 mm of the edge of the %s page', (_, page) => {
     expect([page.width, page.height]).toEqual([210, 297]);
     for (const element of elementsOf(page)) {
       const stroke = element.kind === 'text' ? 0 : STROKES[element.style].width / 2;
@@ -112,8 +107,8 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('A4 pages in %s', (locale) 
   });
 });
 
-describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text on the pages in %s', (locale) => {
-  it.each(pages(locale))('never lies over other text on the %s page', (_, page) => {
+describe('text on the pages', () => {
+  it.each(pages())('never lies over other text on the %s page', (_, page) => {
     const texts = elementsOf(page).flatMap((e) =>
       e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: textBoxes(e) }] : [],
     );
@@ -130,7 +125,7 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text on the pages in %s', 
 });
 
 describe('page layout', () => {
-  const [[, front], [, back], [, rete], , [, paperRete]] = pages('en');
+  const [[, front], [, back], [, rete], , [, paperRete]] = pages();
 
   it('has a ruler of exactly 100 mm, from 55 to 155 and 250 to 260 from the top', () => {
     for (const page of [front, back, rete, paperRete]) {
@@ -177,15 +172,13 @@ describe('page layout', () => {
   });
 
   it('keeps the title and notes from 265 to 290 from the top', () => {
-    for (const locale of ['pt-PT', 'es', 'en'] as NameLocale[]) {
-      for (const [, page] of pages(locale)) {
-        for (const { x, y } of groupOf(page, 'page-text').flatMap((e) =>
-          extent(e as LinePrimitive),
-        )) {
-          expect(Math.abs(x)).toBeLessThanOrEqual(95);
-          expect(y).toBeLessThanOrEqual(148.5 - 265);
-          expect(y).toBeGreaterThanOrEqual(148.5 - 290);
-        }
+    for (const [, page] of pages()) {
+      for (const { x, y } of groupOf(page, 'page-text').flatMap((e) =>
+        extent(e as LinePrimitive),
+      )) {
+        expect(Math.abs(x)).toBeLessThanOrEqual(95);
+        expect(y).toBeLessThanOrEqual(148.5 - 265);
+        expect(y).toBeGreaterThanOrEqual(148.5 - 290);
       }
     }
   });

@@ -11,12 +11,12 @@ type Shape = Exclude<Primitive, GroupPrimitive>;
 
 const front = buildFront({
   latitude: toRadians(41.15),
-  labels: { place: 'Porto', latitude: '41', north: 'N', south: 'S', east: 'E', west: 'W' },
+  labels: { place: 'Porto', latitude: '41', north: 'N', south: 'S', east: 'E', west: 'O' },
 });
 const back = buildBack({
   labels: {
-    signs: SIGN_NAMES.map((n) => n.en),
-    months: MONTH_NAMES.map((n) => n.en),
+    signs: SIGN_NAMES,
+    months: MONTH_NAMES,
     sunWarning: 'Warning',
   },
 });

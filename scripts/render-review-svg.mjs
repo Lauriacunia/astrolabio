@@ -1,5 +1,5 @@
 // Development only: writes review drawings for Porto as SVG files.
-//   node scripts/render-review-svg.mjs <output folder> [pt-PT|es|en]
+//   node scripts/render-review-svg.mjs <output folder>
 // Node strips the TypeScript types itself; the hook below adds the missing ".ts" extensions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -26,7 +26,7 @@ const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
 const { altitudeAt } = await load('projection');
 const { STROKES } = await load('primitives');
-const { BRIGHT_STARS_J2000, SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, rotate } = await load('testing');
+const { BRIGHT_STARS_J2000, SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, rotate } = await load('testing');
 const { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } = await load('data/names');
 const { toDegrees, toRadians } = await load('constants');
 const { formatLatitude } = await load('format');
@@ -36,17 +36,8 @@ const json = (name) =>
 const porto = json('municipalities.json').find((m) => m.slug === 'porto');
 const catalogue = json('stars.json');
 
-// Cardinal points for the review drawings. The app takes its own from the translations.
-const CARDINALS = {
-  'pt-PT': { north: 'N', south: 'S', east: 'E', west: 'O' },
-  es: { north: 'N', south: 'S', east: 'E', west: 'O' },
-  en: { north: 'N', south: 'S', east: 'E', west: 'W' },
-};
-
-const [output, locale = 'pt-PT'] = process.argv.slice(2);
+const [output] = process.argv.slice(2);
 if (!output) throw new Error('Give an output folder');
-const cardinals = CARDINALS[locale];
-if (!cardinals) throw new Error(`Unknown locale: ${locale}`);
 mkdirSync(output, { recursive: true });
 
 const latitude = toRadians(porto.latitude);
@@ -54,22 +45,25 @@ const front = buildFront({
   latitude,
   labels: {
     place: porto.name,
-    latitude: formatLatitude(porto.latitude, locale),
-    ...cardinals,
-    twilight: PART_NAMES.twilight[locale],
-    equator: PART_NAMES.equator[locale],
-    tropicOfCancer: PART_NAMES.tropicOfCancer[locale],
-    tropicOfCapricorn: PART_NAMES.tropicOfCapricorn[locale],
+    latitude: formatLatitude(porto.latitude),
+    north: 'N',
+    south: 'S',
+    east: 'E',
+    west: 'O',
+    twilight: PART_NAMES.twilight.text,
+    equator: PART_NAMES.equator.text,
+    tropicOfCancer: PART_NAMES.tropicOfCancer.text,
+    tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
   },
 });
 const back = buildBack({
   labels: {
-    signs: SIGN_NAMES.map((name) => name[locale]),
-    months: MONTH_NAMES.map((name) => name[locale]),
-    sunWarning: SAMPLE_SUN_WARNINGS[locale],
+    signs: SIGN_NAMES,
+    months: MONTH_NAMES,
+    sunWarning: SAMPLE_SUN_WARNING,
   },
 });
-const starLabel = (star) => STAR_NAMES[star.id]?.[locale] ?? star.name;
+const starLabel = (star) => STAR_NAMES[star.id]?.text ?? star.name;
 const rete = buildFilmRete({ ...catalogue, starLabel });
 const paperRete = buildPaperRete({ ...catalogue, starLabel });
 
@@ -103,7 +97,7 @@ const table = ['Altitude: drawing / calculated', ...rows].map((text, i) => ({
 
 const reteStyles = Object.keys(STROKES).filter((name) => name.startsWith('rete-'));
 const violet = Object.fromEntries(reteStyles.map((name) => [name, '#3D2BE0']));
-const text = SAMPLE_PAGE_TEXT[locale];
+const text = SAMPLE_PAGE_TEXT;
 const pages = {
   front: buildDiscPage({ drawing: front, text: text.front }),
   back: buildDiscPage({ drawing: back, text: text.back }),
@@ -111,8 +105,8 @@ const pages = {
   'paper-rete': buildDiscPage({ drawing: paperRete, text: text.paperRete }),
   'rule-alidade': buildPartsPage({
     labels: {
-      rule: PART_NAMES.rule[locale],
-      alidade: PART_NAMES.alidade[locale],
+      rule: PART_NAMES.rule.text,
+      alidade: PART_NAMES.alidade.text,
       pinholeVane: text.vanes.pinhole,
       targetVane: text.vanes.target,
     },

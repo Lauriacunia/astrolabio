@@ -40,15 +40,9 @@ export const BRIGHT_STARS_J2000 = [
   { name: 'Vega', hours: 18 + 36 / 60 + 56.34 / 3600, degrees: 38 + 47 / 60 + 1.3 / 3600 },
 ];
 
-/**
- * The Sun warning as the specs and the review script write it. The English sentence is the one of
- * docs/parts-spec.md; the other two are unreviewed drafts, not the translations of the app.
- */
-export const SAMPLE_SUN_WARNINGS = {
-  'pt-PT': 'Nunca olhe para o Sol através das miras. Use a sombra ou o ponto de luz.',
-  es: 'Nunca mires al Sol a través de las miras. Usa la sombra o el punto de luz.',
-  en: 'Never look at the Sun through the sights. Use the shadow or the spot of light.',
-};
+/** The Sun warning as the specs and the review script write it. */
+export const SAMPLE_SUN_WARNING =
+  'Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada.';
 
 /**
  * The boxes a text takes, from the estimated character width: one for a straight text, one per
@@ -78,82 +72,35 @@ export function textBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
 }
 
 /**
- * Page titles, notes and vane names for the specs and the review script. They are drafts in the
- * three languages, not reviewed, and not the translations of the app.
+ * Page titles, notes and vane names for the specs and the review script, as reviewed in
+ * docs/validation-parts.md. A title names the municipality in brackets, so that no preposition
+ * has to agree with it.
  */
 export const SAMPLE_PAGE_TEXT = {
-  'pt-PT': {
-    vanes: { pinhole: 'Orifício', target: 'Alvo' },
-    front: {
-      title: 'Astrolábio do Porto: frente',
-      notes: 'Imprima a 100 % e confirme a régua de 100 mm. Recorte pelo contorno exterior.',
-    },
-    back: {
-      title: 'Astrolábio do Porto: verso',
-      notes: 'Imprima a 100 %. Cole costas com costas com a frente, com um cartão rígido no meio.',
-    },
-    rete: {
-      title: 'Astrolábio do Porto: aranha em película',
-      notes: 'Imprima a 100 % em película transparente. Recorte o círculo exterior.',
-    },
-    paperRete: {
-      title: 'Astrolábio do Porto: aranha de cartão',
-      notes:
-        'Imprima a 100 % em cartão. Recorte as áreas marcadas com ×: primeiro as aberturas e por último o círculo exterior.',
-    },
-    parts: {
-      title: 'Astrolábio do Porto: régua, alidade e miras',
-      notes: `Recorte pelas linhas cheias e dobre pelas tracejadas. Fure os dois orifícios. ${SAMPLE_SUN_WARNINGS['pt-PT']}`,
-    },
+  vanes: { pinhole: 'Orifício', target: 'Alvo' },
+  front: {
+    title: 'Astrolábio (Porto): frente',
+    notes:
+      'Imprima em tamanho real (100 %) e sem margens, e confirme que a escala de 100 mm está certa. Recorte apenas pelo contorno exterior e pelo furo de suspensão.',
   },
-  es: {
-    vanes: { pinhole: 'Orificio', target: 'Diana' },
-    front: {
-      title: 'Astrolabio de Porto: anverso',
-      notes: 'Imprime al 100 % y comprueba la regla de 100 mm. Recorta por el contorno exterior.',
-    },
-    back: {
-      title: 'Astrolabio de Porto: reverso',
-      notes:
-        'Imprime al 100 %. Pega espalda con espalda con el anverso, con un cartón rígido en medio.',
-    },
-    rete: {
-      title: 'Astrolabio de Porto: araña en película',
-      notes: 'Imprime al 100 % en película transparente. Recorta el círculo exterior.',
-    },
-    paperRete: {
-      title: 'Astrolabio de Porto: araña de cartulina',
-      notes:
-        'Imprime al 100 % en cartulina. Recorta las áreas marcadas con ×: primero las aberturas y al final el círculo exterior.',
-    },
-    parts: {
-      title: 'Astrolabio de Porto: regla, alidada y pínulas',
-      notes: `Recorta por las líneas continuas y dobla por las discontinuas. Perfora los dos orificios. ${SAMPLE_SUN_WARNINGS.es}`,
-    },
+  back: {
+    title: 'Astrolábio (Porto): verso',
+    notes:
+      'Imprima em tamanho real (100 %) e sem margens. Cole costas com costas com a frente, com um cartão rígido no meio e os furos de suspensão alinhados.',
   },
-  en: {
-    vanes: { pinhole: 'Pinhole', target: 'Target' },
-    front: {
-      title: 'Porto astrolabe: front',
-      notes: 'Print at 100 % and check the 100 mm ruler. Cut along the outer outline.',
-    },
-    back: {
-      title: 'Porto astrolabe: back',
-      notes: 'Print at 100 %. Glue back to back with the front, with stiff card between them.',
-    },
-    rete: {
-      title: 'Porto astrolabe: film rete',
-      notes: 'Print at 100 % on transparent film. Cut out the outer circle.',
-    },
-    paperRete: {
-      title: 'Porto astrolabe: paper rete',
-      notes:
-        'Print at 100 % on card. Cut out the areas marked ×: the openings first and the outer circle last.',
-    },
-    parts: {
-      title: 'Porto astrolabe: rule, alidade and vanes',
-      notes: `Cut along the solid lines and fold along the dashed ones. Pierce the two pinholes. ${SAMPLE_SUN_WARNINGS.en}`,
-    },
+  rete: {
+    title: 'Astrolábio (Porto): aranha em película',
+    notes:
+      'Imprima em tamanho real (100 %) e sem margens, em película transparente própria para a sua impressora. Recorte pelo círculo exterior.',
+  },
+  paperRete: {
+    title: 'Astrolábio (Porto): aranha de cartolina',
+    notes:
+      'Imprima em tamanho real (100 %) e sem margens, em cartolina. Recorte primeiro as aberturas marcadas com × e, no fim, o círculo exterior.',
+  },
+  parts: {
+    title: 'Astrolábio (Porto): régua, alidade e pínulas (miras)',
+    notes: `Recorte só pelas linhas grossas, incluindo os dois losangos, e dobre pelas tracejadas. Os retângulos finos da alidade são para colar, não para cortar. Faça furos de 1 mm nos dois círculos da tira «Orifício». ${SAMPLE_SUN_WARNING}`,
   },
 };
 

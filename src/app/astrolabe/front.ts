@@ -26,7 +26,7 @@ import { clippedCircle, clippedLine, textAt } from './shapes';
 export interface FrontLabels {
   /** Municipality name. */
   place: string;
-  /** Latitude, already formatted for the language. */
+  /** Latitude, already formatted. */
   latitude: string;
   north: string;
   south: string;
@@ -332,11 +332,11 @@ export function buildFront({ latitude, labels }: FrontInput): GroupPrimitive {
   const elements: Primitive[] = [motherOutline(), ...hourScale()];
 
   for (const [declination, style] of [
-    [-OBLIQUITY, 'edge'],
+    [-OBLIQUITY, 'tropic'],
     [0, 'tropic'],
     [OBLIQUITY, 'tropic'],
   ] as const) {
-    // The Capricorn circle is the edge of the plate itself, so only label gaps cut it.
+    // The Capricorn circle bounds the plate, so only label gaps cut it. It is not a cut line.
     elements.push(...clippedCircle(declinationCircle(declination), style, gaps));
   }
 

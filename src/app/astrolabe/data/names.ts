@@ -1,121 +1,99 @@
-// Names in the three languages of the app, copied from docs/parts-spec.md, section 5, where the
-// sources are listed. `unverified` marks the languages for which no opened source prints the name.
+// European Portuguese names, copied from docs/parts-spec.md, section 5, where the sources are
+// listed. `unverified` marks the names that no opened source prints.
 //
-// This is data, not page text: the geometry code takes names as input and must not import Angular,
-// and every language has to be readable at once by the specs and the review script. The app picks
-// a language from Angular's LOCALE_ID, which its localized builds set.
+// This is data, not page text: the geometry code takes names as input, and the specs and the
+// review script read these names without Angular.
 
-export type NameLocale = 'pt-PT' | 'es' | 'en';
-
-export interface Name extends Readonly<Record<NameLocale, string>> {
-  readonly unverified?: readonly NameLocale[];
+export interface Name {
+  readonly text: string;
+  readonly unverified?: true;
 }
 
 /** Stars by Hipparcos number. */
 export const STAR_NAMES: Readonly<Record<number, Name>> = {
-  21421: { 'pt-PT': 'Aldebarã', es: 'Aldebarán', en: 'Aldebaran' },
-  50583: { 'pt-PT': 'Algieba', es: 'Algieba', en: 'Algieba', unverified: ['pt-PT', 'es'] },
-  14576: { 'pt-PT': 'Algol', es: 'Algol', en: 'Algol' },
-  31681: { 'pt-PT': 'Alhena', es: 'Alhena', en: 'Alhena', unverified: ['pt-PT'] },
-  62956: { 'pt-PT': 'Alioth', es: 'Alioth', en: 'Alioth', unverified: ['pt-PT'] },
-  67301: { 'pt-PT': 'Alkaid', es: 'Alcaid', en: 'Alkaid' },
-  9640: { 'pt-PT': 'Almach', es: 'Almach', en: 'Almach', unverified: ['es'] },
-  26311: { 'pt-PT': 'Alnilam', es: 'Alnilam', en: 'Alnilam' },
-  26727: { 'pt-PT': 'Alnitak', es: 'Alnitak', en: 'Alnitak' },
-  46390: { 'pt-PT': 'Alphard', es: 'Alfard', en: 'Alphard', unverified: ['pt-PT'] },
-  76267: { 'pt-PT': 'Alphecca', es: 'Alfeca', en: 'Alphecca', unverified: ['pt-PT'] },
-  677: { 'pt-PT': 'Alpheratz', es: 'Alferatz', en: 'Alpheratz', unverified: ['pt-PT'] },
-  97649: { 'pt-PT': 'Altair', es: 'Altair', en: 'Altair' },
-  69673: { 'pt-PT': 'Arcturo', es: 'Arturo', en: 'Arcturus' },
-  25336: { 'pt-PT': 'Bellatrix', es: 'Belátrix', en: 'Bellatrix' },
-  27989: { 'pt-PT': 'Betelgeuse', es: 'Betelgeuse', en: 'Betelgeuse' },
-  24608: { 'pt-PT': 'Capela', es: 'Capela', en: 'Capella' },
-  36850: { 'pt-PT': 'Castor', es: 'Cástor', en: 'Castor' },
-  102098: { 'pt-PT': 'Deneb', es: 'Deneb', en: 'Deneb' },
-  3419: { 'pt-PT': 'Diphda', es: 'Difda', en: 'Diphda', unverified: ['pt-PT'] },
-  54061: { 'pt-PT': 'Dubhe', es: 'Dubhe', en: 'Dubhe', unverified: ['pt-PT'] },
-  25428: { 'pt-PT': 'Elnath', es: 'Elnath', en: 'Elnath', unverified: ['pt-PT'] },
-  9884: { 'pt-PT': 'Hamal', es: 'Hamal', en: 'Hamal', unverified: ['pt-PT'] },
-  72607: { 'pt-PT': 'Kochab', es: 'Kocab', en: 'Kochab', unverified: ['pt-PT'] },
-  113963: { 'pt-PT': 'Markab', es: 'Markab', en: 'Markab', unverified: ['pt-PT'] },
-  28360: { 'pt-PT': 'Menkalinan', es: 'Menkalinan', en: 'Menkalinan' },
-  5447: { 'pt-PT': 'Mirach', es: 'Mirach', en: 'Mirach', unverified: ['pt-PT'] },
-  15863: { 'pt-PT': 'Mirfak', es: 'Mirfak', en: 'Mirfak', unverified: ['pt-PT'] },
-  30324: { 'pt-PT': 'Mirzam', es: 'Mirzam', en: 'Mirzam' },
-  11767: { 'pt-PT': 'Polar', es: 'Polar', en: 'Polaris' },
-  37826: { 'pt-PT': 'Pollux', es: 'Pólux', en: 'Pollux' },
-  37279: { 'pt-PT': 'Procyon', es: 'Proción', en: 'Procyon' },
-  86032: { 'pt-PT': 'Rasalhague', es: 'Rasalhague', en: 'Rasalhague', unverified: ['es'] },
-  49669: { 'pt-PT': 'Régulo', es: 'Régulo', en: 'Regulus' },
-  24436: { 'pt-PT': 'Rigel', es: 'Rígel', en: 'Rigel' },
-  27366: { 'pt-PT': 'Saiph', es: 'Saiph', en: 'Saiph' },
-  3179: { 'pt-PT': 'Schedar', es: 'Schedar', en: 'Schedar', unverified: ['pt-PT'] },
-  32349: { 'pt-PT': 'Sirius', es: 'Sirio', en: 'Sirius' },
-  65474: { 'pt-PT': 'Espiga', es: 'Espiga', en: 'Spica' },
-  91262: { 'pt-PT': 'Vega', es: 'Vega', en: 'Vega' },
-  57632: { 'pt-PT': 'Denébola', es: 'Denébola', en: 'Denebola' },
+  21421: { text: 'Aldebarã' },
+  50583: { text: 'Algieba', unverified: true },
+  14576: { text: 'Algol' },
+  31681: { text: 'Alhena', unverified: true },
+  62956: { text: 'Alioth', unverified: true },
+  67301: { text: 'Alkaid' },
+  9640: { text: 'Almach' },
+  26311: { text: 'Alnilam' },
+  26727: { text: 'Alnitak' },
+  46390: { text: 'Alphard', unverified: true },
+  76267: { text: 'Alphecca', unverified: true },
+  677: { text: 'Alpheratz', unverified: true },
+  97649: { text: 'Altair' },
+  69673: { text: 'Arcturo' },
+  25336: { text: 'Bellatrix' },
+  27989: { text: 'Betelgeuse' },
+  24608: { text: 'Capela' },
+  36850: { text: 'Castor' },
+  102098: { text: 'Deneb' },
+  3419: { text: 'Diphda', unverified: true },
+  54061: { text: 'Dubhe', unverified: true },
+  25428: { text: 'Elnath', unverified: true },
+  9884: { text: 'Hamal', unverified: true },
+  72607: { text: 'Kochab', unverified: true },
+  113963: { text: 'Markab', unverified: true },
+  28360: { text: 'Menkalinan' },
+  5447: { text: 'Mirach', unverified: true },
+  15863: { text: 'Mirfak', unverified: true },
+  30324: { text: 'Mirzam' },
+  11767: { text: 'Polar' },
+  37826: { text: 'Pólux' },
+  37279: { text: 'Procyon' },
+  86032: { text: 'Rasalhague' },
+  49669: { text: 'Régulo' },
+  24436: { text: 'Rigel' },
+  27366: { text: 'Saiph' },
+  3179: { text: 'Schedar', unverified: true },
+  32349: { text: 'Sírio' },
+  65474: { text: 'Espiga' },
+  91262: { text: 'Vega' },
+  57632: { text: 'Denébola' },
 };
 
 /** Zodiac signs, from Aries. */
-export const SIGN_NAMES: readonly Name[] = [
-  { 'pt-PT': 'Carneiro', es: 'Aries', en: 'Aries' },
-  { 'pt-PT': 'Touro', es: 'Tauro', en: 'Taurus', unverified: ['es'] },
-  { 'pt-PT': 'Gémeos', es: 'Géminis', en: 'Gemini', unverified: ['pt-PT', 'es'] },
-  { 'pt-PT': 'Caranguejo', es: 'Cáncer', en: 'Cancer' },
-  { 'pt-PT': 'Leão', es: 'Leo', en: 'Leo' },
-  { 'pt-PT': 'Virgem', es: 'Virgo', en: 'Virgo' },
-  { 'pt-PT': 'Balança', es: 'Libra', en: 'Libra' },
-  { 'pt-PT': 'Escorpião', es: 'Escorpio', en: 'Scorpio' },
-  { 'pt-PT': 'Sagitário', es: 'Sagitario', en: 'Sagittarius' },
-  { 'pt-PT': 'Capricórnio', es: 'Capricornio', en: 'Capricorn' },
-  { 'pt-PT': 'Aquário', es: 'Acuario', en: 'Aquarius' },
-  { 'pt-PT': 'Peixes', es: 'Piscis', en: 'Pisces' },
+export const SIGN_NAMES: readonly string[] = [
+  'Carneiro',
+  'Touro',
+  'Gémeos',
+  'Caranguejo',
+  'Leão',
+  'Virgem',
+  'Balança',
+  'Escorpião',
+  'Sagitário',
+  'Capricórnio',
+  'Aquário',
+  'Peixes',
 ];
 
 /** Month abbreviations from January, from Unicode CLDR 48, without full stops. */
-export const MONTH_NAMES: readonly Name[] = [
-  { 'pt-PT': 'jan', es: 'ene', en: 'Jan' },
-  { 'pt-PT': 'fev', es: 'feb', en: 'Feb' },
-  { 'pt-PT': 'mar', es: 'mar', en: 'Mar' },
-  { 'pt-PT': 'abr', es: 'abr', en: 'Apr' },
-  { 'pt-PT': 'mai', es: 'may', en: 'May' },
-  { 'pt-PT': 'jun', es: 'jun', en: 'Jun' },
-  { 'pt-PT': 'jul', es: 'jul', en: 'Jul' },
-  { 'pt-PT': 'ago', es: 'ago', en: 'Aug' },
-  { 'pt-PT': 'set', es: 'sept', en: 'Sept' },
-  { 'pt-PT': 'out', es: 'oct', en: 'Oct' },
-  { 'pt-PT': 'nov', es: 'nov', en: 'Nov' },
-  { 'pt-PT': 'dez', es: 'dic', en: 'Dec' },
+export const MONTH_NAMES: readonly string[] = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
 ];
 
 /** Circles of the plate and parts of the instrument. */
 export const PART_NAMES = {
-  tropicOfCancer: {
-    'pt-PT': 'Trópico de Câncer',
-    es: 'Trópico de Cáncer',
-    en: 'Tropic of Cancer',
-    unverified: ['pt-PT', 'es'],
-  },
-  equator: { 'pt-PT': 'Equador', es: 'Ecuador', en: 'Equator', unverified: ['pt-PT'] },
-  tropicOfCapricorn: {
-    'pt-PT': 'Trópico de Capricórnio',
-    es: 'Trópico de Capricornio',
-    en: 'Tropic of Capricorn',
-    unverified: ['pt-PT'],
-  },
-  twilight: {
-    'pt-PT': 'Crepúsculo astronómico',
-    es: 'Crepúsculo astronómico',
-    en: 'Astronomical twilight',
-    unverified: ['pt-PT', 'es', 'en'],
-  },
-  rete: { 'pt-PT': 'Aranha', es: 'Araña', en: 'Rete', unverified: ['pt-PT'] },
-  rule: { 'pt-PT': 'Régua', es: 'Regla', en: 'Rule', unverified: ['pt-PT', 'es'] },
-  alidade: { 'pt-PT': 'Alidade', es: 'Alidada', en: 'Alidade' },
-  shadowSquare: {
-    'pt-PT': 'Quadrado das sombras',
-    es: 'Cuadrado de sombras',
-    en: 'Shadow square',
-    unverified: ['pt-PT', 'es'],
-  },
+  tropicOfCancer: { text: 'Trópico de Câncer' },
+  equator: { text: 'Equador' },
+  tropicOfCapricorn: { text: 'Trópico de Capricórnio' },
+  twilight: { text: 'Crepúsculo astronómico', unverified: true },
+  rete: { text: 'Aranha', unverified: true },
+  rule: { text: 'Régua', unverified: true },
+  alidade: { text: 'Alidade' },
+  shadowSquare: { text: 'Quadrado das sombras', unverified: true },
 } as const satisfies Record<string, Name>;

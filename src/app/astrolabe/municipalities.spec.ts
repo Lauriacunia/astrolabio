@@ -1,8 +1,7 @@
-// The front for every municipality, not only for sample latitudes, and the longest names in the
-// three languages. Portuguese is used for the sweep: its curve names and cardinals are no shorter.
+// The front for every municipality, not only for sample latitudes, and the longest names.
 
 import { CAPRICORN_RADIUS, toRadians } from './constants';
-import { PART_NAMES, type NameLocale } from './data/names';
+import { PART_NAMES } from './data/names';
 import data from './data/municipalities.json';
 import type { Municipality } from './data/types';
 import { formatLatitude } from './format';
@@ -19,24 +18,23 @@ import {
 import { crosses, ink, SAMPLE_PAGE_TEXT, textBoxes } from './testing';
 
 const municipalities = data as Municipality[];
-const LOCALES: NameLocale[] = ['pt-PT', 'es', 'en'];
 const longest = [...municipalities].sort((a, b) => b.name.length - a.name.length).slice(0, 6);
 
-const labelsFor = (town: Municipality, locale: NameLocale) => ({
+const labelsFor = (town: Municipality) => ({
   place: town.name,
-  latitude: formatLatitude(town.latitude, locale),
+  latitude: formatLatitude(town.latitude),
   north: 'N',
   south: 'S',
   east: 'E',
-  west: locale === 'en' ? 'W' : 'O',
-  twilight: PART_NAMES.twilight[locale],
-  equator: PART_NAMES.equator[locale],
-  tropicOfCancer: PART_NAMES.tropicOfCancer[locale],
-  tropicOfCapricorn: PART_NAMES.tropicOfCapricorn[locale],
+  west: 'O',
+  twilight: PART_NAMES.twilight.text,
+  equator: PART_NAMES.equator.text,
+  tropicOfCancer: PART_NAMES.tropicOfCancer.text,
+  tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
 });
 
-const frontFor = (town: Municipality, locale: NameLocale = 'pt-PT') =>
-  flatten(buildFront({ latitude: toRadians(town.latitude), labels: labelsFor(town, locale) }));
+const frontFor = (town: Municipality) =>
+  flatten(buildFront({ latitude: toRadians(town.latitude), labels: labelsFor(town) }));
 
 type Shape = Exclude<Primitive, GroupPrimitive>;
 type Text = TextPrimitive | ArcTextPrimitive;
@@ -60,7 +58,7 @@ describe('front of every municipality', () => {
       const texts = elements.filter(isText);
       const written = texts.map((t) => t.text);
 
-      for (const label of Object.values(labelsFor(town, 'pt-PT'))) {
+      for (const label of Object.values(labelsFor(town))) {
         if (written.filter((w) => w === label).length !== 1) {
           problems.labels.push(`${town.name}: ${label}`);
         }
@@ -138,11 +136,11 @@ describe('longest municipality names', () => {
     expect(longest.map((m) => m.name)).toContain('Vila Real de Santo António');
   });
 
-  it.each(LOCALES)('fit on the plate without collisions in %s', (locale) => {
+  it('fit on the plate without collisions', () => {
     const names = [...longest, municipalities.find((m) => m.name === 'Calheta de São Jorge')!];
     for (const town of names) {
-      const texts = frontFor(town, locale).filter(isText);
-      for (const label of Object.values(labelsFor(town, locale))) {
+      const texts = frontFor(town).filter(isText);
+      for (const label of Object.values(labelsFor(town))) {
         expect(
           texts.map((t) => t.text),
           town.name,
@@ -159,9 +157,9 @@ describe('longest municipality names', () => {
   });
 
   // The titles are the drafts of the specs: the app has none yet.
-  it.each(LOCALES)('fit on one line of every page title in %s', (locale) => {
+  it('fit on one line of every page title', () => {
     const empty: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
-    const { front, back, rete, paperRete, parts } = SAMPLE_PAGE_TEXT[locale];
+    const { front, back, rete, paperRete, parts } = SAMPLE_PAGE_TEXT;
     for (const { name } of longest) {
       for (const text of [front, back, rete, paperRete, parts]) {
         const title = text.title.replace('Porto', name);
@@ -179,7 +177,7 @@ describe('latitude of every municipality', () => {
   ])('is written with two decimals for the %s', (_, name, expected) => {
     const town = municipalities.find((m) => m.name === name || `Vila do ${m.name}` === name)!;
 
-    expect(formatLatitude(town.latitude, 'pt-PT')).toBe(expected);
+    expect(formatLatitude(town.latitude)).toBe(expected);
   });
 
   it('spans the lowest to the highest latitude of the data', () => {

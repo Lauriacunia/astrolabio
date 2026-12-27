@@ -172,11 +172,15 @@ const FINE: Search = {
   directions: Array.from({ length: 72 }, (_, i) => i * 5),
 };
 
+/** Baselines every 5°: the last resort of a `required` label, tried at the usual places. */
+const EVERY_TURN = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36);
+
 /**
  * A free place for a label of `text` next to a dot, clearly nearer that dot than any other. Where
  * there is none, `null`, or the least ambiguous free place if the label is `required`. The
  * baseline is kept tangent to the circle around the origin, so the label reads upright at the
- * top; where that does not fit, it is turned along the radius or halfway between the two.
+ * top; where that does not fit, it is turned along the radius or halfway between the two, and a
+ * `required` label may then take any other angle.
  */
 export function placeLabel(
   text: string,
@@ -201,7 +205,13 @@ export function placeLabel(
   let crossing = null as { box: Box; crossings: number } | null;
   let ambiguous: { box: Box; lead: number; crossings: number } | null = null;
 
-  for (const { gaps, directions } of [COARSE, FINE]) {
+  const searches = [
+    { ...COARSE, rotations },
+    { ...FINE, rotations },
+    ...(required ? [{ ...COARSE, rotations: EVERY_TURN.map((turn) => tangent + turn) }] : []),
+  ];
+
+  for (const { gaps, directions, rotations } of searches) {
     for (const rotation of rotations) {
       const cos = Math.cos(rotation);
       const sin = Math.sin(rotation);

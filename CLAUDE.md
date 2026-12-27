@@ -7,8 +7,8 @@ Read [docs/plan.md](docs/plan.md) before starting any task. It holds the scope, 
 ## Language
 
 - Everything in this repo is in English: code, comments, docs, commit messages and PRs.
-- The app and the PDF are in European Portuguese (`pt-PT`), Spanish (`es`) and English (`en`). Never hardcode visible text: mark it for translation.
-- English is the i18n source locale. Portuguese is the default for visitors.
+- The app and the PDF are in European Portuguese (`pt-PT`) only. There is no i18n: write visible text directly in Portuguese.
+- The geometry code takes its visible text as input, so all Portuguese text stays out of the calculations.
 
 ## Architecture rules
 
@@ -31,7 +31,7 @@ Read [docs/plan.md](docs/plan.md) before starting any task. It holds the scope, 
 | Role | Responsibility |
 | --- | --- |
 | Main session | Coordinates, writes briefs, inspects the rendered PDF |
-| `astrolabe-expert` | Formulas, expected values, astronomical data, content in three languages |
+| `astrolabe-expert` | Formulas, expected values, astronomical data, content in European Portuguese |
 | `ng-mates:developer` | All application code |
 | `ng-mates:tester` | Geometry and PDF edge cases |
 | `ng-mates:reviewer` | Read-only code review before a commit |

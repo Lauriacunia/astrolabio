@@ -98,58 +98,49 @@ describe('film rete', () => {
     expect(names).toEqual(expect.arrayContaining(['Schedar', 'Alphecca', 'Markab', ...paper]));
   });
 
-  it.each(['pt-PT', 'es', 'en'] as const)(
-    'writes each name clearly nearer its own star than any other, in %s',
-    (locale) => {
-      const written = flatten(
-        buildFilmRete({ ...catalogue, starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name }),
-      ).flatMap((e) => (e.kind === 'text' ? [e] : []));
-      const report: string[] = [];
-      const named = new Set<number>();
+  it('writes each name clearly nearer its own star than any other', () => {
+    const written = flatten(
+      buildFilmRete({ ...catalogue, starLabel: (s) => STAR_NAMES[s.id]?.text ?? s.name }),
+    ).flatMap((e) => (e.kind === 'text' ? [e] : []));
+    const report: string[] = [];
+    const named = new Set<number>();
 
-      for (const label of written) {
-        const star = catalogue.stars.find((s) => STAR_NAMES[s.id]?.[locale] === label.text)!;
-        const own = { centre: starPoint(star), radius: starRadius(star.magnitude) };
-        const gap = dotGap(boxOf(label), own);
-        named.add(star.id);
+    for (const label of written) {
+      const star = catalogue.stars.find((s) => STAR_NAMES[s.id]?.text === label.text)!;
+      const own = { centre: starPoint(star), radius: starRadius(star.magnitude) };
+      const gap = dotGap(boxOf(label), own);
+      named.add(star.id);
 
-        expect(gap, label.text).toBeGreaterThanOrEqual(LABEL_CLEARANCE - 1e-9);
-        expect(gap, label.text).toBeLessThanOrEqual(LABEL_GAP + 1e-9);
-        const rivals = catalogue.stars
-          .filter((other) => other !== star)
-          .map((other) => ({
-            name: other.name ?? other.designation,
-            lead:
-              dotGap(boxOf(label), {
-                centre: starPoint(other),
-                radius: starRadius(other.magnitude),
-              }) - gap,
-          }))
-          .sort((a, b) => a.lead - b.lead);
-        const nearest = rivals[0];
-        // Only a star of the paper rete may keep a name that could be read as another's.
-        if (!star.rete.includes('paper')) {
-          expect(nearest.lead, `${label.text} and ${nearest.name}`).toBeGreaterThanOrEqual(
-            LABEL_LEAD - 1e-9,
-          );
-        }
-        if (
-          nearest.lead < LABEL_LEAD - 1e-9 ||
-          ['Algol', 'Alhena', 'Bellatrix', 'Alphecca', 'Altair'].includes(star.name!)
-        ) {
-          report.push(`${star.name}: lead ${nearest.lead.toFixed(2)} mm over ${nearest.name}`);
-        }
-      }
-
-      const omitted = catalogue.stars
-        .filter((s) => s.magnitude <= LABEL_MAGNITUDE && !named.has(s.id))
-        .map((s) => s.name);
-      console.info(
-        `Film rete names in ${locale}: ${written.length} written. ${report.join('; ')}. ` +
-          `Omitted: ${omitted.join(', ')}`,
+      expect(gap, label.text).toBeGreaterThanOrEqual(LABEL_CLEARANCE - 1e-9);
+      expect(gap, label.text).toBeLessThanOrEqual(LABEL_GAP + 1e-9);
+      const rivals = catalogue.stars
+        .filter((other) => other !== star)
+        .map((other) => ({
+          name: other.name ?? other.designation,
+          lead:
+            dotGap(boxOf(label), {
+              centre: starPoint(other),
+              radius: starRadius(other.magnitude),
+            }) - gap,
+        }))
+        .sort((a, b) => a.lead - b.lead);
+      const nearest = rivals[0];
+      expect(nearest.lead, `${label.text} and ${nearest.name}`).toBeGreaterThanOrEqual(
+        LABEL_LEAD - 1e-9,
       );
-    },
-  );
+      if (['Pollux', 'Alphecca'].includes(star.name!)) {
+        report.push(`${star.name}: lead ${nearest.lead.toFixed(2)} mm over ${nearest.name}`);
+      }
+    }
+
+    const omitted = catalogue.stars
+      .filter((s) => s.magnitude <= LABEL_MAGNITUDE && !named.has(s.id))
+      .map((s) => s.name);
+    console.info(
+      `Film rete names: ${written.length} written. ${report.join('; ')}. ` +
+        `Omitted: ${omitted.join(', ')}`,
+    );
+  });
 
   it('takes the star names from the caller', () => {
     const texts = flatten(buildFilmRete({ ...catalogue, starLabel: (s) => `#${s.id}` }))

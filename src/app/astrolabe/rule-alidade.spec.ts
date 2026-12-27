@@ -13,7 +13,7 @@ import { buildAlidade, buildRule, buildVane, toolOutline } from './rule-alidade'
 import { distance } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
-const rule = buildRule({ name: 'Rule' });
+const rule = buildRule({ name: 'Régua' });
 const alidade = buildAlidade({ name: 'Alidade' });
 
 const part = (drawing: GroupPrimitive, name: string): Primitive[] =>
@@ -63,20 +63,20 @@ describe('outline of the rule and the alidade', () => {
         style: 'edge',
       },
     ]);
-    expect(flatten(buildRule({ name: 'Rule' }).children[0]).every((e) => e.style === 'edge')).toBe(
+    expect(flatten(buildRule({ name: 'Régua' }).children[0]).every((e) => e.style === 'edge')).toBe(
       true,
     );
   });
 
   it('is the same on both parts, each with its name', () => {
     for (const [drawing, name] of [
-      [rule, 'Rule'],
+      [rule, 'Régua'],
       [alidade, 'Alidade'],
     ] as const) {
       expect(part(drawing, 'outline')).toEqual(toolOutline());
       expect(part(drawing, 'name').map((e) => e.kind === 'text' && e.text)).toEqual([name]);
     }
-    expect(PART_NAMES.rule['pt-PT']).toBe('Régua');
+    expect(PART_NAMES.rule.text).toBe('Régua');
   });
 });
 
@@ -157,8 +157,8 @@ describe('declination scale', () => {
 });
 
 describe('sighting vanes', () => {
-  const pinhole = flatten(buildVane('pinhole', 'Pinhole'));
-  const target = flatten(buildVane('target', 'Target'));
+  const pinhole = flatten(buildVane('pinhole', 'Orifício'));
+  const target = flatten(buildVane('target', 'Alvo'));
 
   const sorted = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
 
@@ -229,8 +229,8 @@ describe('sighting vanes', () => {
       elements.flatMap((e) => (e.kind === 'text' ? [e] : []));
 
     expect(texts(pinhole)).toMatchObject([
-      { text: 'Pinhole', position: { x: 4, y: 0 }, rotation: Math.PI / 2 },
+      { text: 'Orifício', position: { x: 4, y: 0 }, rotation: Math.PI / 2 },
     ]);
-    expect(texts(flatten(buildVane('target', 'A name far too long')))).toEqual([]);
+    expect(texts(flatten(buildVane('target', 'Um nome demasiado comprido')))).toEqual([]);
   });
 });

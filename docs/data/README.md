@@ -16,7 +16,7 @@ Retrieved on 2026-12-25. Both JSON files are UTF-8 without a byte order mark. Th
 | Star names, and the designation of α Com | [IAU Catalog of Star Names](https://www.pas.rochester.edu/~emamajek/WGSN/IAU-CSN.txt), version of 2022-04-04 | Creative Commons Attribution, according to the file header |
 | Constellation lines | A simple set made for this project, not copied from another sky map | Same as this repository |
 
-**The app must show this credit** (translate the wording, keep the names and links):
+**The app must show this credit** (write the wording in European Portuguese, keep the names and links):
 
 > Fonte: Direção-Geral do Território (DGT), CAOP, CC BY 4.0, adapted. Seat coordinates: GeoNames, CC BY 4.0, adapted, and Wikidata. Star names: IAU Working Group on Star Names, CC BY. Star data: Hipparcos (ESA 1997; van Leeuwen 2007) and Bright Star Catalogue, via VizieR, CDS, Strasbourg.
 

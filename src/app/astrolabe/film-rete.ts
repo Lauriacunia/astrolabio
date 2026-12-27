@@ -39,6 +39,8 @@ export const BAND_WIDTH = 6.4;
 const SIGN_HALF_SIZE = 2.2;
 const LABEL_SIZE = 2.6;
 const SHORTEST_LINE = 0.6;
+/** Alphecca, in a tight group: the name of Arcturus would take its only clear place. */
+const NAMED_FIRST = 76267;
 const EDGE: Circle = { centre: ORIGIN, radius: CAPRICORN_RADIUS };
 
 export function starRadius(magnitude: number): number {
@@ -209,9 +211,10 @@ export function buildFilmRete({
   const labels: Primitive[] = [];
   // The key stars of the paper rete choose their place first, then the others by brightness.
   const onPaper = (star: Star): number => Number(star.rete.includes('paper'));
+  const first = (star: Star): number => Number(star.id === NAMED_FIRST);
   const named = visible
     .filter((star) => star.magnitude <= LABEL_MAGNITUDE || onPaper(star))
-    .sort((a, b) => onPaper(b) - onPaper(a) || a.magnitude - b.magnitude);
+    .sort((a, b) => first(b) - first(a) || onPaper(b) - onPaper(a) || a.magnitude - b.magnitude);
   for (const star of named) {
     const text = starLabel(star);
     if (!text) continue;

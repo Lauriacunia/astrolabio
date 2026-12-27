@@ -1,9 +1,9 @@
-// No text may overlap another text or a cut line, in any language.
+// No text may overlap another text, a cut line or the edge of the plate.
 
 import { buildBack } from './back';
 import { pointOnCircle } from './clip';
-import { toRadians } from './constants';
-import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES, type NameLocale } from './data/names';
+import { CAPRICORN_RADIUS, toRadians } from './constants';
+import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } from './data/names';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
@@ -13,7 +13,7 @@ import { boxCrossesSegment, boxesOverlap } from './label-placement';
 import { buildDiscPage, buildPartsPage, type Page } from './page';
 import { flatten, type GroupPrimitive, type Primitive } from './primitives';
 import type { Point } from './projection';
-import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNINGS, textBoxes } from './testing';
+import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
@@ -66,33 +66,37 @@ const asGroup = ({ elements }: Page): GroupPrimitive => ({
 
 const isCut = (e: Shape): boolean => e.style === 'edge' || e.style === 'rete-edge';
 
-describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text in %s', (locale) => {
+/** The tropic of Capricorn, which bounds the plate and is not a cut line. */
+const isPlateEdge = (e: Shape): boolean =>
+  (e.kind === 'circle' || e.kind === 'arc') && e.radius === CAPRICORN_RADIUS;
+
+describe('text', () => {
   it.each([32.65, 37.02, 41.15, 43])('is clear on the front at %d°', (degrees) => {
     const front = buildFront({
       latitude: toRadians(degrees),
       labels: {
         place: 'Vila Real de Santo António',
-        latitude: formatLatitude(degrees, locale),
+        latitude: formatLatitude(degrees),
         north: 'N',
         south: 'S',
         east: 'E',
-        west: locale === 'en' ? 'W' : 'O',
-        twilight: PART_NAMES.twilight[locale],
-        equator: PART_NAMES.equator[locale],
-        tropicOfCancer: PART_NAMES.tropicOfCancer[locale],
-        tropicOfCapricorn: PART_NAMES.tropicOfCapricorn[locale],
+        west: 'O',
+        twilight: PART_NAMES.twilight.text,
+        equator: PART_NAMES.equator.text,
+        tropicOfCancer: PART_NAMES.tropicOfCancer.text,
+        tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
       },
     });
 
-    expect(collisions(front, isCut)).toEqual([]);
+    expect(collisions(front, (e) => isCut(e) || isPlateEdge(e))).toEqual([]);
   });
 
   it('is clear of every line on the back', () => {
     const back = buildBack({
       labels: {
-        signs: SIGN_NAMES.map((n) => n[locale]),
-        months: MONTH_NAMES.map((n) => n[locale]),
-        sunWarning: SAMPLE_SUN_WARNINGS[locale],
+        signs: SIGN_NAMES,
+        months: MONTH_NAMES,
+        sunWarning: SAMPLE_SUN_WARNING,
       },
     });
 
@@ -102,18 +106,18 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text in %s', (locale) => {
   it('is clear on the film rete', () => {
     const rete = buildFilmRete({
       ...catalogue,
-      starLabel: (s) => STAR_NAMES[s.id]?.[locale] ?? s.name,
+      starLabel: (s) => STAR_NAMES[s.id]?.text ?? s.name,
     });
 
     expect(collisions(rete, isCut)).toEqual([]);
   });
 
   it('is clear on the page of loose parts', () => {
-    const text = SAMPLE_PAGE_TEXT[locale];
+    const text = SAMPLE_PAGE_TEXT;
     const page = buildPartsPage({
       labels: {
-        rule: PART_NAMES.rule[locale],
-        alidade: PART_NAMES.alidade[locale],
+        rule: PART_NAMES.rule.text,
+        alidade: PART_NAMES.alidade.text,
         pinholeVane: text.vanes.pinhole,
         targetVane: text.vanes.target,
       },
@@ -131,7 +135,7 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('text in %s', (locale) => {
 
   it.each(['front', 'back', 'rete'] as const)('is clear below the %s on its page', (side) => {
     const drawing: GroupPrimitive = { kind: 'group', name: side, rotation: 0, children: [] };
-    const page = buildDiscPage({ drawing, text: SAMPLE_PAGE_TEXT[locale][side] });
+    const page = buildDiscPage({ drawing, text: SAMPLE_PAGE_TEXT[side] });
 
     // The disc ends 237 from the top, above the ruler: see page.spec.ts and the checks above.
     expect(collisions(asGroup(page), (e) => e.kind === 'line')).toEqual([]);

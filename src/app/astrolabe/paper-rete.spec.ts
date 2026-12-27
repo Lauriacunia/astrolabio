@@ -2,7 +2,7 @@
 // out again here from section 4, so that the drawing is compared with something independent.
 
 import { CAPRICORN_RADIUS } from './constants';
-import { STAR_NAMES, type NameLocale } from './data/names';
+import { STAR_NAMES } from './data/names';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
@@ -228,8 +228,8 @@ function groups(cells: Uint8Array): { labels: Int32Array; sizes: Map<number, num
   return { labels, sizes };
 }
 
-const starLabel = (locale: NameLocale) => (star: { id: number; name: string | null }) =>
-  STAR_NAMES[star.id]?.[locale] ?? star.name;
+const starLabel = (star: { id: number; name: string | null }) =>
+  STAR_NAMES[star.id]?.text ?? star.name;
 
 const elements = flatten(buildPaperRete(catalogue));
 type Cut = LinePrimitive | ArcPrimitive | CirclePrimitive;
@@ -541,8 +541,8 @@ describe('paper rete', () => {
   });
 });
 
-describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('paper rete names in %s', (locale) => {
-  const drawn = flatten(buildPaperRete({ ...catalogue, starLabel: starLabel(locale) }));
+describe('paper rete names', () => {
+  const drawn = flatten(buildPaperRete({ ...catalogue, starLabel }));
   const names = drawn.filter(
     (e): e is TextPrimitive | ArcTextPrimitive => e.kind === 'text' || e.kind === 'arc-text',
   );
@@ -552,7 +552,7 @@ describe.each(['pt-PT', 'es', 'en'] as NameLocale[])('paper rete names in %s', (
   it('names every star of the paper rete', () => {
     const expected = catalogue.stars
       .filter((s) => s.rete.includes('paper'))
-      .map((s) => STAR_NAMES[s.id][locale]);
+      .map((s) => STAR_NAMES[s.id].text);
 
     expect(names.map((n) => n.text).sort()).toEqual(expected.sort());
   });

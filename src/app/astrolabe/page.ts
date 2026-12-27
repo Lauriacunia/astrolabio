@@ -40,7 +40,7 @@ const DISC_CENTRE = fromCorner(105, 142);
 
 const RULER = { length: 100, left: 55, top: 250, numberDrop: 7.5, numberSize: 2.6 };
 
-const TITLE = { top: 267.5, size: 4.5 };
+const TITLE = { top: 267.5, size: 4.4 };
 const NOTES = { top: 273.5, size: 3, lineHeight: 4.2, lines: 4 };
 const TEXT_WIDTH = 190;
 
