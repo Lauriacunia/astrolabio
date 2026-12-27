@@ -1,33 +1,24 @@
 // Development only: writes review drawings for Porto as SVG files.
 //   node scripts/render-review-svg.mjs <output folder>
-// Node strips the TypeScript types itself; the hook below adds the missing ".ts" extensions.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import { join } from 'node:path';
 
 import { Body, DefineStar, Equator, Horizon, Observer } from 'astronomy-engine';
 
-registerHooks({
-  resolve: (specifier, context, next) => {
-    const bare = /^\.{1,2}\/(?!.*\.[a-z]+$)/.test(specifier);
-    const result = next(bare ? `${specifier}.ts` : specifier, context);
-    return result.url.endsWith('.ts') ? { ...result, format: 'module-typescript' } : result;
-  },
-});
+import './register-typescript.mjs';
 
 const astrolabe = '../src/app/astrolabe';
 const load = (name) => import(`${astrolabe}/${name}.ts`);
-const { buildBack } = await load('back');
 const { buildFront } = await load('front');
 const { buildFilmRete, starPoint } = await load('film-rete');
-const { buildPaperRete } = await load('paper-rete');
-const { buildDiscPage, buildPartsPage } = await load('page');
+const { buildPages } = await load('pages');
+const { buildRetes } = await load('retes');
 const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
 const { altitudeAt } = await load('projection');
 const { STROKES } = await load('primitives');
-const { BRIGHT_STARS_J2000, SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, rotate } = await load('testing');
-const { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } = await load('data/names');
+const { BRIGHT_STARS_J2000, rotate } = await load('testing');
+const { PART_NAMES, STAR_NAMES } = await load('data/names');
 const { toDegrees, toRadians } = await load('constants');
 const { formatLatitude } = await load('format');
 
@@ -56,16 +47,8 @@ const front = buildFront({
     tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
   },
 });
-const back = buildBack({
-  labels: {
-    signs: SIGN_NAMES,
-    months: MONTH_NAMES,
-    sunWarning: SAMPLE_SUN_WARNING,
-  },
-});
 const starLabel = (star) => STAR_NAMES[star.id]?.text ?? star.name;
 const rete = buildFilmRete({ ...catalogue, starLabel });
-const paperRete = buildPaperRete({ ...catalogue, starLabel });
 
 const instant = clockToUtc({ year: 2027, month: 1, day: 15 }, 21, porto.timeZone);
 const turn = siderealAngle(instant, toRadians(porto.longitude));
@@ -97,29 +80,16 @@ const table = ['Altitude: drawing / calculated', ...rows].map((text, i) => ({
 
 const reteStyles = Object.keys(STROKES).filter((name) => name.startsWith('rete-'));
 const violet = Object.fromEntries(reteStyles.map((name) => [name, '#3D2BE0']));
-const text = SAMPLE_PAGE_TEXT;
-const pages = {
-  front: buildDiscPage({ drawing: front, text: text.front }),
-  back: buildDiscPage({ drawing: back, text: text.back }),
-  'film-rete': buildDiscPage({ drawing: rete, text: text.rete }),
-  'paper-rete': buildDiscPage({ drawing: paperRete, text: text.paperRete }),
-  'rule-alidade': buildPartsPage({
-    labels: {
-      rule: PART_NAMES.rule.text,
-      alidade: PART_NAMES.alidade.text,
-      pinholeVane: text.vanes.pinhole,
-      targetVane: text.vanes.target,
-    },
-    text: text.parts,
-  }),
-};
+// The pages of the PDF, in its order. The retes are built afresh, not read from the stored file.
+const names = ['front', 'back', 'film-rete', 'paper-rete', 'rule-alidade'];
+const pages = buildPages(porto, buildRetes(catalogue));
 
 const write = (name, elements, options) =>
   writeFileSync(join(output, name), renderSvg(elements, options));
 
-for (const [name, { width, height, elements }] of Object.entries(pages)) {
-  write(`porto-page-${name}.svg`, elements, { size: { width, height } });
-}
+pages.forEach(({ width, height, elements }, i) => {
+  write(`porto-page-${names[i]}.svg`, elements, { size: { width, height } });
+});
 // The mother needs room for the throne, which reaches 125 mm above the centre.
 write('porto-overlay-2027-01-15-21h.svg', [front, turned, ...table], {
   size: 256,

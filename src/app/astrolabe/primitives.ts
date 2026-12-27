@@ -4,18 +4,30 @@
 // - Lengths are millimetres. The origin is the centre of the instrument, +x right and +y UP.
 //   Renderers for SVG or jsPDF, where y grows downwards, negate y.
 // - Angles are radians, anticlockwise from +x, as seen on the page.
-// - A style name carries meaning, not colour. Stroke width and dash come from STROKES; the
-//   renderer chooses the colour. `filled` shapes are painted solid in that colour.
+// - A style name carries meaning, not colour. Renderers take the paint of a shape from `paintOf`
+//   and the line ends from LINE_ENDS, so that they cannot disagree. `filled` shapes and text are
+//   painted solid. Text is set in Archivo at the weight of `weightOf`, without kerning or
+//   ligatures.
 // - Geometry is already clipped. Renderers must not add clip paths or background masks.
-// - Text is centred vertically on its anchor point. `size` is the font size (em) in millimetres.
+// - `size` is the font size (em) in millimetres. Text is centred vertically on its anchor point:
+//   its baseline lies BASELINE_OFFSET × `size` below the anchor, towards the foot of the letters.
 // - Paths use only move, line, cubic Bézier and close, which SVG and jsPDF both support.
 
 import type { Point } from './projection';
+
+/**
+ * How far below its anchor point the baseline of a text lies, as a fraction of the font size.
+ * Half the cap height of Archivo (OS/2 `sCapHeight` 686 of 1000 units per em, the same at every
+ * width), so that capitals and digits, which are all that height, are centred on the anchor.
+ */
+export const BASELINE_OFFSET = 0.343;
 
 export interface Stroke {
   width: number;
   /** Dash and gap lengths in millimetres. */
   dash?: readonly number[];
+  /** Weight of a text; regular where not given. */
+  weight?: 600;
 }
 
 export const STROKES = {
@@ -34,6 +46,8 @@ export const STROKES = {
   fold: { width: 0.15, dash: [1, 0.7] },
   'cardinal-tick': { width: 0.35 },
   label: { width: 0 },
+  /** The title of a page. */
+  title: { width: 0, weight: 600 },
   'rete-edge': { width: 0.3 },
   'rete-equator': { width: 0.15 },
   'rete-ecliptic': { width: 0.4 },
@@ -46,6 +60,28 @@ export const STROKES = {
 } as const satisfies Record<string, Stroke>;
 
 export type StyleName = keyof typeof STROKES;
+
+/** How lines end and meet. */
+export const LINE_ENDS = { cap: 'butt', join: 'miter', miterLimit: 4 } as const;
+
+/** Colours by style name; black where not given. */
+export type Colours = Partial<Record<StyleName, string>>;
+
+export type Paint =
+  | { filled: true; colour: string }
+  | { filled: false; colour: string; width: number; dash: readonly number[] };
+
+export function paintOf(style: StyleName, filled: boolean, colours: Colours = {}): Paint {
+  const colour = colours[style] ?? '#000';
+  if (filled) return { filled, colour };
+  const { width, dash = [] }: Stroke = STROKES[style];
+  return { filled, colour, width, dash };
+}
+
+export function weightOf(style: StyleName): 400 | 600 {
+  const { weight }: Stroke = STROKES[style];
+  return weight ?? 400;
+}
 
 export type PathCommand =
   | { type: 'move'; to: Point }
@@ -93,6 +129,8 @@ export interface TextPrimitive {
   /** Anticlockwise rotation around `position`. */
   rotation: number;
   style: StyleName;
+  /** An address written in `text`: that part of it is a clickable link. */
+  link?: string;
 }
 
 /** Text that follows a circle, centred on `angle`. `radius` is the middle of the letters. */

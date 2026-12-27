@@ -36,6 +36,10 @@ export const LABEL_GAP = 1.8;
  */
 export const LABEL_LEAD = 0.8;
 
+/** Distance from the centre of a box to its corners. */
+const cornerReach = ({ halfWidth, halfHeight }: Box): number =>
+  Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight);
+
 /** Coordinates of `point` in the frame of the box. */
 function local(box: Box, point: Point): Point {
   const dx = point.x - box.centre.x;
@@ -74,7 +78,13 @@ export function boxCrossesCircle(box: Box, circle: Circle): boolean {
   return distanceToBox(box, circle.centre) <= circle.radius && farthest >= circle.radius;
 }
 
+// The next three tests run thousands of times while labels are placed, so they first rule out what
+// is farther from the box than its corners reach.
+
 export function boxTouchesDisc(box: Box, disc: Circle): boolean {
+  const dx = disc.centre.x - box.centre.x;
+  const dy = disc.centre.y - box.centre.y;
+  if (dx * dx + dy * dy > (cornerReach(box) + disc.radius) ** 2) return false;
   return distanceToBox(box, disc.centre) < disc.radius;
 }
 
@@ -101,6 +111,17 @@ function insideBox(box: Box, [from, to]: [Point, Point]): [number, number] | nul
 }
 
 export function boxCrossesSegment(box: Box, segment: [Point, Point]): boolean {
+  const [from, to] = segment;
+  const reach = cornerReach(box);
+  const { x, y } = box.centre;
+  if (
+    (from.x < x - reach && to.x < x - reach) ||
+    (from.x > x + reach && to.x > x + reach) ||
+    (from.y < y - reach && to.y < y - reach) ||
+    (from.y > y + reach && to.y > y + reach)
+  ) {
+    return false;
+  }
   return insideBox(box, segment) !== null;
 }
 
@@ -121,6 +142,9 @@ export function cutSegment(box: Box, segment: [Point, Point]): [Point, Point][] 
 
 /** Separating axis test for two turned rectangles. */
 export function boxesOverlap(a: Box, b: Box): boolean {
+  const dx = b.centre.x - a.centre.x;
+  const dy = b.centre.y - a.centre.y;
+  if (dx * dx + dy * dy > (cornerReach(a) + cornerReach(b)) ** 2) return false;
   return [a, b].every((frame) => {
     const other = frame === a ? b : a;
     const corners = boxCorners(other).map((corner) => local(frame, corner));

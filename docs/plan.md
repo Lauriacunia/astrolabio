@@ -130,8 +130,27 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 
 - GitHub: <https://github.com/Lauriacunia>
 - LinkedIn: <https://www.linkedin.com/in/lauriacunia>
-- The data credit required by the licences in [data/README.md](data/README.md).
+- Author line: "Site construído por Laura Acuña".
+- The notice and the data credits below.
 - Same style: hairline dividers, monospaced labels and arrow links. Links have visible text, not only icons.
+
+### Notice, credits and author line
+
+Requested by the owner on 2026-12-27. All three are mandatory. The notice and credits go on the website, as readable text in the footer, not behind a link or a tooltip. Repeat both on the first and last page of the PDF, where there is room.
+
+**Notice:**
+
+> Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras.
+
+**Data credits,** with links to each source and licence listed in [data/README.md](data/README.md):
+
+> Fontes dos dados: municípios, Direção-Geral do Território (DGT), CAOP, CC BY 4.0, adaptado. Coordenadas das sedes de concelho: GeoNames, CC BY 4.0, adaptado, e Wikidata, CC0. Nomes das estrelas: IAU Working Group on Star Names, CC BY. Dados das estrelas: Hipparcos (ESA 1997; van Leeuwen 2007) e Bright Star Catalogue, via VizieR, CDS, Estrasburgo.
+
+**Author line, on every page of the PDF:**
+
+> Site construído com fins educativos e sem fins lucrativos por Laura Acuña · https://github.com/Lauriacunia
+
+Print it small, with the URL as a clickable link, at least 5 mm from the edge of the paper, because pages are printed without margins. It must not touch a part, its cut lines or the ruler.
 
 ## Geometry
 

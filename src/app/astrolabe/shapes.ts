@@ -2,7 +2,13 @@
 
 import { clipCircle, clipSegment, type Constraint } from './clip';
 import { CHARACTER_WIDTH } from './label-placement';
-import type { Primitive, StyleName, TextPrimitive } from './primitives';
+import type {
+  GroupPrimitive,
+  PathCommand,
+  Primitive,
+  StyleName,
+  TextPrimitive,
+} from './primitives';
 import type { Circle, Point } from './projection';
 
 export function clippedCircle(
@@ -31,16 +37,60 @@ export function clippedLine(
   }));
 }
 
+export function line(x1: number, y1: number, x2: number, y2: number, style: StyleName): Primitive {
+  return { kind: 'line', from: { x: x1, y: y1 }, to: { x: x2, y: y2 }, style };
+}
+
+/** A group that is not turned. */
+export function group(name: string, children: Primitive[]): GroupPrimitive {
+  return { kind: 'group', name, rotation: 0, children };
+}
+
+/** Widest step of an arc that one cubic Bézier curve stands for. */
+const ARC_STEP = Math.PI / 4;
+
+/**
+ * An arc as a move and cubic Bézier curves, for a renderer without arcs. Angles are radians,
+ * anticlockwise from +x, and a negative sweep runs clockwise. Within 0.0005 mm of the circle at a
+ * radius of 95 mm.
+ */
+export function arcToCubics(
+  centre: Point,
+  radius: number,
+  start: number,
+  sweep: number,
+): PathCommand[] {
+  // The margin keeps rounding from adding a step to a sweep of a whole number of steps.
+  const steps = Math.max(1, Math.ceil(Math.abs(sweep) / ARC_STEP - 1e-9));
+  const step = sweep / steps;
+  // Length of the handles, as a fraction of the radius.
+  const handle = (4 / 3) * Math.tan(step / 4);
+  const at = (angle: number, along = 0): Point => ({
+    x: centre.x + radius * (Math.cos(angle) - along * Math.sin(angle)),
+    y: centre.y + radius * (Math.sin(angle) + along * Math.cos(angle)),
+  });
+
+  const curves = Array.from({ length: steps }, (_, i): PathCommand => {
+    const from = start + i * step;
+    const to = from + step;
+    return { type: 'curve', control1: at(from, handle), control2: at(to, -handle), to: at(to) };
+  });
+  return [{ type: 'move', to: at(start) }, ...curves];
+}
+
 /** A label centred on `position`. */
 export function textAt(text: string, position: Point, size: number, rotation = 0): TextPrimitive {
   return { kind: 'text', text, position, size, rotation, anchor: 'middle', style: 'label' };
 }
 
-/** Greedy wrapping to lines no wider than `width`, by the estimated width of a character. */
+/**
+ * Greedy wrapping to lines no wider than `width`, by the estimated width of a character. Lines
+ * break at ordinary white space only, never at a non-breaking space.
+ */
 export function wrapText(value: string, size: number, width: number): string[] {
   const limit = Math.floor(width / (size * CHARACTER_WIDTH));
   const lines: string[] = [];
-  for (const word of value.split(/\s+/).filter(Boolean)) {
+  for (const word of value.split(/[ \t\r\n]+/).filter(Boolean)) {
     const joined = `${lines.at(-1)} ${word}`;
     if (lines.length && joined.length <= limit) {
       lines[lines.length - 1] = joined;

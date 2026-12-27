@@ -94,11 +94,12 @@ export function zodiacSigns(
 } {
   const circle = eclipticCircle();
   const boxes: Box[] = [];
+  // The middle first, then either side of it in turn, from 4° to 26° into the sign.
+  const offsets = Array.from({ length: Math.round(22 / step) + 1 }, (_, i) =>
+    i % 2 ? 15 - ((i + 1) / 2) * step : 15 + (i / 2) * step,
+  );
   const elements = ZODIAC_SIGNS.map((sign, index): Primitive => {
-    const candidates = Array.from({ length: Math.round(22 / step) + 1 }, (_, i) =>
-      // The middle first, then either side of it in turn, from 4° to 26° into the sign.
-      i % 2 ? 15 - ((i + 1) / 2) * step : 15 + (i / 2) * step,
-    ).map((offset) => {
+    const placeAt = (offset: number) => {
       const centre = eclipticPoint((index * 30 + offset) * DEGREE, depth);
       const box: Box = {
         centre,
@@ -109,8 +110,13 @@ export function zodiacSigns(
       };
       const commands = placeSign(sign, centre, halfSize, box.rotation);
       return { box, commands, inTheWay: obstacles(box, commands) };
-    });
-    const best = candidates.reduce((best, c) => (c.inTheWay < best.inTheWay ? c : best));
+    };
+    let best = placeAt(offsets[0]);
+    // Nothing can beat a place with nothing in the way.
+    for (let i = 1; i < offsets.length && best.inTheWay > 0; i++) {
+      const candidate = placeAt(offsets[i]);
+      if (candidate.inTheWay < best.inTheWay) best = candidate;
+    }
     boxes.push(best.box);
     return { kind: 'path', commands: best.commands, style: 'rete-zodiac' };
   });

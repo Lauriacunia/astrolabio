@@ -4,6 +4,7 @@ import { buildBack } from './back';
 import { pointOnCircle } from './clip';
 import { CAPRICORN_RADIUS, toRadians } from './constants';
 import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } from './data/names';
+import { SUN_WARNING, VANE_NAMES, pageTexts } from './data/page-text';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
@@ -13,7 +14,7 @@ import { boxCrossesSegment, boxesOverlap } from './label-placement';
 import { buildDiscPage, buildPartsPage, type Page } from './page';
 import { flatten, type GroupPrimitive, type Primitive } from './primitives';
 import type { Point } from './projection';
-import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, textBoxes } from './testing';
+import { textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
@@ -96,7 +97,7 @@ describe('text', () => {
       labels: {
         signs: SIGN_NAMES,
         months: MONTH_NAMES,
-        sunWarning: SAMPLE_SUN_WARNING,
+        sunWarning: SUN_WARNING,
       },
     });
 
@@ -113,21 +114,21 @@ describe('text', () => {
   });
 
   it('is clear on the page of loose parts', () => {
-    const text = SAMPLE_PAGE_TEXT;
+    const text = pageTexts('Porto');
     const page = buildPartsPage({
       labels: {
         rule: PART_NAMES.rule.text,
         alidade: PART_NAMES.alidade.text,
-        pinholeVane: text.vanes.pinhole,
-        targetVane: text.vanes.target,
+        pinholeVane: VANE_NAMES.pinhole,
+        targetVane: VANE_NAMES.target,
       },
       text: text.parts,
     });
     const names = flatten(asGroup(page)).flatMap((e) => (e.kind === 'text' ? [e.text] : []));
 
     // Both strips have room for their names.
-    expect(names).toContain(text.vanes.pinhole);
-    expect(names).toContain(text.vanes.target);
+    expect(names).toContain(VANE_NAMES.pinhole);
+    expect(names).toContain(VANE_NAMES.target);
     expect(collisions(asGroup(page), (e) => e.kind !== 'text' && e.kind !== 'arc-text')).toEqual(
       [],
     );
@@ -135,7 +136,7 @@ describe('text', () => {
 
   it.each(['front', 'back', 'rete'] as const)('is clear below the %s on its page', (side) => {
     const drawing: GroupPrimitive = { kind: 'group', name: side, rotation: 0, children: [] };
-    const page = buildDiscPage({ drawing, text: SAMPLE_PAGE_TEXT[side] });
+    const page = buildDiscPage({ drawing, text: pageTexts('Porto')[side] });
 
     // The disc ends 237 from the top, above the ruler: see page.spec.ts and the checks above.
     expect(collisions(asGroup(page), (e) => e.kind === 'line')).toEqual([]);

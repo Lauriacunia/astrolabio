@@ -79,6 +79,20 @@ GeoNames marks 248 seats as such. The others were matched by name and municipali
 | 329 stars against the Bright Star Catalogue, precessed with IAU 1976 | Largest separation 3.8 arcseconds |
 | Paper stars above 15° in Porto, at any sidereal time | At least 9 |
 
+## Fonts
+
+The PDF embeds [Archivo](https://github.com/Omnibus-Type/Archivo), Regular and SemiBold, from
+[public/fonts/archivo/](../../public/fonts/archivo/). The web pages use the
+`@fontsource-variable/archivo` package instead.
+
+- Licence: SIL Open Font License 1.1, in [OFL.txt](../../public/fonts/archivo/OFL.txt). Copyright 2020 The Archivo Project Authors.
+- Origin: the TrueType files of commit `211127690e8ff106c36c935f7e5e697114cff103`, unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| `Archivo-Regular.ttf` | `59fbfd8a9bb41301bfe950e7b097fd42d52af224a07761e2c1b2c959a4c9cf9a` |
+| `Archivo-SemiBold.ttf` | `6598b6ed816158767a7633bdfb01d78daf54cab4cd4d9d3cc0cfd995f4723083` |
+
 ## Known limits
 
 - A seat is a town, not a point. Sources differ by a few hundred metres, and 1 km changes the latitude by only 0.009°.

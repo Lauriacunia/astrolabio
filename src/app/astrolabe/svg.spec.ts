@@ -75,6 +75,44 @@ describe('SVG renderer', () => {
     expect(root.querySelector('path')!.getAttribute('d')).toBe('M -50 0 A 50 50 0 0 0 50 0');
   });
 
+  it('centres a text by its baseline, 0.343 of its size below the anchor', () => {
+    const text = parse([
+      {
+        kind: 'text',
+        text: '12',
+        position: { x: 3, y: 5 },
+        size: 4,
+        anchor: 'middle',
+        rotation: Math.PI / 2,
+        style: 'label',
+      },
+    ]).querySelector('text')!;
+
+    // Lower on the page before the turn, which is around the anchor.
+    expect(text.getAttribute('y')).toBe('-3.628');
+    expect(text.getAttribute('transform')).toBe('rotate(-90 3 -5)');
+    expect(text.hasAttribute('dominant-baseline')).toBe(false);
+  });
+
+  it('keeps a curved text on the middle of its letters and drops its baseline', () => {
+    const root = parse([
+      {
+        kind: 'arc-text',
+        centre: { x: 0, y: 0 },
+        radius: 50,
+        angle: Math.PI / 2,
+        orientation: 'outward',
+        text: 'Porto',
+        size: 2,
+        style: 'label',
+      },
+    ]);
+
+    expect(root.querySelector('path')!.getAttribute('d')).toBe('M -50 0 A 50 50 0 0 1 50 0');
+    expect(root.querySelector('text')!.getAttribute('dy')).toBe('0.686');
+    expect(root.querySelector('text')!.hasAttribute('dominant-baseline')).toBe(false);
+  });
+
   it('turns a group clockwise on screen for a negative rotation', () => {
     const group = parse([
       { kind: 'group', name: 'rete', rotation: -Math.PI / 2, children: [] },
@@ -205,5 +243,25 @@ describe('a circle that only touches what clips it', () => {
       (element.getAttribute('d') ?? '').match(/-?[\d.]+/g)?.map(Number) ?? [];
 
     expect(element.tagName === 'circle' || Math.hypot(x2 - x1, y2 - y1) > 0.001).toBe(true);
+  });
+
+  it('links the address inside a text, and writes a title in semibold', () => {
+    const text = parse([
+      {
+        kind: 'text',
+        text: 'Por <A> · https://example.org/?a=1&b=2',
+        link: 'https://example.org/?a=1&b=2',
+        position: { x: 0, y: 0 },
+        size: 3,
+        anchor: 'middle',
+        rotation: 0,
+        style: 'title',
+      },
+    ]).querySelector('text')!;
+
+    expect(text.textContent).toBe('Por <A> · https://example.org/?a=1&b=2');
+    expect(text.querySelector('a')!.textContent).toBe('https://example.org/?a=1&b=2');
+    expect(text.querySelector('a')!.getAttribute('href')).toBe('https://example.org/?a=1&b=2');
+    expect(text.getAttribute('font-weight')).toBe('600');
   });
 });

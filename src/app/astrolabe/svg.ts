@@ -1,14 +1,23 @@
 // Renders drawing primitives to an SVG string with real physical size. SVG y grows downwards, so
 // every y is negated here.
 
-import { STROKES, type PathCommand, type Primitive, type StyleName } from './primitives';
+import {
+  BASELINE_OFFSET,
+  LINE_ENDS,
+  paintOf,
+  weightOf,
+  type Colours,
+  type PathCommand,
+  type Primitive,
+  type StyleName,
+} from './primitives';
 import type { Point } from './projection';
 
 export interface SvgOptions {
   /** Millimetres: one number for a square, or both sides. The origin is in the middle. */
   size: number | { width: number; height: number };
   /** Colours by style name; black where not given. */
-  colours?: Partial<Record<StyleName, string>>;
+  colours?: Colours;
   fontFamily?: string;
   /** Prefix for element ids, to keep them unique when several drawings share a page. */
   idPrefix?: string;
@@ -73,14 +82,16 @@ export function renderSvg(
   let textPaths = 0;
 
   const paint = (style: StyleName, filled: boolean): string => {
-    const colour = colours[style] ?? '#000';
-    if (filled) {
-      return `class="${style}" fill="${colour}" stroke="none"`;
+    const painted = paintOf(style, filled, colours);
+    if (painted.filled) {
+      return `class="${style}" fill="${painted.colour}" stroke="none"`;
     }
-    const stroke: { width: number; dash?: readonly number[] } = STROKES[style];
-    const dash = stroke.dash ? ` stroke-dasharray="${stroke.dash.join(' ')}"` : '';
-    return `class="${style}" fill="none" stroke="${colour}" stroke-width="${stroke.width}"${dash}`;
+    const dash = painted.dash.length ? ` stroke-dasharray="${painted.dash.join(' ')}"` : '';
+    return `class="${style}" fill="none" stroke="${painted.colour}" stroke-width="${painted.width}"${dash}`;
   };
+
+  const weight = (style: StyleName): string =>
+    weightOf(style) === 400 ? '' : ` font-weight="${weightOf(style)}"`;
 
   const render = (element: Primitive): string => {
     switch (element.kind) {
@@ -96,7 +107,14 @@ export function renderSvg(
         const turn = element.rotation
           ? ` transform="rotate(${number(-degrees(element.rotation))} ${xy(element.position)})"`
           : '';
-        return `<text x="${number(element.position.x)}" y="${number(-element.position.y)}" font-size="${element.size}" text-anchor="${element.anchor}" dominant-baseline="central"${turn} ${paint(element.style, true)}>${escape(element.text)}</text>`;
+        const { link } = element;
+        const content = link
+          ? escape(element.text).replace(
+              escape(link),
+              `<a href="${escape(link)}">${escape(link)}</a>`,
+            )
+          : escape(element.text);
+        return `<text x="${number(element.position.x)}" y="${number(-element.position.y + BASELINE_OFFSET * element.size)}" font-size="${element.size}" text-anchor="${element.anchor}"${weight(element.style)}${turn} ${paint(element.style, true)}>${content}</text>`;
       }
       case 'arc-text': {
         // The path runs in the reading direction, half a turn centred on the text.
@@ -109,7 +127,10 @@ export function renderSvg(
           direction * Math.PI,
           true,
         );
-        return `<path id="${id}" d="${data}" fill="none"/><text font-size="${element.size}" text-anchor="middle" dominant-baseline="central" ${paint(element.style, true)}><textPath href="#${id}" startOffset="50%">${escape(element.text)}</textPath></text>`;
+        // The path stays on the middle of the letters, which keeps their spacing right there, and
+        // `dy` moves the baseline off it, towards the foot of the letters.
+        const drop = number(BASELINE_OFFSET * element.size);
+        return `<path id="${id}" d="${data}" fill="none"/><text font-size="${element.size}" text-anchor="middle" dy="${drop}" ${paint(element.style, true)}><textPath href="#${id}" startOffset="50%">${escape(element.text)}</textPath></text>`;
       }
       case 'group': {
         const turn = element.rotation
@@ -122,7 +143,7 @@ export function renderSvg(
 
   const { width, height } = typeof size === 'number' ? { width: size, height: size } : size;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="${-width / 2} ${-height / 2} ${width} ${height}" font-family="${escape(fontFamily)}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="${-width / 2} ${-height / 2} ${width} ${height}" font-family="${escape(fontFamily)}" stroke-linecap="${LINE_ENDS.cap}" stroke-linejoin="${LINE_ENDS.join}" stroke-miterlimit="${LINE_ENDS.miterLimit}" style="font-kerning:none;font-variant-ligatures:none">`,
     ...elements.map(render),
     '</svg>',
     '',

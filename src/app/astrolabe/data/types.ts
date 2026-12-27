@@ -1,8 +1,8 @@
 // Shape of the JSON files in this folder. Sources and field meanings: docs/data/README.md.
 //
-// Nothing on the page imports the data yet. It is meant to be loaded with dynamic imports, such as
-// `import('./astrolabe/data/stars.json')`, so that each file becomes its own lazy chunk and stays
-// out of the initial bundle.
+// The app loads the data with dynamic imports, such as
+// `import('./astrolabe/data/municipalities.json')`, so that each file becomes its own lazy chunk
+// and stays out of the initial bundle.
 
 export type Region = 'mainland' | 'madeira' | 'azores';
 

@@ -4,15 +4,78 @@
 
 <main>
   <h1>Construa um astrolábio para o seu concelho</h1>
-  <p>
-    Em breve poderá escolher qualquer concelho de Portugal e descarregar um PDF para imprimir e
-    montar.
+  <p class="intro">
+    Escolha o seu concelho e descarregue um PDF com as peças para imprimir e montar. As instruções
+    de montagem chegarão em breve.
   </p>
+
+  <div class="columns">
+    <div>
+      @if (municipalities.error()) {
+        <div class="error" role="alert">
+          <p>Não foi possível carregar a lista de concelhos.</p>
+          <button type="button" (click)="municipalities.reload()">Tentar outra vez</button>
+        </div>
+      }
+
+      <label for="search">Procurar concelho</label>
+      <input
+        #searchBox
+        id="search"
+        type="search"
+        autocomplete="off"
+        aria-describedby="found"
+        (input)="search.set(searchBox.value)"
+      />
+      <p class="hint" id="found" aria-live="polite">{{ found() }}</p>
+
+      <label for="place">Concelho</label>
+      <select #place id="place" (change)="choose(place.value)">
+        <option value="" [selected]="!selected()">
+          {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolha um concelho' }}
+        </option>
+        @for (municipality of options(); track municipality.slug) {
+          <option [value]="municipality.slug" [selected]="municipality === selected()">
+            {{ municipality.name }} ({{ municipality.districtOrIsland }})
+          </option>
+        }
+      </select>
+
+      <button
+        #downloadButton
+        class="download"
+        type="button"
+        [attr.aria-disabled]="!selected() || generating()"
+        (click)="download()"
+      >
+        {{ generating() ? 'A gerar…' : 'Descarregar PDF' }}
+      </button>
+      <p class="hint" role="status">{{ status() }}</p>
+
+      @if (failed()) {
+        <div class="error" role="alert">
+          <p>
+            Não foi possível gerar o PDF. Verifique a ligação à Internet e tente outra vez. Se
+            continuar a falhar, recarregue a página.
+          </p>
+          <button type="button" (click)="retry()">Tentar outra vez</button>
+        </div>
+      }
+    </div>
+
+    <section aria-labelledby="print-settings">
+      <h2 id="print-settings">Antes de imprimir</h2>
+      <ul>
+        <li>Papel <strong>A4</strong>.</li>
+        <li>Escala <strong>100&nbsp;%</strong> («tamanho real»). Nunca «ajustar à página».</li>
+        <li>Margens: <strong>nenhuma</strong> (sem margens).</li>
+        <li>
+          Imprima primeiro uma página em papel comum e confirme que a régua mede
+          <strong>100&nbsp;mm</strong>, antes de usar cartolina ou película.
+        </li>
+      </ul>
+    </section>
+  </div>
 </main>
 
-<footer>
-  <ul>
-    <li><a href="https://github.com/Lauriacunia">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/lauriacunia">LinkedIn</a></li>
-  </ul>
-</footer>
+<app-site-footer />

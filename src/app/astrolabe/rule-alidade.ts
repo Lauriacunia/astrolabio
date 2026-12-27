@@ -5,9 +5,9 @@
 import { DEGREE, OBLIQUITY, toDegrees } from './constants';
 import { CHARACTER_WIDTH } from './label-placement';
 import { centreMark } from './outline';
-import type { GroupPrimitive, Primitive, StyleName } from './primitives';
+import type { GroupPrimitive, Primitive } from './primitives';
 import { ORIGIN, declinationRadius, type Point } from './projection';
-import { textAt } from './shapes';
+import { group, line, textAt } from './shapes';
 
 /** Half length and width of the body, which lies below the fiducial edge `y = 0`. */
 const TIP = 89.5;
@@ -35,20 +35,6 @@ const WALL = 60;
 const TAB_TOP = -0.5;
 
 export type VaneKind = 'pinhole' | 'target';
-
-const line = (x1: number, y1: number, x2: number, y2: number, style: StyleName): Primitive => ({
-  kind: 'line',
-  from: { x: x1, y: y1 },
-  to: { x: x2, y: y2 },
-  style,
-});
-
-const group = (name: string, children: Primitive[]): GroupPrimitive => ({
-  kind: 'group',
-  name,
-  rotation: 0,
-  children,
-});
 
 /** Cut path of both the rule and the alidade. The fiducial edge passes through the pin. */
 export function toolOutline(): Primitive[] {

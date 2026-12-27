@@ -1,6 +1,6 @@
 # Parts specification
 
-Parts of stage 1 still to be built: the back, the rule, the alidade, the throne and the paper rete. The front plate and the film rete are done, see [validation-front.md](validation-front.md). The scope is in [plan.md](plan.md).
+The specification of the back, the rule, the alidade, the throne and the paper rete, which are built. For the front plate and the film rete, see [validation-front.md](validation-front.md). The scope is in [plan.md](plan.md).
 
 **Conventions.** Lengths are millimetres. Each part has its own axes, seen from its printed side, with the origin at the pin, `+x` right and `+y` up. "Direction" means the angle anticlockwise from `+x`, as in `primitives.ts`. `R = 55.796` is the radius of the equator. Text sizes are font sizes (em). Values are rounded for reading: the code must calculate them, not copy them.
 
@@ -95,7 +95,7 @@ Both are inside the 1° limit of the plan.
 
 ### Warning
 
-In the upper half, inside radius 62 and clear of the hub, print the Sun warning in the language of the page: "Never look at the Sun through the sights. Use the shadow or the spot of light."
+In the upper half, inside radius 62 and clear of the hub, print the Sun warning in Portuguese: "Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada."
 
 ## 2. Rule and alidade
 
@@ -325,6 +325,7 @@ A translated name is used only if one of these sources, opened on 2026-12-26, pr
 | C | Centro Ciência Viva do Algarve, bulletins [1109](http://www.ccvalg.pt/astronomia/newsletter/n_1109/n_1109.htm), [1278](http://www.ccvalg.pt/astronomia/newsletter/n_1278/n_1278.htm), [1765](http://www.ccvalg.pt/astronomia/newsletter/n_1765/n_1765.htm), [1907](http://www.ccvalg.pt/astronomia/newsletter/n_1907/n_1907.htm), [2117](http://www.ccvalg.pt/astronomia/newsletter/n_2117/n_2117.htm) |
 | D | Portal do Astrónomo (NUCLIO), [winter sky](https://portaldoastronomo.org/2021/01/o-ceu-de-inverno/) and [summer sky](https://portaldoastronomo.org/2020/07/o-ceu-de-verao/) |
 | E | University of Coimbra, [*Dois Astrolábios*](http://mat.uc.pt/~helios/Mestre/Guia/G01astro.htm) |
+| F | [Priberam dictionary](https://dicionario.priberam.org/): see [validation-parts.md](validation-parts.md) |
 
 ### Stars
 
@@ -362,19 +363,19 @@ English uses the IAU name in `stars.json`. "Unverified" means that no opened sou
 | Mirfak | Mirfak | Unverified | Mirfak | A |
 | Mirzam | Mirzam | D | Mirzam | A |
 | Polaris | Polar | E | Polar | A, B |
-| Pollux | Pollux | C, D | Pólux | A, B |
+| Pollux | Pólux | F | Pólux | A, B |
 | Procyon | Procyon | C, D | Proción | A, B |
 | Rasalhague | Rasalhague | D | Rasalhague | Unverified |
 | Regulus | Régulo | C | Régulo | A |
 | Rigel | Rigel | C, D | Rígel | A, B |
 | Saiph | Saiph | D | Saiph | A |
 | Schedar | Schedar | Unverified | Schedar | A |
-| Sirius | Sirius | C, D | Sirio | A, B |
+| Sirius | Sírio | F | Sirio | A, B |
 | Spica | Espiga | C | Espiga | A, B |
 | Vega | Vega | C, D | Vega | A, B |
 | Denebola | Denébola | C | Denébola | A |
 
-- Portuguese usage is not uniform. Source C prints both *Capela* and *Capella*, and D keeps *Aldebaran*, *Arcturus* and *Regulus*. The forms *Sírio*, *Prócion* and *Pólux* appeared only in search summaries, so they are not used yet.
+- Portuguese usage is not uniform. Source C prints both *Capela* and *Capella*, and D keeps *Aldebaran*, *Arcturus* and *Regulus*. Priberam confirms *Sírio* and *Pólux*, so they are used. *Prócion* appeared only in search summaries, so it is not used.
 - The full names are *Estrela Polar* (E) and *estrella Polar* (B). The label is "Polar" because space beside the pole is short.
 - Key the translations by the Hipparcos number, not by the English name.
 
@@ -470,7 +471,7 @@ Calculate expected values in the test, without calling the function under test. 
 | Gaps | At least 4 mm between pointers, and 2 mm between a tip and any other part |
 | Outline | No drawn line passes through the inside of the card, except the graduation, signs, names and pointer axes |
 
-### Text, in each language
+### Text
 
 - Every star, sign, month and circle name exists. No text overlaps another text, a cut line or the page margin.
 - The Sun warning is on the back page and beside every step that uses the Sun.

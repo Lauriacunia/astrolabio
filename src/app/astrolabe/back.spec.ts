@@ -1,6 +1,7 @@
 import { buildBack } from './back';
 import { DEGREE, toDegrees } from './constants';
 import { MONTH_NAMES, SIGN_NAMES } from './data/names';
+import { SUN_WARNING } from './data/page-text';
 import { boxCorners } from './label-placement';
 import {
   flatten,
@@ -10,12 +11,12 @@ import {
   type TextPrimitive,
 } from './primitives';
 import type { Point } from './projection';
-import { SAMPLE_SUN_WARNING, distance, textBoxes } from './testing';
+import { distance, textBoxes } from './testing';
 
 const labels = {
   signs: SIGN_NAMES,
   months: MONTH_NAMES,
-  sunWarning: SAMPLE_SUN_WARNING,
+  sunWarning: SUN_WARNING,
 };
 const back = buildBack({ labels });
 
@@ -205,13 +206,7 @@ describe('shadow square', () => {
     }
   });
 
-  it('is left at the expected parts by the alidade', () => {
-    // The lower end of an alidade at altitude a points a below the horizontal.
-    // At 30° it leaves a vertical side 40 · tan 30° = 23.09 below the axis: 6.93 parts.
-    const vertical = 40 * Math.tan(30 * DEGREE);
-    expect(vertical).toBeCloseTo(23.09, 2);
-    // At 60° it leaves the bottom side 23.09 from the vertical axis.
-    const bottom = 40 / Math.tan(60 * DEGREE);
+  it('has a tick at each part, from each axis to the corner', () => {
     for (let k = 1; k < 12; k++) {
       const along = (k * 40) / 12;
       for (const side of [-1, 1]) {
@@ -220,13 +215,39 @@ describe('shadow square', () => {
         expect(has(side * along, -40, side * along, -40 + length)).toBe(true);
       }
     }
-    // Both readings fall between the ticks of parts 6 and 7.
-    for (const reading of [vertical, bottom]) {
-      expect(reading / (40 / 12)).toBeCloseTo(6.93, 2);
-    }
-    // 45° is the corner.
     expect(has(40, -40, 35, -35)).toBe(true);
     expect(has(-40, -40, -35, -35)).toBe(true);
+  });
+
+  it('is left between parts 6 and 7 by the alidade at 30° and at 60°', () => {
+    const points = square.flatMap((l) => [l.from, l.to]);
+    const side = Math.max(...points.map((p) => p.x));
+    const bottom = -Math.min(...points.map((p) => p.y));
+    // Where the parts are drawn: ticks across the right side and up from the bottom, then the
+    // corner, which is the last part of both.
+    const onSide = square
+      .filter((l) => l.from.x === side && l.from.y === l.to.y)
+      .map((l) => -l.from.y)
+      .sort((a, b) => a - b);
+    const onBottom = square
+      .filter(
+        (l) => l.from.y === -bottom && l.from.x === l.to.x && l.from.x >= 0 && l.from.x < side,
+      )
+      .map((l) => l.from.x)
+      .sort((a, b) => a - b);
+    const partsAt = (ticks: number[], corner: number, reading: number): number => {
+      const marks = [...ticks, corner];
+      const before = marks.filter((mark) => mark <= reading).length - 1;
+      return before + (reading - marks[before]) / (marks[before + 1] - marks[before]);
+    };
+    expect([onSide.length, onBottom.length]).toEqual([12, 12]);
+
+    // The lower end of an alidade at altitude a points a below the horizontal. At 30° it crosses
+    // the drawn side this far below the axis, and at 60° the drawn bottom this far from it.
+    expect(partsAt(onSide, bottom, side * Math.tan(30 * DEGREE))).toBeCloseTo(6.93, 2);
+    expect(partsAt(onBottom, side, bottom / Math.tan(60 * DEGREE))).toBeCloseTo(6.93, 2);
+    // 45° is the corner.
+    expect(side * Math.tan(45 * DEGREE)).toBeCloseTo(bottom, 9);
   });
 
   it('numbers 3, 6 and 9 on each half side, and 12 at each corner', () => {
@@ -243,14 +264,12 @@ describe('shadow square', () => {
 
 describe('Sun warning', () => {
   it('is wrapped inside its area', () => {
-    const warning = flatten(
-      buildBack({ labels: { ...labels, sunWarning: SAMPLE_SUN_WARNING } }),
-    ).filter(
+    const warning = flatten(buildBack({ labels: { ...labels, sunWarning: SUN_WARNING } })).filter(
       (e): e is TextPrimitive => e.kind === 'text' && e.position.x === 0 && radius(e.position) < 62,
     );
 
     expect(warning.length).toBeGreaterThan(1);
-    expect(warning.map((t) => t.text).join(' ')).toBe(SAMPLE_SUN_WARNING);
+    expect(warning.map((t) => t.text).join(' ')).toBe(SUN_WARNING);
     for (const corner of warning.flatMap(textBoxes).flatMap(boxCorners)) {
       expect(radius(corner)).toBeLessThan(62);
       // Upper half, clear of the hub of radius 10.

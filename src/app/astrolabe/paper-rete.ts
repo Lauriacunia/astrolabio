@@ -54,49 +54,54 @@ const INNER_EDGE = ECLIPTIC.radius - BAND_WIDTH;
 /** Hidden in the middle of the ecliptic ring: where strips and the filler start. */
 const MIDDLE: Circle = { centre: ECLIPTIC.centre, radius: ECLIPTIC.radius - BAND_WIDTH / 2 };
 
+type Ring = 'outer' | 'hub' | 'eclipticInner' | 'eclipticOuter';
+
 /** What a pointer grows from: a strip, by its direction in degrees, or an edge of a ring. */
-type Parent = number | 'outer' | 'hub' | 'eclipticInner' | 'eclipticOuter';
+type Parent = number | Ring;
 
 type Place =
-  | { kind: 'pointer'; parent: Parent; nameDistance?: number }
+  /** A pointer on a strip writes its name along it, this far from the pin. */
+  | { kind: 'pointer'; parent: number; nameDistance: number }
+  | { kind: 'pointer'; parent: Ring }
   /** A V cut into the inner edge of the ecliptic ring, with its apex on the star. */
   | { kind: 'notch' }
   /** A printed dot: the star is on the card of the ecliptic ring. */
   | { kind: 'dot' };
 
-const pointer = (parent: Parent, nameDistance?: number): Place => ({
+const onStrip = (parent: number, nameDistance: number): Place => ({
   kind: 'pointer',
   parent,
   nameDistance,
 });
+const onRing = (parent: Ring): Place => ({ kind: 'pointer', parent });
 
-/** How each star is built, by Hipparcos number. Name distances are from the pin. */
+/** How each star is built, by Hipparcos number. */
 const PLACES: Readonly<Record<number, Place>> = {
-  677: pointer(68, 30.8), // Alpheratz
-  3179: pointer(68, 13), // Schedar
-  3419: pointer('outer'), // Diphda
-  5447: pointer('eclipticInner'), // Mirach
-  15863: pointer('hub'), // Mirfak
-  21421: pointer('eclipticOuter'), // Aldebaran
-  24436: pointer('outer'), // Rigel
-  24608: pointer(187, 21.5), // Capella
-  27989: pointer(187, 48.6), // Betelgeuse
-  32349: pointer('outer'), // Sirius
-  37279: pointer(222, 48.8), // Procyon
+  677: onStrip(68, 30.8), // Alpheratz
+  3179: onStrip(68, 13), // Schedar
+  3419: onRing('outer'), // Diphda
+  5447: onRing('eclipticInner'), // Mirach
+  15863: onRing('hub'), // Mirfak
+  21421: onRing('eclipticOuter'), // Aldebaran
+  24436: onRing('outer'), // Rigel
+  24608: onStrip(187, 21.5), // Capella
+  27989: onStrip(187, 48.6), // Betelgeuse
+  32349: onRing('outer'), // Sirius
+  37279: onStrip(222, 48.8), // Procyon
   37826: { kind: 'notch' }, // Pollux
-  46390: pointer(222, 64), // Alphard
+  46390: onStrip(222, 64), // Alphard
   49669: { kind: 'dot' }, // Regulus
-  54061: pointer(282, 12.7), // Dubhe
-  57632: pointer('eclipticInner'), // Denebola
-  65474: pointer(282, 67.1), // Spica
-  67301: pointer(282, 20), // Alkaid
-  69673: pointer(282, 36.8), // Arcturus
-  76267: pointer(344, 31.5), // Alphecca
-  86032: pointer(344, 45), // Rasalhague
-  91262: pointer(21, 26.2), // Vega
-  97649: pointer(21, 47.3), // Altair
-  102098: pointer(68, 21.3), // Deneb
-  113963: pointer(68, 42.1), // Markab
+  54061: onStrip(282, 12.7), // Dubhe
+  57632: onRing('eclipticInner'), // Denebola
+  65474: onStrip(282, 67.1), // Spica
+  67301: onStrip(282, 20), // Alkaid
+  69673: onStrip(282, 36.8), // Arcturus
+  76267: onStrip(344, 31.5), // Alphecca
+  86032: onStrip(344, 45), // Rasalhague
+  91262: onStrip(21, 26.2), // Vega
+  97649: onStrip(21, 47.3), // Altair
+  102098: onStrip(68, 21.3), // Deneb
+  113963: onStrip(68, 42.1), // Markab
 };
 
 const NARROW_BASE = 4;
@@ -318,12 +323,12 @@ function starName(star: Star, text: string): TextPrimitive | ArcTextPrimitive {
   const place = PLACES[star.id];
   const direction = angleFrom(ORIGIN, starPoint(star));
   if (place.kind === 'pointer') {
-    if (typeof place.parent === 'number') {
+    if ('nameDistance' in place) {
       const angle = place.parent * DEGREE;
       return {
         kind: 'text',
         text,
-        position: along(ORIGIN, heading(angle), place.nameDistance!),
+        position: along(ORIGIN, heading(angle), place.nameDistance),
         size: NAME_SIZE,
         anchor: 'middle',
         rotation: readable(angle),

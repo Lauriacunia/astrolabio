@@ -8,7 +8,7 @@ import { CHARACTER_WIDTH } from './label-placement';
 import { centreMark, motherOutline } from './outline';
 import type { GroupPrimitive, Primitive, StyleName } from './primitives';
 import { ORIGIN, type Point } from './projection';
-import { textAt, wrapText } from './shapes';
+import { group, line, textAt, wrapText } from './shapes';
 import { ZODIAC_SIGNS, placeSign } from './zodiac-signs';
 
 export interface BackLabels {
@@ -83,13 +83,6 @@ const nameOn = (value: string, radius: number, direction: number, size: number):
   text: value,
   size,
   style: 'label',
-});
-
-const group = (name: string, children: Primitive[]): GroupPrimitive => ({
-  kind: 'group',
-  name,
-  rotation: 0,
-  children,
 });
 
 /** Two quadrants in the upper half, from 0° at both ends of the diameter to 90° at the top. */
@@ -204,12 +197,6 @@ function calendarScale(months: readonly string[]): Primitive[] {
 
 /** Three sides of a square in the lower half, with twelve parts from each axis to a corner. */
 function shadowSquare(): Primitive[] {
-  const line = (x1: number, y1: number, x2: number, y2: number, style: StyleName): Primitive => ({
-    kind: 'line',
-    from: { x: x1, y: y1 },
-    to: { x: x2, y: y2 },
-    style,
-  });
   const elements: Primitive[] = [];
   for (const half of [SQUARE, BAND]) {
     elements.push(

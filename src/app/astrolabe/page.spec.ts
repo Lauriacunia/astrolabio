@@ -1,6 +1,7 @@
 import { buildBack } from './back';
 import { toRadians } from './constants';
 import { MONTH_NAMES, PART_NAMES, SIGN_NAMES, STAR_NAMES } from './data/names';
+import { SUN_WARNING, VANE_NAMES, pageTexts } from './data/page-text';
 import data from './data/stars.json';
 import type { StarCatalogue } from './data/types';
 import { buildFilmRete } from './film-rete';
@@ -13,10 +14,11 @@ import {
   type GroupPrimitive,
   type LinePrimitive,
   type Primitive,
+  type TextPrimitive,
 } from './primitives';
 import type { Point } from './projection';
 import { buildPaperRete } from './paper-rete';
-import { SAMPLE_PAGE_TEXT, SAMPLE_SUN_WARNING, rotate, textBoxes } from './testing';
+import { rotate, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
@@ -33,7 +35,7 @@ function buildPages(): [string, Page][] {
     labels: {
       signs: SIGN_NAMES,
       months: MONTH_NAMES,
-      sunWarning: SAMPLE_SUN_WARNING,
+      sunWarning: SUN_WARNING,
     },
   });
   const rete = buildFilmRete({
@@ -44,12 +46,12 @@ function buildPages(): [string, Page][] {
     ...catalogue,
     starLabel: (s) => STAR_NAMES[s.id]?.text ?? s.name,
   });
-  const text = SAMPLE_PAGE_TEXT;
+  const text = pageTexts('Porto');
   const labels = {
     rule: PART_NAMES.rule.text,
     alidade: PART_NAMES.alidade.text,
-    pinholeVane: text.vanes.pinhole,
-    targetVane: text.vanes.target,
+    pinholeVane: VANE_NAMES.pinhole,
+    targetVane: VANE_NAMES.target,
   };
   return [
     ['front', buildDiscPage({ drawing: front, text: text.front })],
@@ -124,6 +126,22 @@ describe('text on the pages', () => {
   });
 });
 
+describe('author line', () => {
+  it.each(pages())('is at the foot of the %s page, linking to the address', (_, page) => {
+    const [line] = groupOf(page, 'author') as TextPrimitive[];
+
+    expect(line.text).toBe(
+      'Site construído com fins educativos e sem fins lucrativos por Laura Acuña · https://github.com/Lauriacunia',
+    );
+    expect(line.link).toBe('https://github.com/Lauriacunia');
+    // Below the notes, and more than 5 mm from the edge: 148.5 − 143.5.
+    for (const { y } of textBoxes(line).flatMap(boxCorners)) {
+      expect(y).toBeGreaterThanOrEqual(-143.5);
+      expect(y).toBeLessThan(148.5 - 288);
+    }
+  });
+});
+
 describe('page layout', () => {
   const [[, front], [, back], [, rete], , [, paperRete]] = pages();
 
@@ -164,7 +182,7 @@ describe('page layout', () => {
   it('keeps the four discs above the ruler', () => {
     for (const page of [front, back, rete, paperRete]) {
       const disc = page.elements
-        .filter((e) => e.kind !== 'group' || !['ruler', 'page-text'].includes(e.name))
+        .filter((e) => e.kind !== 'group' || !['ruler', 'page-text', 'author'].includes(e.name))
         .flatMap(flatten);
       // The disc ends 237 from the top: 148.5 − 237.
       expect(Math.min(...disc.flatMap(extent).map((p) => p.y))).toBeGreaterThanOrEqual(-88.51);
@@ -184,10 +202,39 @@ describe('page layout', () => {
   });
 
   it('refuses notes that do not fit', () => {
-    const text = { title: 'Title', notes: 'word '.repeat(200) };
+    const text = { ...pageTexts('Porto').front, notes: 'word '.repeat(200) };
     const drawing: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
 
     expect(() => buildDiscPage({ drawing, text })).toThrow(RangeError);
+  });
+
+  const titleOf = (title: string): TextPrimitive => {
+    const drawing: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
+    const page = buildDiscPage({
+      drawing,
+      text: { ...pageTexts('Porto').front, title, notes: '' },
+    });
+    return groupOf(page, 'page-text')[0] as TextPrimitive;
+  };
+
+  // Longer than any municipality has, so that the longest title cannot fit at full size.
+  const longName = 'Vila Nova de São João da Pesqueira de Santo António';
+
+  it('writes a title too long for one line smaller, on one line inside the margins', () => {
+    const { title } = pageTexts(longName).parts;
+    const written = titleOf(title);
+
+    expect(written.text).toBe(title);
+    expect(written.size).toBeLessThan(4.4);
+    expect(written.size).toBeGreaterThanOrEqual(3.2);
+    for (const { x } of textBoxes(written).flatMap(boxCorners)) {
+      expect(Math.abs(x)).toBeLessThanOrEqual(95);
+    }
+  });
+
+  it('refuses a title that would have to be smaller than 3.2 mm', () => {
+    expect(() => titleOf('a'.repeat(103))).toThrow(RangeError);
+    expect(titleOf('a'.repeat(102)).size).toBeGreaterThanOrEqual(3.2);
   });
 
   it('moves a turned group without moving it around the origin', () => {

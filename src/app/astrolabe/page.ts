@@ -3,7 +3,8 @@
 // the paper, +x right and +y up, in millimetres.
 
 import { pointOnCircle } from './clip';
-import type { GroupPrimitive, PathCommand, Primitive } from './primitives';
+import { CHARACTER_WIDTH } from './label-placement';
+import type { GroupPrimitive, PathCommand, Primitive, TextPrimitive } from './primitives';
 import type { Point } from './projection';
 import { buildAlidade, buildRule, buildVane } from './rule-alidade';
 import { textAt, wrapText } from './shapes';
@@ -20,6 +21,8 @@ export interface PageText {
   title: string;
   /** Instructions under the title. They are wrapped to fit. */
   notes: string;
+  /** The line at the foot of every page, with the address it links to. */
+  author: { text: string; url: string };
 }
 
 export interface PartLabels {
@@ -40,8 +43,11 @@ const DISC_CENTRE = fromCorner(105, 142);
 
 const RULER = { length: 100, left: 55, top: 250, numberDrop: 7.5, numberSize: 2.6 };
 
-const TITLE = { top: 267.5, size: 4.4 };
+/** A title too long for one line at `size` is written smaller, down to `smallest`. */
+const TITLE = { top: 267.5, size: 4.4, smallest: 3.2 };
 const NOTES = { top: 273.5, size: 3, lineHeight: 4.2, lines: 4 };
+/** At the foot of the page, more than 5 mm from the edge of the paper. */
+const AUTHOR = { top: 290.5, size: 2.2 };
 const TEXT_WIDTH = 190;
 
 /** Where each part goes on the page of loose parts: its origin, from the left and the top. */
@@ -117,21 +123,38 @@ function ruler(): GroupPrimitive {
   return { kind: 'group', name: 'ruler', rotation: 0, children };
 }
 
+/** The largest size, up to the usual one, at which the title fits on one line. */
+function titleSize(title: string): number {
+  const fits = TEXT_WIDTH / (title.length * CHARACTER_WIDTH);
+  // Rounded down, so that it still fits.
+  return Math.min(TITLE.size, Math.floor(fits * 100) / 100);
+}
+
+function authorLine({ text, url }: PageText['author']): GroupPrimitive {
+  const position = fromCorner(PAGE.width / 2, AUTHOR.top);
+  return {
+    kind: 'group',
+    name: 'author',
+    rotation: 0,
+    children: [{ ...textAt(text, position, AUTHOR.size), link: url }],
+  };
+}
+
 /** Title and notes, below the ruler. */
 function pageText({ title, notes }: PageText): GroupPrimitive {
-  const titleLines = wrapText(title, TITLE.size, TEXT_WIDTH);
+  const size = titleSize(title);
   const noteLines = wrapText(notes, NOTES.size, TEXT_WIDTH);
-  if (titleLines.length > 1 || noteLines.length > NOTES.lines) {
+  if (size < TITLE.smallest || noteLines.length > NOTES.lines) {
     throw new RangeError('The title or the notes do not fit on the page');
   }
-  const centred = (value: string, top: number, size: number): Primitive =>
+  const centred = (value: string, top: number, size: number): TextPrimitive =>
     textAt(value, fromCorner(PAGE.width / 2, top), size);
   return {
     kind: 'group',
     name: 'page-text',
     rotation: 0,
     children: [
-      ...titleLines.map((value) => centred(value, TITLE.top, TITLE.size)),
+      { ...centred(title, TITLE.top, size), style: 'title' },
       ...noteLines.map((value, i) => centred(value, NOTES.top + i * NOTES.lineHeight, NOTES.size)),
     ],
   };
@@ -139,7 +162,7 @@ function pageText({ title, notes }: PageText): GroupPrimitive {
 
 const page = (parts: Primitive[], text: PageText): Page => ({
   ...PAGE,
-  elements: [...parts, ruler(), pageText(text)],
+  elements: [...parts, ruler(), pageText(text), authorLine(text.author)],
 });
 
 /** The front, the back or the rete, with its pin at the common centre. */

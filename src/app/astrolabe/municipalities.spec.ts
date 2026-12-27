@@ -3,6 +3,7 @@
 import { CAPRICORN_RADIUS, toRadians } from './constants';
 import { PART_NAMES } from './data/names';
 import data from './data/municipalities.json';
+import { pageTexts } from './data/page-text';
 import type { Municipality } from './data/types';
 import { formatLatitude } from './format';
 import { buildFront } from './front';
@@ -15,7 +16,7 @@ import {
   type Primitive,
   type TextPrimitive,
 } from './primitives';
-import { crosses, ink, SAMPLE_PAGE_TEXT, textBoxes } from './testing';
+import { crosses, ink, textBoxes } from './testing';
 
 const municipalities = data as Municipality[];
 const longest = [...municipalities].sort((a, b) => b.name.length - a.name.length).slice(0, 6);
@@ -156,14 +157,13 @@ describe('longest municipality names', () => {
     }
   });
 
-  // The titles are the drafts of the specs: the app has none yet.
-  it('fit on one line of every page title', () => {
+  it('write every page title at full size', () => {
     const empty: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
-    const { front, back, rete, paperRete, parts } = SAMPLE_PAGE_TEXT;
     for (const { name } of longest) {
-      for (const text of [front, back, rete, paperRete, parts]) {
-        const title = text.title.replace('Porto', name);
-        expect(() => buildDiscPage({ drawing: empty, text: { ...text, title } })).not.toThrow();
+      for (const text of Object.values(pageTexts(name))) {
+        const written = flatten(buildDiscPage({ drawing: empty, text }).elements[2]);
+
+        expect(written).toContainEqual(expect.objectContaining({ text: text.title, size: 4.4 }));
       }
     }
   });

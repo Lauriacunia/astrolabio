@@ -136,10 +136,9 @@ describe('film rete', () => {
     const omitted = catalogue.stars
       .filter((s) => s.magnitude <= LABEL_MAGNITUDE && !named.has(s.id))
       .map((s) => s.name);
-    console.info(
-      `Film rete names: ${written.length} written. ${report.join('; ')}. ` +
-        `Omitted: ${omitted.join(', ')}`,
-    );
+    console.info(`Film rete names: ${written.length} written. ${report.join('; ')}.`);
+    // There is no clear place for these.
+    expect(omitted).toEqual(['Algol', 'Elnath', 'Alnilam']);
   });
 
   it('takes the star names from the caller', () => {

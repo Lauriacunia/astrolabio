@@ -211,16 +211,26 @@ describe('sighting vanes', () => {
   });
 
   it('puts both sight points 8 mm above the alidade, on the line y = −5', () => {
-    // Folded, the wall rises from the fold at 8 and comes down to the fold at 36.
-    expect(16 - 8).toBe(8);
-    expect(36 - 28).toBe(8);
-    // The strip is glued between y = −9.5 and y = −0.5, so its centre line is at −5.
+    for (const strip of [pinhole, target]) {
+      const folds = sorted(
+        linesOf(strip)
+          .filter((l) => l.style === 'fold')
+          .map((l) => l.from.x),
+      );
+      const sights = sorted(strip.flatMap((e) => (e.kind === 'circle' ? [e.centre.x] : [])));
+      // Folded, the wall rises from the first fold and comes down to the last one.
+      expect(sights[0] - folds[0]).toBe(8);
+      expect(folds.at(-1)! - sights.at(-1)!).toBe(8);
+    }
+    const width = linesOf(pinhole).flatMap((l) => [l.from.y, l.to.y]);
     const tabs = linesOf(part(alidade, 'glue-tabs'));
     for (const side of [-1, 1]) {
       const ends = tabs.filter((l) => Math.sign(l.from.x) === side).flatMap((l) => [l.from, l.to]);
       expect(sorted(ends.map((p) => Math.abs(p.x)))).toEqual([52, 60, 68]);
-      expect(sorted(ends.map((p) => p.y))).toEqual([-9.5, -0.5]);
-      expect((-9.5 + -0.5) / 2).toBe(-5);
+      const [bottom, top] = sorted(ends.map((p) => p.y));
+      // The tab is as wide as the strip, and its centre line is at −5.
+      expect(top - bottom).toBe(Math.max(...width) - Math.min(...width));
+      expect((bottom + top) / 2).toBe(-5);
     }
   });
 

@@ -40,10 +40,6 @@ export const BRIGHT_STARS_J2000 = [
   { name: 'Vega', hours: 18 + 36 / 60 + 56.34 / 3600, degrees: 38 + 47 / 60 + 1.3 / 3600 },
 ];
 
-/** The Sun warning as the specs and the review script write it. */
-export const SAMPLE_SUN_WARNING =
-  'Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada.';
-
 /**
  * The boxes a text takes, from the estimated character width: one for a straight text, one per
  * character along a circle. A middle anchor is assumed.
@@ -70,39 +66,6 @@ export function textBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
     };
   });
 }
-
-/**
- * Page titles, notes and vane names for the specs and the review script, as reviewed in
- * docs/validation-parts.md. A title names the municipality in brackets, so that no preposition
- * has to agree with it.
- */
-export const SAMPLE_PAGE_TEXT = {
-  vanes: { pinhole: 'Orifício', target: 'Alvo' },
-  front: {
-    title: 'Astrolábio (Porto): frente',
-    notes:
-      'Imprima em tamanho real (100 %) e sem margens, e confirme que a escala de 100 mm está certa. Recorte apenas pelo contorno exterior e pelo furo de suspensão.',
-  },
-  back: {
-    title: 'Astrolábio (Porto): verso',
-    notes:
-      'Imprima em tamanho real (100 %) e sem margens. Cole costas com costas com a frente, com um cartão rígido no meio e os furos de suspensão alinhados.',
-  },
-  rete: {
-    title: 'Astrolábio (Porto): aranha em película',
-    notes:
-      'Imprima em tamanho real (100 %) e sem margens, em película transparente própria para a sua impressora. Recorte pelo círculo exterior.',
-  },
-  paperRete: {
-    title: 'Astrolábio (Porto): aranha de cartolina',
-    notes:
-      'Imprima em tamanho real (100 %) e sem margens, em cartolina. Recorte primeiro as aberturas marcadas com × e, no fim, o círculo exterior.',
-  },
-  parts: {
-    title: 'Astrolábio (Porto): régua, alidade e pínulas (miras)',
-    notes: `Recorte só pelas linhas grossas, incluindo os dois losangos, e dobre pelas tracejadas. Os retângulos finos da alidade são para colar, não para cortar. Faça furos de 1 mm nos dois círculos da tira «Orifício». ${SAMPLE_SUN_WARNING}`,
-  },
-};
 
 /**
  * The room the glyphs take, deliberately smaller than the estimate of `textBoxes`: digits and
