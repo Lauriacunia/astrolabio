@@ -61,6 +61,8 @@ export interface PdfPath {
   filled: boolean;
   width: number;
   dash: number[];
+  /** Line ends as the file sets them: PDF codes, and the miter limit as a ratio. */
+  ends: { cap: number; join: number; miterLimit: number };
   commands: { type: 'm' | 'l' | 'c' | 'h'; points: Point[] }[];
 }
 
@@ -81,6 +83,8 @@ export interface PdfFont {
   embedded: boolean;
   boundingBox: number[];
   unicode: Map<number, string>;
+  /** The /W entries: width of a glyph in thousandths of the em, which viewers use to place text. */
+  widths: Map<number, number>;
 }
 
 export interface PdfPage {
@@ -165,6 +169,12 @@ export async function readPdf(data: ArrayBuffer) {
       embedded: /\/FontFile2 \d+ 0 R/.test(descriptor),
       boundingBox: /\/FontBBox \[([^\]]*)\]/.exec(descriptor)![1].split(' ').map(Number),
       unicode,
+      widths: new Map(
+        [...descendant.matchAll(/(\d+) \[([\d.]+)\]/g)].map(([, glyph, width]) => [
+          Number(glyph),
+          Number(width),
+        ]),
+      ),
     });
   }
 
@@ -214,6 +224,8 @@ function readPaints(
   let dash: number[] = [];
   let commands: PdfPath['commands'] = [];
   let font = '';
+  // The initial values of the PDF format.
+  const ends = { cap: 0, join: 0, miterLimit: 10 };
   let size = 0;
   let matrix = [1, 0, 0, 1, 0, 0];
 
@@ -230,6 +242,15 @@ function readPaints(
       case 'd':
         dash = (operands[0].match(/[\d.]+/g) ?? []).map((v) => Number(v) * MM_PER_POINT);
         break;
+      case 'J':
+        ends.cap = numbers[0];
+        break;
+      case 'j':
+        ends.join = numbers[0];
+        break;
+      case 'M':
+        ends.miterLimit = numbers[0];
+        break;
       case 'm':
       case 'l':
       case 'c': {
@@ -245,7 +266,14 @@ function readPaints(
         break;
       case 'S':
       case 'f':
-        paints.push({ kind: 'path', filled: token === 'f', width, dash, commands });
+        paints.push({
+          kind: 'path',
+          filled: token === 'f',
+          width,
+          dash,
+          ends: { ...ends },
+          commands,
+        });
         commands = [];
         break;
       case 'Tf':

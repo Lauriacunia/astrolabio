@@ -8,6 +8,9 @@
   --color-lavender: #a99dff;
   /* Decorative only: too light for lines that carry meaning. */
   --color-hairline: #e2e1ea;
+  --color-warning-border: #a86500;
+  --color-warning-surface: #fff3c4;
+  --color-warning-ink: #5c3d00;
 
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -21,7 +24,8 @@ body {
   line-height: 1.5;
 }
 
+/* Not currentcolor: on a filled button that is paper, which cannot be seen on paper. */
 :focus-visible {
-  outline: 2px solid currentcolor;
+  outline: 2px solid var(--color-violet-blue);
   outline-offset: 4px;
 }

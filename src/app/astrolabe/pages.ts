@@ -7,33 +7,40 @@ import { MONTH_NAMES, PART_NAMES, SIGN_NAMES } from './data/names';
 import { SUN_WARNING, VANE_NAMES, pageTexts } from './data/page-text';
 import type { Municipality } from './data/types';
 import { formatLatitude } from './format';
-import { buildFront } from './front';
+import { buildFront, type FrontLabels } from './front';
 import { buildDiscPage, buildPartsPage, type Page } from './page';
 import type { Retes } from './retes';
 
 /** The only parts of a municipality that the pages depend on. */
 export type Place = Pick<Municipality, 'name' | 'latitude'>;
 
-export function buildPages({ name, latitude }: Place, retes: Retes): Page[] {
-  const front = buildFront({
-    latitude: toRadians(latitude),
-    labels: {
-      place: name,
-      latitude: formatLatitude(latitude),
-      north: 'N',
-      south: 'S',
-      east: 'E',
-      west: 'O',
-      twilight: PART_NAMES.twilight.text,
-      equator: PART_NAMES.equator.text,
-      tropicOfCancer: PART_NAMES.tropicOfCancer.text,
-      tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
-    },
-  });
+/** The texts written on the plate of the front. */
+export function frontLabels({ name, latitude }: Place): FrontLabels {
+  return {
+    place: name,
+    latitude: formatLatitude(latitude),
+    north: 'N',
+    south: 'S',
+    east: 'E',
+    west: 'O',
+    twilight: PART_NAMES.twilight.text,
+    equator: PART_NAMES.equator.text,
+    tropicOfCancer: PART_NAMES.tropicOfCancer.text,
+    tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
+  };
+}
+
+export function buildPages(
+  place: Place,
+  retes: Retes,
+  /** How the page titles name the municipality: see `titlePlace`. */
+  titleName = place.name,
+): Page[] {
+  const front = buildFront({ latitude: toRadians(place.latitude), labels: frontLabels(place) });
   const back = buildBack({
     labels: { signs: SIGN_NAMES, months: MONTH_NAMES, sunWarning: SUN_WARNING },
   });
-  const text = pageTexts(name);
+  const text = pageTexts(titleName);
 
   return [
     buildDiscPage({ drawing: front, text: text.front }),

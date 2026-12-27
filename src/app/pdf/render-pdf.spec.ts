@@ -13,9 +13,10 @@ import { toRadians } from '../astrolabe/constants';
 import { boxCorners, boxesOverlap, type Box } from '../astrolabe/label-placement';
 import { loadRetes } from '../astrolabe/load-retes';
 import { buildDiscPage, type Page } from '../astrolabe/page';
-import { buildPages } from '../astrolabe/pages';
+import { buildPages, frontLabels } from '../astrolabe/pages';
 import {
   BASELINE_OFFSET,
+  LINE_ENDS,
   STROKES,
   flatten,
   weightOf,
@@ -432,14 +433,7 @@ describe('every municipality', () => {
       const text = pageTexts(name);
       const front = buildFront({
         latitude: toRadians(latitude),
-        labels: {
-          place: name,
-          latitude: formatLatitude(latitude),
-          north: 'N',
-          south: 'S',
-          east: 'E',
-          west: 'O',
-        },
+        labels: frontLabels({ name, latitude }),
       });
       const pages = [
         buildDiscPage({ drawing: front, text: text.front }),
@@ -477,4 +471,256 @@ describe('every municipality', () => {
     },
     30_000,
   );
+});
+
+const details = { title: 'Test', author: 'Test', subject: 'Test', language: 'pt-PT' };
+
+const pageOf = (...elements: Primitive[]): Page => ({ width: 210, height: 297, elements });
+
+const textsOf = (paints: (PdfPath | PdfText)[]): PdfText[] =>
+  paints.flatMap((p) => (p.kind === 'text' ? [p] : []));
+
+describe('unusual shapes', () => {
+  const arc = (start: number, sweep: number): Primitive => ({
+    kind: 'arc',
+    centre: { x: 4, y: -9 },
+    radius: 60,
+    start,
+    sweep,
+    style: 'axis',
+  });
+
+  it('draws arcs across 0°, tiny, almost full and with negative or large angles', async () => {
+    const page = pageOf(
+      arc(6.1, 0.5),
+      arc(1, 1e-4),
+      arc(2, 2 * Math.PI - 1e-4),
+      arc(-7.5, 1),
+      arc(15, 3),
+      { kind: 'circle', centre: { x: 1, y: 2 }, radius: 0.4, style: 'dial', filled: true },
+      {
+        kind: 'group',
+        name: 'turned back more than a turn',
+        rotation: -7,
+        children: [arc(0, 2)],
+      },
+    );
+
+    const pdf = await readPdf(renderPdf([page], { fonts, details }));
+
+    compare(pdf.pages[0].paints, page);
+  });
+
+  it('keeps the link over its words when the text is turned', async () => {
+    const link = 'https://example.org';
+    const element: TextPrimitive = {
+      kind: 'text',
+      text: `Ver ${link} aqui`,
+      position: { x: 10, y: 20 },
+      size: 4,
+      anchor: 'middle',
+      rotation: Math.PI / 2,
+      style: 'label',
+      link,
+    };
+    const page = pageOf({ kind: 'group', name: 'turned', rotation: 0.3, children: [element] });
+
+    const pdf = await readPdf(renderPdf([page], { fonts, details }));
+
+    const [{ start, cos, sin }] = textsOf(pdf.pages[0].paints);
+    const from = faces[400].width('Ver ', element.size);
+    const to = from + faces[400].width(link, element.size);
+    const [box] = pdf.pages[0].links;
+    // The middle of the letters at both ends of the address.
+    for (const along of [from, to]) {
+      const up = BASELINE_OFFSET * element.size;
+      const x = start.x + along * cos - up * sin;
+      const y = start.y + along * sin + up * cos;
+      expect(x).toBeGreaterThanOrEqual(box.left - TOLERANCE);
+      expect(x).toBeLessThanOrEqual(box.right + TOLERANCE);
+      expect(y).toBeGreaterThanOrEqual(box.bottom - TOLERANCE);
+      expect(y).toBeLessThanOrEqual(box.top + TOLERANCE);
+    }
+  });
+
+  it('ends and joins lines as the preview does', async () => {
+    const page = pageOf({
+      kind: 'line',
+      from: { x: 0, y: 0 },
+      to: { x: 10, y: 0 },
+      style: 'edge',
+    });
+
+    const pdf = await readPdf(renderPdf([page], { fonts, details }));
+
+    const [path] = pdf.pages[0].paints as PdfPath[];
+    // In a PDF, 0 is a butt cap and a miter join.
+    expect(LINE_ENDS).toMatchObject({ cap: 'butt', join: 'miter' });
+    expect(path.ends).toMatchObject({ cap: 0, join: 0 });
+  });
+
+  // jsPDF multiplies what it is given by the millimetre scale, though the limit is a ratio.
+  it('ends lines as the preview does, with the same miter limit', async () => {
+    const page = pageOf({
+      kind: 'line',
+      from: { x: 0, y: 0 },
+      to: { x: 10, y: 0 },
+      style: 'edge',
+    });
+
+    const pdf = await readPdf(renderPdf([page], { fonts, details }));
+
+    const [path] = pdf.pages[0].paints as PdfPath[];
+    expect(path.ends.miterLimit).toBeCloseTo(LINE_ENDS.miterLimit, 3);
+  });
+});
+
+describe('characters of the font', () => {
+  it('has a glyph for every character of every page of every municipality', async () => {
+    const texts = buildPages(bySlug('porto'), await loadRetes())
+      .flatMap((page) => page.elements.flatMap(flatten))
+      .flatMap((e) => (e.kind === 'text' || e.kind === 'arc-text' ? [e.text] : []));
+    for (const { name, latitude } of municipalities) {
+      const { front, back, rete, paperRete, parts } = pageTexts(name);
+      texts.push(name, formatLatitude(latitude));
+      for (const { title, notes } of [front, back, rete, paperRete, parts]) {
+        texts.push(title, notes);
+      }
+    }
+    const characters = [...new Set(texts.join(''))];
+
+    for (const face of [faces[400], faces[600]]) {
+      expect(characters.filter((c) => !face.glyphOf(c))).toEqual([]);
+    }
+  });
+});
+
+// jsPDF leaves out any character that the font lacks, without an error, while the SVG preview
+// shows it in a fallback font.
+describe('a character without a glyph', () => {
+  const written = (kind: 'text' | 'arc-text', value: string): Primitive =>
+    kind === 'text'
+      ? {
+          kind,
+          text: value,
+          position: { x: 0, y: 0 },
+          size: 5,
+          anchor: 'start',
+          rotation: 0,
+          style: 'label',
+        }
+      : {
+          kind,
+          text: value,
+          centre: { x: 0, y: 0 },
+          radius: 50,
+          angle: 0,
+          orientation: 'outward',
+          size: 5,
+          style: 'label',
+        };
+
+  it.each([
+    ['text', 'A\u2648B', 'U+2648'],
+    ['arc-text', 'A\u2648B', 'U+2648'],
+    ['text', 'A\u{1F31E}B', 'U+1F31E'],
+  ] as const)('stops the PDF of a %s "%s", naming both', (kind, value, code) => {
+    const character = [...value][1];
+
+    expect(() => renderPdf([pageOf(written(kind, value))], { fonts, details })).toThrow(
+      `The font has no glyph for "${character}" (${code}) in "${value}"`,
+    );
+  });
+});
+
+describe('titles of municipalities that share a name', () => {
+  const shared = municipalities.filter((m) =>
+    municipalities.some((o) => o !== m && o.name === m.name),
+  );
+
+  it('are only those of the two Lagoas', () => {
+    expect(shared.map((m) => m.slug).sort()).toEqual(['lagoa-faro', 'lagoa-sao-miguel']);
+  });
+
+  it.each([...shared, bySlug('porto')])(
+    'names $slug in every title, and keeps the plate as it is',
+    async (municipality) => {
+      const { name, districtOrIsland } = municipality;
+      const expected = shared.includes(municipality) ? `${name}, ${districtOrIsland}` : name;
+
+      const pdf = await readPdf(await createPdf(municipality, fonts));
+
+      const texts = pdf.pages.map((page) => textsOf(page.paints).map((t) => t.text));
+      for (const page of texts) {
+        expect(page.filter((t) => t.startsWith(`Astrolábio (${expected}): `))).toHaveLength(1);
+      }
+      const pages = buildPages(municipality, await loadRetes(), expected);
+      // The plate has the name alone.
+      expect(pages[0].elements.flatMap(flatten)).toContainEqual(
+        expect.objectContaining({ text: name }),
+      );
+      expect(pages.map(textProblems)).toEqual([[], [], [], [], []]);
+      for (const page of pages) {
+        expect(page.elements.flatMap(flatten)).toContainEqual(
+          expect.objectContaining({ style: 'title', size: 4.4 }),
+        );
+      }
+    },
+    30_000,
+  );
+});
+
+describe('the file', () => {
+  const latin1 = (data: ArrayBuffer): string => new TextDecoder('latin1').decode(data);
+  /** Without the two things that differ between two writings of the same PDF. */
+  const stable = (data: ArrayBuffer): string =>
+    latin1(data)
+      .replace(/\/CreationDate \([^)]*\)/, '')
+      .replace(/\/ID \[[^\]]*\]/, '');
+
+  it('has a cross-reference table that points at every object', async () => {
+    const source = latin1(await createPdf(bySlug('porto'), fonts));
+
+    const table = Number(/startxref\s+(\d+)\s+%%EOF\s*$/.exec(source)![1]);
+    const [header, count] = /^xref\r?\n0 (\d+)\r?\n/.exec(source.slice(table))!;
+    const size = Number(count);
+    const entries = [...source.slice(table + header.length).matchAll(/(\d{10}) \d{5} ([nf])/g)];
+
+    expect(size).toBeGreaterThan(10);
+    expect(entries).toHaveLength(size);
+    entries.forEach(([, offset, use], id) => {
+      if (use === 'n') expect(source.slice(Number(offset))).toMatch(new RegExp(`^${id} 0 obj`));
+    });
+  }, 30_000);
+
+  it('gives every glyph the width of the font, by which viewers space the letters', async () => {
+    const pdf = await readPdf(await createPdf(bySlug('agueda'), fonts));
+    const wrong = new Set<string>();
+
+    for (const text of pdf.pages.flatMap((page) => textsOf(page.paints))) {
+      // The two weights have different widths: the bounding box tells which this is.
+      const face = [faces[400], faces[600]].find(
+        (f) => f.boundingBox.join() === text.font.boundingBox.join(),
+      )!;
+      for (const glyph of text.glyphs) {
+        const wanted = face.advanceOfGlyph(glyph) * 1000;
+        if (!(Math.abs(text.font.widths.get(glyph)! - wanted) <= 1)) {
+          wrong.add(
+            `${text.font.unicode.get(glyph)}: ${text.font.widths.get(glyph)} not ${wanted}`,
+          );
+        }
+      }
+    }
+
+    expect([...wrong]).toEqual([]);
+  }, 30_000);
+
+  it('is not changed by the PDF of another municipality made before it', async () => {
+    const first = await createPdf(bySlug('porto'), fonts);
+    await createPdf(bySlug('evora'), fonts);
+
+    const again = await createPdf(bySlug('porto'), fonts);
+
+    expect(stable(again) === stable(first)).toBe(true);
+  }, 30_000);
 });

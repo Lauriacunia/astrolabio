@@ -95,7 +95,8 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
       doc.setLineDashPattern([...paint.dash], 0);
       doc.setLineCap(LINE_ENDS.cap);
       doc.setLineJoin(LINE_ENDS.join);
-      doc.setLineMiterLimit(LINE_ENDS.miterLimit);
+      // A ratio, but jsPDF scales it as if it were a length in millimetres.
+      doc.setLineMiterLimit(LINE_ENDS.miterLimit / POINTS_PER_MM);
     }
     const at = (point: Point) => paper(turned(point, turn));
     for (const command of commands) {
@@ -120,12 +121,32 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
     }
   }
 
+  /** jsPDF leaves out what the current font lacks, and the rest of the text, without an error. */
+  function requireGlyphs(text: string): void {
+    const { metadata } = doc.getFont();
+    for (const character of text) {
+      // jsPDF writes UTF-16 units one by one, so a character made of two is never written.
+      if (character.length === 1 && metadata.characterToGlyph(character.charCodeAt(0))) continue;
+      const code = character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0');
+      throw new Error(`The font has no glyph for "${character}" (U+${code}) in "${text}"`);
+    }
+  }
+
   /** Sets the font, and returns the advance width of a text in millimetres. */
-  function useFont(style: StyleName, size: number): (text: string) => number {
+  function useFont({
+    text,
+    style,
+    size,
+  }: {
+    text: string;
+    style: StyleName;
+    size: number;
+  }): (part: string) => number {
     doc.setFont(FONT, weightOf(style) === 400 ? 'normal' : 'bold');
+    requireGlyphs(text);
     doc.setFontSize(size * POINTS_PER_MM);
     doc.setTextColor(paintOf(style, true, colours).colour);
-    return (text) => doc.getStringUnitWidth(text) * size;
+    return (part) => doc.getStringUnitWidth(part) * size;
   }
 
   /**
@@ -162,7 +183,7 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
   /** Letter by letter, each at the middle of its advance width along the circle. */
   function writeArc(element: ArcTextPrimitive, turn: number): void {
     const { centre, radius, angle, orientation, size, style } = element;
-    const advance = useFont(style, size);
+    const advance = useFont(element);
     // Reading runs clockwise when the letter tops point away from the centre.
     const reading = orientation === 'outward' ? -1 : 1;
     const letters = Array.from(element.text);
@@ -214,12 +235,7 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
         draw(element.commands, element.style, false, turn);
         break;
       case 'text':
-        write(
-          element,
-          turned(element.position, turn),
-          element.rotation + turn,
-          useFont(element.style, element.size),
-        );
+        write(element, turned(element.position, turn), element.rotation + turn, useFont(element));
         break;
       case 'arc-text':
         writeArc(element, turn);

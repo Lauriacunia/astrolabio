@@ -15,7 +15,7 @@ Out of scope for now: 3D models, the mariner's astrolabe, locations outside Port
 
 ### Web app
 
-- Searchable municipality selector, live preview and download button, on a single page.
+- Municipality selector (the browser's own, with no search box, by the owner's decision on 2026-12-27), live preview and download button, on a single page.
 - European Portuguese only, at `/`, for both the app and the PDF. The owner decided this on 2026-12-27, because the app only covers Portugal. It replaces the earlier plan of three languages.
 - Look: modern and minimal, with a striking 3D astrolabe. See [Visual design](#visual-design).
 - Footer with the author's GitHub and LinkedIn links.
@@ -28,7 +28,7 @@ All 308 municipalities (*concelhos*) of Portugal: 278 on the mainland, 11 in Mad
 - Each entry has its official name, official code, district or island, latitude, longitude and IANA time zone.
 - Coordinates are those of the municipal seat, not the centre of the municipality's area. Record the source and its licence.
 - Time zones: `Atlantic/Azores` for the Azores, `Atlantic/Madeira` for Madeira and `Europe/Lisbon` for the mainland.
-- Search ignores accents and case, so `evora` finds Évora. Every result shows its district or island, because some names repeat, such as Lagoa. The two Calhetas keep their official names: Calheta (Madeira) and Calheta de São Jorge.
+- Every entry of the selector shows its district or island, because some names repeat, such as Lagoa. PDF titles add it only for those, as in «Astrolábio (Lagoa, Faro): frente». The two Calhetas keep their official names: Calheta (Madeira) and Calheta de São Jorge.
 - The data and its sources are described in [data/README.md](data/README.md).
 
 ### PDF
@@ -144,7 +144,7 @@ Requested by the owner on 2026-12-27. All three are mandatory. The notice and cr
 
 **Data credits,** with links to each source and licence listed in [data/README.md](data/README.md):
 
-> Fontes dos dados: municípios, Direção-Geral do Território (DGT), CAOP, CC BY 4.0, adaptado. Coordenadas das sedes de concelho: GeoNames, CC BY 4.0, adaptado, e Wikidata, CC0. Nomes das estrelas: IAU Working Group on Star Names, CC BY. Dados das estrelas: Hipparcos (ESA 1997; van Leeuwen 2007) e Bright Star Catalogue, via VizieR, CDS, Estrasburgo.
+> Fontes dos dados: municípios, Direção-Geral do Território (DGT), CAOP (continente, Açores, Madeira), CC BY 4.0, adaptado. Coordenadas das sedes de concelho: GeoNames, CC BY 4.0, adaptado, e Wikidata, CC0. Nomes das estrelas: IAU Working Group on Star Names, CC BY. Dados das estrelas: Hipparcos (ESA 1997; van Leeuwen 2007) e Bright Star Catalogue, via VizieR, CDS, Estrasburgo.
 
 **Author line, on every page of the PDF:**
 
@@ -207,6 +207,7 @@ Longitude is in degrees, positive towards the east, so it is negative in Portuga
 | --- | --- | --- |
 | Framework | Angular 22, static build | Matches the `ng-mates` plugin |
 | Language | Portuguese text written directly in the app, `pt-PT` locale | One language needs no i18n tooling |
+| Licence | MIT for the code, chosen by the owner on 2026-12-27 | Free to use and change, keeping the author's name. Fonts (OFL) and data keep their own licences, listed in [data/README.md](data/README.md) |
 | PDF | jsPDF (MIT) | Draws vectors in the browser |
 | Preview | SVG from the same primitives | It cannot drift from the PDF |
 | Independent check | astronomy-engine (MIT), tests only | Not used by the app, so it is a real cross-check |
@@ -239,7 +240,8 @@ Each step ends with something that can be checked.
 | 5 | Assembly instructions in Portuguese | `astrolabe-expert` | Content is sourced, and the owner has read it |
 | 6 | Interface, visual design and footer | `developer` | The owner approves the look. Works on phone and desktop, and passes accessibility checks |
 | 7 | 3D astrolabe | `developer` | Matches the SVG drawing, and the page still works without it |
-| 8 | Final validation and README | `astrolabe-expert`, `reviewer` | No serious problem is open |
+| 8 | Final validation | `astrolabe-expert`, `reviewer` | No serious problem is open |
+| 8b | A spectacular README, in English, with the `ng-mates:awesome-readme` skill: strong cover image, live demo link, real screenshots and a photo of the assembled astrolabe, how it works with a diagram, accuracy, data credits, licences, the AI notice, and the author's GitHub and LinkedIn. Written once the design is final, so the images are real | `developer` | The owner likes it, and every link and command works |
 | 9 | Real build | Owner | The physical test below is done |
 
 ## Acceptance criteria

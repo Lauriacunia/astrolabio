@@ -11,16 +11,15 @@ const astrolabe = '../src/app/astrolabe';
 const load = (name) => import(`${astrolabe}/${name}.ts`);
 const { buildFront } = await load('front');
 const { buildFilmRete, starPoint } = await load('film-rete');
-const { buildPages } = await load('pages');
+const { buildPages, frontLabels } = await load('pages');
 const { buildRetes } = await load('retes');
 const { renderSvg } = await load('svg');
 const { clockToUtc, siderealAngle } = await load('clock-time');
 const { altitudeAt } = await load('projection');
 const { STROKES } = await load('primitives');
 const { BRIGHT_STARS_J2000, rotate } = await load('testing');
-const { PART_NAMES, STAR_NAMES } = await load('data/names');
+const { STAR_NAMES } = await load('data/names');
 const { toDegrees, toRadians } = await load('constants');
-const { formatLatitude } = await load('format');
 
 const json = (name) =>
   JSON.parse(readFileSync(join(import.meta.dirname, astrolabe, 'data', name), 'utf8'));
@@ -32,21 +31,7 @@ if (!output) throw new Error('Give an output folder');
 mkdirSync(output, { recursive: true });
 
 const latitude = toRadians(porto.latitude);
-const front = buildFront({
-  latitude,
-  labels: {
-    place: porto.name,
-    latitude: formatLatitude(porto.latitude),
-    north: 'N',
-    south: 'S',
-    east: 'E',
-    west: 'O',
-    twilight: PART_NAMES.twilight.text,
-    equator: PART_NAMES.equator.text,
-    tropicOfCancer: PART_NAMES.tropicOfCancer.text,
-    tropicOfCapricorn: PART_NAMES.tropicOfCapricorn.text,
-  },
-});
+const front = buildFront({ latitude, labels: frontLabels(porto) });
 const starLabel = (star) => STAR_NAMES[star.id]?.text ?? star.name;
 const rete = buildFilmRete({ ...catalogue, starLabel });
 
