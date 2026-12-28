@@ -1,16 +1,20 @@
 <section class="page-section" aria-labelledby="parts">
-  <h2 class="display" id="parts">As peças</h2>
-  <p class="lead">
-    Um atache, que é um prego de latão com duas pernas, junta tudo pelo centro. Na frente rodam a
-    régua e a aranha, que é o mapa das estrelas. No verso roda a alidade. Há duas aranhas, mas só
-    precisas de uma.
-  </p>
+  <div class="view">
+    <div>
+      <h2 class="display" id="parts">As peças</h2>
+      <p class="lead">
+        Um atache, que é um prego de latão com duas pernas, junta tudo pelo centro. Na frente rodam
+        a régua e a aranha, que é o mapa das estrelas. No verso roda a alidade. Há duas aranhas, mas
+        só precisas de uma.
+      </p>
+    </div>
 
-  <app-exploded-view [preview]="preview()" [unavailable]="unavailable()" />
+    <app-exploded-view [preview]="preview()" [unavailable]="unavailable()" />
+  </div>
 
-  <ul aria-label="Desenhos das peças">
+  <ul aria-label="Desenhos das peças" appReveal>
     @for (part of parts(); track part.name) {
-      <li [class.wide]="part.wide">
+      <li class="rise" [class.wide]="part.wide">
         <figure>
           <div class="frame">
             @if (part.image; as image) {

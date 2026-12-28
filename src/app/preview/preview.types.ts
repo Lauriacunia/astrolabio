@@ -24,6 +24,11 @@ export interface Fact {
   value: string;
 }
 
+/** A number shown large, with what it means. */
+export interface Highlight extends Fact {
+  note: string;
+}
+
 /** The drawings that are the same for every municipality. */
 export interface Parts {
   /** The primitives of these parts, as they are put together. */
@@ -33,6 +38,11 @@ export interface Parts {
   paperRete: Drawing;
   back: Drawing;
   alidade: Drawing;
+  /** The two retes as line drawings, for a light background. */
+  filmFigure: Drawing;
+  paperFigure: Drawing;
+  /** The steps that are the same everywhere, by their place; the others have none here. */
+  steps: readonly (Drawing | undefined)[];
   /** Counted on the drawings of the two retes. */
   filmStars: number;
   paperStars: number;
@@ -48,7 +58,10 @@ export interface Preview {
   /** The front of the mother with the plate, in the colour for a light background. */
   plate: Drawing;
   callouts: Callout[];
+  highlights: Highlight[];
   facts: Fact[];
+  /** One drawing for each assembly step. */
+  steps: Drawing[];
   latitude: string;
   plateRadius: string;
   /** The front in the colour for the night background. */

@@ -105,7 +105,7 @@ describe('preview', () => {
       expect(fact('Latitude')).toBe('41,15° N');
       expect(fact('Longitude')).toBe('8,61° O');
       expect(fact('Raio da placa')).toBe('85 mm');
-      expect(fact('Diâmetro do corpo')).toBe('190 mm');
+      expect(fact('Diâmetro')).toBe('19 cm');
       // Reference values of docs/plan.md for 41.15°: 84.79 mm and 25.34 mm.
       expect(fact('Raio do horizonte')).toBe('84,8 mm');
       expect(fact('Do centro ao zénite')).toBe('25,3 mm');
@@ -129,7 +129,7 @@ describe('preview', () => {
     it('draws each part with a short text alternative', async () => {
       await open();
 
-      const parts = [...page.querySelectorAll('app-parts-section li')];
+      const parts = [...page.querySelectorAll('app-parts-section ul[aria-label^="Desenhos"] li')];
 
       expect(parts.map((part) => text(part.querySelector('h3')!))).toEqual([
         'Régua',
@@ -157,11 +157,40 @@ describe('preview', () => {
     it('gives the same star numbers to the facts and to the paper rete', async () => {
       await open();
 
-      const paper = fact('Estrelas na aranha B')!;
+      const paper = fact('Estrelas')!;
 
       expect(Number(paper)).toBeGreaterThan(0);
       expect(Number(fact('Estrelas na aranha A'))).toBeGreaterThan(Number(paper));
       expect(text(get('app-make-section .retes'))).toContain(`${paper} estrelas brilhantes`);
+    });
+  });
+
+  describe('steps and retes', () => {
+    it('draws each step and each rete, and draws the plate steps again for another place', async () => {
+      await open();
+      const drawn = () =>
+        [...page.querySelectorAll('app-make-section ol img')].map((image) => svgOf(image));
+      const porto = drawn();
+
+      expect(porto).toHaveLength(9);
+      expect(porto.every((svg) => svg.startsWith('<svg ') && !svg.includes('<text'))).toBe(true);
+      expect(page.querySelectorAll('app-make-section .retes img')).toHaveLength(2);
+
+      await choose('funchal');
+
+      // The plate is on the sheet, the body, the stack and the hanging astrolabe; not on the back,
+      // the rete or the tools.
+      expect(drawn().map((svg, i) => svg !== porto[i])).toEqual([
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+      ]);
     });
   });
 
@@ -213,7 +242,9 @@ describe('preview', () => {
 
       expect(hero()).toBeNull();
       expect(text(get('app-hero-visual'))).toContain(FAILURE);
-      expect(page.querySelectorAll('app-parts-section li')).toHaveLength(6);
+      expect(page.querySelectorAll('app-parts-section ul[aria-label^="Desenhos"] li')).toHaveLength(
+        6,
+      );
 
       get<HTMLButtonElement>('.download').click();
       await settle();
@@ -303,10 +334,23 @@ describe('preview', () => {
       expect(make).toContain('Ferramentas: tesoura');
       expect(make).not.toContain('**');
       expect(page.querySelectorAll('app-make-section ol li')).toHaveLength(9);
+      expect([...page.querySelectorAll('app-make-section .num')].map(text)).toEqual([
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+      ]);
       expect(make).toContain('Vê o máximo que a tua impressora aceita');
       expect(make).toContain('Recorta o corpo (trabalho para um adulto)');
       expect(make).toContain('Recortar 11 aberturas');
       expect(make).toContain('E depois? O astrolábio dá a hora solar');
+      expect(make).toContain('O guia para usar o Sol vem em breve.');
+      expect(make).toContain('2 anilhas');
     });
   });
 });

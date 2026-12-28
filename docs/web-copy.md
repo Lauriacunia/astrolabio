@@ -155,7 +155,7 @@ In `parts-section.html`, `parts-section.ts`, `exploded-view.html` and `exploded-
 | 3D callout | None | Atache: Junta tudo pelo centro | Encuadernador: Lo une todo por el centro |
 | 3D callout | None | Régua: Na frente, marca a hora | Regla: En la cara delantera, marca la hora |
 | 3D callout | None | Aranha: Mapa das estrelas | Araña: Mapa de las estrellas |
-| 3D callout | None | Frente e verso: Horas à volta, placa ao centro | Cara delantera y dorso: Horas alrededor, placa en el centro |
+| 3D callout | None | Corpo: Frente e verso, colados num cartão | Cuerpo: Cara delantera y dorso, pegados en un cartón |
 | 3D callout | None | Alidade: No verso, mede alturas com as miras | Alidada: En el dorso, mide alturas con las miras |
 
 On a narrow screen the 3D view shows the names alone. The notes are still read by screen readers.
@@ -200,7 +200,7 @@ The same as on page 1 of the PDF, except for the first line, which is web only.
 
 | Where | Text now | New text | Spanish |
 | --- | --- | --- | --- |
-| Line under the subheading, web only | None | As duas mostram o céu da mesma maneira. Muda o material, o número de estrelas e o trabalho. | Las dos muestran el cielo de la misma manera. Cambian el material, el número de estrellas y el trabajo. |
+| Line under the subheading, web only | None | As duas mostram o céu da mesma maneira. Mudam o material, o número de estrelas e o trabalho. | Las dos muestran el cielo de la misma manera. Cambian el material, el número de estrellas y el trabajo. |
 | Name A | A: película (página 4) | No change | A: película (página 4) |
 | Name B | B: cartolina (página 5) | No change | B: cartulina (página 5) |
 | Label | Precisa de | Precisas de | Necesitas |
@@ -237,7 +237,7 @@ The headings of the PDF, in the same order. Only step 4 is longer on the web, be
 | Where | Text now | New text | Spanish |
 | --- | --- | --- | --- |
 | Under the steps | O PDF explica cada passo, com desenhos. | O PDF explica os passos um a um e traz desenhos para ajudar. | El PDF explica los pasos uno a uno y trae dibujos para ayudar. |
-| Next paragraph, new | None | **E depois?** O astrolábio dá a hora solar, que não é a do relógio. O PDF traz uma tabela para passares de uma à outra. Não esperes acertar ao minuto: é um instrumento de papel. | **¿Y después?** El astrolabio da la hora solar, que no es la del reloj. El PDF trae una tabla para pasar de una a otra. No esperes acertar al minuto: es un instrumento de papel. |
+| Next paragraph, new | None | **E depois?** O astrolábio dá a hora solar, que não é a do relógio. O PDF traz uma tabela para passares de uma para a outra e os primeiros passos com uma estrela. O guia para usar o Sol vem em breve. Não esperes acertar ao minuto: é um instrumento de papel. | **¿Y después?** El astrolabio da la hora solar, que no es la del reloj. El PDF trae una tabla para pasar de una a otra y los primeros pasos con una estrella. La guía para usar el Sol llegará pronto. No esperes acertar al minuto: es un instrumento de papel. |
 
 The new paragraph balances the hero, which says that the astrolabe tells the time without saying which time or how exactly.
 
@@ -262,6 +262,39 @@ The file name of the PDF, `astrolabio-{slug}.pdf`, does not change either: it na
 | Mede alturas | The altitude scale and alidade of the back |
 | Numbers of stars and openings | Counted by the code |
 | Assembly time | Not given: nobody has measured it |
+
+## 10. The plan drawing (2026-12-28)
+
+New or changed texts of the redesign. Where this section and an earlier one differ, this one holds.
+
+| Where | Text | Spanish |
+| --- | --- | --- |
+| Header, example, in brackets | Exemplo: {concelho} · {latitude} | Ejemplo: {municipio} · {latitud} |
+| Header, municipality chosen | {concelho} · {latitude} | {municipio} · {latitud} |
+| Print settings in short, heading | Antes de imprimir | Antes de imprimir |
+| Fact 1 | A4: só de um lado | A4: por una sola cara |
+| Fact 2 | 100 %: escala: nunca «ajustar à página» | 100 %: escala: nunca «ajustar a la página» |
+| Fact 3 | 0: Margens: nenhumas | 0: Márgenes: ninguno |
+| Fact 4 | 100 mm: mede a escala da página 2 (na impressora, escreve 3) antes da cartolina ou película | 100 mm: mide la escala de la página 2 (en la impresora, escribe 3) antes de la cartulina o la película |
+| Large number | Latitude: {latitude} · a placa é calculada para aqui | Latitud: la placa se calcula para aquí |
+| Large number | Diâmetro: 19 cm · o corpo, sem o suporte | Diámetro: el cuerpo, sin el soporte |
+| Large number | Estrelas: {estrelas} · na aranha de cartolina | Estrellas: en la araña de cartulina |
+| 3D view, hint, in brackets | Arrasta para girar | Arrastra para girar |
+| 3D view, label, in brackets | 5 peças · 1 eixo | 5 piezas · 1 eje |
+| Materials, large numbers | 6 folhas de papel normal · 2 folhas de cartolina, no máximo · 1 folha de película transparente · 1 cartão rígido, 20 × 23 cm · 1 atache · 2 anilhas | 6 hojas de papel normal · 2 hojas de cartulina, como máximo · 1 hoja de película transparente · 1 cartón rígido · 1 encuadernador · 2 arandelas |
+| Under paper | De 80 a 120 g/m²: 2 para as peças e 4 para os textos (mais 1, se quiseres a capa) | De 80 a 120 g/m²: 2 para las piezas y 4 para los textos (más 1, si quieres la portada) |
+| Under card | De 200 a 300 g/m²: 1 folha, ou 2 com a aranha B. Vê o máximo que a tua impressora aceita | De 200 a 300 g/m²: 1 hoja, o 2 con la araña B. Mira el máximo que acepta tu impresora |
+| Under film | Só para a aranha A | Solo para la araña A |
+| Under board | De 1,5 a 2 mm, com pelo menos esse tamanho | De 1,5 a 2 mm, al menos de ese tamaño |
+| Under split pin | Prego de latão com duas pernas que se abrem, de 20 a 30 mm | Clavo de latón con dos patas que se abren, de 20 a 30 mm |
+| Under washers | Com 20 mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache | De 20 mm de diámetro como máximo, con un agujero más pequeño que la cabeza del encuadernador |
+| After the materials | E ainda: cola em stick, fita-cola transparente e 50 cm de fio. | Y además: pegamento en barra, cinta adhesiva transparente y 50 cm de hilo. |
+| The two retes, boxes | A · Película · página 4; B · Cartolina · página 5; between them: ou | A · Película; B · Cartulina; o |
+| Subheading of the steps | Nove passos | Nueve pasos |
+| Exploded view, name of the body | Corpo: Frente e verso, colados num cartão | Cuerpo: cara delantera y dorso, pegados en un cartón |
+| Footer, large | Astrolab | Astrolab |
+
+The drawings of the steps and of the two retes are decoration: they have an empty text alternative, and the words beside them say what they show.
 
 ## For a native speaker
 

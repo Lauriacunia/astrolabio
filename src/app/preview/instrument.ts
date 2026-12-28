@@ -6,6 +6,8 @@ import type { GroupPrimitive } from '../astrolabe/primitives';
 /** The parts that are the same for every municipality, each turned as it is shown. */
 export interface SharedParts {
   rete: GroupPrimitive;
+  /** The openwork rete, for the exploded view. */
+  paperRete: GroupPrimitive;
   rule: GroupPrimitive;
   /** Seen from its own side, as `alidade` is: left and right swap against the front. */
   back: GroupPrimitive;

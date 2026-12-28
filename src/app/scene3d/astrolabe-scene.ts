@@ -10,8 +10,8 @@ import {
   Float32BufferAttribute,
   Group,
   LatheGeometry,
-  Line,
   LineBasicMaterial,
+  LineSegments,
   Material,
   Matrix4,
   Mesh,
@@ -37,6 +37,7 @@ import {
   PIN_HEAD,
   RETE_DEPTH,
   TEXT_PIXELS_PER_MM,
+  PAPER_RETE_DEPTH,
   TOOL_THICKNESS,
   VANE_THICKNESS,
   type Theme,
@@ -66,11 +67,14 @@ export const SEPARATION: Record<LayerName, number> = {
   rule: 2,
   rete: 1,
   body: 0,
-  alidade: -1,
+  alidade: -1.25,
 };
 
 /** Front to back: the order of the stack along the pin. */
 export const LAYERS: readonly LayerName[] = ['pin', 'rule', 'rete', 'body', 'alidade'];
+
+/** The dashes of the axis of the exploded view, and the gaps between them. */
+const DASH = { length: 7, gap: 5 };
 
 /** The step about which the exploded stack opens, so that it stays in the middle. */
 const MIDDLE = 1;
@@ -138,7 +142,7 @@ export class AstrolabeScene {
 
   private readonly built = new Map<string, Built>();
   private readonly materials;
-  private readonly axis?: Line<BufferGeometry, LineBasicMaterial>;
+  private readonly axis?: LineSegments<BufferGeometry, LineBasicMaterial>;
 
   constructor(
     private readonly createCanvas: CreateCanvas,
@@ -157,6 +161,8 @@ export class AstrolabeScene {
       engraved: new MeshBasicMaterial({ color: colours.engraved, toneMapped: false }),
       rete: new MeshStandardMaterial({ ...materials.rete, color: colours.rete }),
       film: new MeshBasicMaterial({ ...materials.film, transparent: true, depthWrite: false }),
+      paper: new MeshBasicMaterial({ color: colours.paper.face, toneMapped: false }),
+      paperSide: new MeshBasicMaterial({ color: colours.paper.side, toneMapped: false }),
     };
     const layer = (name: LayerName): Group => {
       const group = new Group();
@@ -176,9 +182,17 @@ export class AstrolabeScene {
       alidade: layer('alidade'),
     };
     if (!exploded) return;
-    // The common axis of the parts, one unit each way until it is stretched.
-    this.axis = new Line(
-      new BufferGeometry().setFromPoints([new Vector3(0, 0, -1), new Vector3(0, 0, 1)]),
+    // The common axis of the parts, dashed, from where the last ends up to the first. It is
+    // stretched from nothing as they open.
+    const [low, high] = [SEPARATION.alidade, SEPARATION.pin].map(
+      (step) => (step - MIDDLE) * EXPLODED.gap,
+    );
+    const dashes: Vector3[] = [];
+    for (let z = low; z < high; z += DASH.length + DASH.gap) {
+      dashes.push(new Vector3(0, 0, z), new Vector3(0, 0, Math.min(high, z + DASH.length)));
+    }
+    this.axis = new LineSegments(
+      new BufferGeometry().setFromPoints(dashes),
       new LineBasicMaterial({ color: colours.engraved, toneMapped: false }),
     );
     this.axis.name = 'axis';
@@ -192,9 +206,11 @@ export class AstrolabeScene {
     for (const name of LAYERS) {
       this.layers[name].position.z = (SEPARATION[name] - MIDDLE) * EXPLODED.gap * progress;
     }
-    this.layers.alidade.rotation.z = EXPLODED.alidadeTurn * progress;
+    for (const name of LAYERS) this.layers[name].rotation.z = EXPLODED.turns[name] * progress;
+    // The body is thin beside the space that now lies around it.
+    this.layers.body.scale.z = 1 + (EXPLODED.bodyScale - 1) * progress;
     this.layers.pin.scale.setScalar(1 + (EXPLODED.pinScale - 1) * progress);
-    this.axis!.scale.z = (SEPARATION.pin - MIDDLE) * EXPLODED.gap * progress;
+    this.axis!.scale.z = progress;
     this.axis!.visible = progress > 0;
   }
 
@@ -222,7 +238,12 @@ export class AstrolabeScene {
       object.rotation.y = Math.PI;
       this.face(object, owned, back, HEIGHTS.face);
     });
-    this.replace('rete', rete, this.layers.rete, (object, owned) => {
+    const openwork = instrument.paperRete;
+    this.replace('rete', this.exploded ? openwork : rete, this.layers.rete, (object, owned) => {
+      if (this.exploded) {
+        this.openworkRete(object, owned, openwork);
+        return;
+      }
       const film = new Mesh(
         this.own(owned, new CircleGeometry(reteRadius(rete), 128)),
         this.materials.film,
@@ -334,8 +355,16 @@ export class AstrolabeScene {
     const texture = this.own(owned, new CanvasTexture(canvas));
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 4;
+    // Moved within the geometry: the object stays on the pin, as the surface under it does.
+    // Transparent objects are drawn by the depth of their origins, so an origin to one side would
+    // put the texts under the surface when the astrolabe is tipped.
+    const plane = new PlaneGeometry(box.width, box.height).translate(
+      box.minX + box.width / 2,
+      box.minY + box.height / 2,
+      0,
+    );
     const words = new Mesh(
-      this.own(owned, new PlaneGeometry(box.width, box.height)),
+      this.own(owned, plane),
       this.own(
         owned,
         new MeshBasicMaterial({
@@ -347,8 +376,20 @@ export class AstrolabeScene {
       ),
     );
     words.name = 'texts';
-    words.position.set(box.minX + box.width / 2, box.minY + box.height / 2, height + 2 * LIFT);
+    words.position.z = height + 2 * LIFT;
     object.add(words);
+  }
+
+  /** The rete cut out of card: solid, with its windows, so that what is under it shows. */
+  private openworkRete(object: Group, owned: Built['owned'], rete: GroupPrimitive): void {
+    const shape = cutShape(rete);
+    const geometry = this.own(owned, solid(shape, PAPER_RETE_DEPTH));
+    const mesh = new Mesh(geometry, [this.materials.paper, this.materials.paperSide]);
+    mesh.name = 'openwork';
+    mesh.position.z = HEIGHTS.rete - PAPER_RETE_DEPTH;
+    object.add(mesh);
+    this.face(object, owned, rete, HEIGHTS.rete);
+    this.outlines.rete = shape.outline.map(({ x, y }) => new Vector3(x, y, HEIGHTS.rete));
   }
 
   /** The rule or the alidade: a thin solid with its engraving. */

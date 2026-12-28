@@ -3,10 +3,19 @@
     <app-brand-mark />
     <span translate="no">Astrolab</span>
   </a>
+  <!-- There before the drawing is, so that nothing moves when it comes. -->
+  <p class="label where">
+    @if (preview(); as drawn) {
+      <span class="bracket"
+        >{{ example() ? 'Exemplo: ' : '' }}{{ drawn.municipality.name }} ·
+        {{ drawn.latitude }}</span
+      >
+    }
+  </p>
 </header>
 
 <main>
-  <div class="hero">
+  <div class="hero dots">
     <h1><span>Constrói</span> <span>o teu</span> <span>astrolábio</span></h1>
 
     <app-hero-visual
@@ -23,6 +32,7 @@
   </div>
 
   <section class="create" aria-labelledby="create">
+    <span class="stem" aria-hidden="true" appReveal><i></i></span>
     <h2 class="display" id="create">Cria o teu astrolábio grátis</h2>
     <p class="lead">
       Escolhe o teu concelho e descarrega o PDF, com as peças e as instruções de montagem. Não
@@ -36,7 +46,7 @@
 
   <app-your-astrolabe [preview]="preview()" [example]="example()" [failed]="failed()" />
   <app-parts-section [preview]="preview()" [unavailable]="unavailable()" />
-  <app-make-section [parts]="parts()" />
+  <app-make-section [parts]="parts()" [steps]="preview()?.steps" />
 </main>
 
 <app-site-footer />

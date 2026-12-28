@@ -1,10 +1,12 @@
 import { Component, input } from '@angular/core';
 
 import type { Preview } from './preview/preview.types';
+import { Reveal } from './reveal';
 
 /** The plate of the municipality, with its named points and its numbers. */
 @Component({
   selector: 'app-your-astrolabe',
+  imports: [Reveal],
   templateUrl: './your-astrolabe.html',
   styleUrl: './your-astrolabe.scss',
 })

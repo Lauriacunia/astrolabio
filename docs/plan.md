@@ -89,9 +89,21 @@ The owner supplied two images. They are third-party work, so they are described 
 ### Principles
 
 - One large visual per section, with plenty of empty space around it.
-- Structure comes from hairlines, not from boxes, shadows or gradients.
+- Structure comes from hairlines, not from shadows or gradients. A thin box holds one fact or one choice.
 - Technical labels show real data: latitude, plate radius, star count. No invented numbers and no decorative jargon.
 - Callout lines name the real parts of the astrolabe, so the decoration also teaches.
+
+### The plan drawing
+
+Approved by the owner on 2026-12-28: the page reads as a technical plan, and the PDF can follow it later.
+
+- Violet hairlines divide the page: one across between sections, one upright beside a side title. A side title is set upright, with a pale lilac band (`#e6e4fd`) behind it, and across on narrow screens.
+- A very soft grid of dots (`#d3cff5`, `#2a2558` on night) lies behind drawings.
+- Small labels stand in brackets, as «[ 41,15° N ]».
+- Large light numerals carry the few numbers that matter.
+- Boxes have a thin violet border and rounded corners, joined by short lines that end in dots.
+- Line drawings in perspective are made from the drawings of the parts (`src/app/astrolabe/isometric.ts`): white and lilac solids seen from above, with violet lines. Lines too fine to be seen are left out. The PDF can use the same code.
+- Movement happens once and then stops: lines and the path draw themselves, and drawings and boxes rise slightly, as they come into view. Nothing loops. Without the observer, or with `prefers-reduced-motion`, all is simply there.
 
 ### Type
 
@@ -128,12 +140,12 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 
 ### Page outline
 
-1. **First screen, light:** the header with the mark and the name, then the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
-2. **Create, light, centred:** «Cria o teu astrolábio grátis», the municipality selector, the download button. Below, clearly apart, the print settings in short
-3. **Your astrolabe, light:** the flat drawing for the municipality, with its real data
-4. **The parts, night:** one large 3D exploded view with callouts, and under it the flat drawing of each part, smaller. The layers open along the pin once, when the section comes into view. The stack runs across a wide screen and down a narrow one, where the pose is mostly pitch and not yaw. In this view the pin is enlarged and the alidade turns nearly upright, so that both can be seen. Without WebGL only the flat drawings remain
-5. **Make it, light:** materials, the two rete options and the steps
-6. **Footer, night**, with the mark
+1. **First screen, light:** the header with the mark and the name, a hairline, and at the right the municipality and latitude in brackets («Exemplo:» while none is chosen). Over a dot grid: the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
+2. **Create, light, centred:** a short line ending in a dot leads to «Cria o teu astrolábio grátis», the municipality selector and the download button. Below, clearly apart, the print settings as four short facts: A4, 100 %, 0 and 100 mm
+3. **Your astrolabe, light:** side title. The plate on the dot grid with its named points, three large numbers in boxes joined in a chain (latitude, diameter, stars), and the other facts smaller
+4. **The parts, night:** one large 3D exploded view, a vertical stack seen from above at every width: the split pin at the top, then the rule, the openwork rete (solid and lilac), the body and the alidade, on a dashed axis. Names stand left and right by turns, all on the right on a narrow screen. The layers open once, when the section comes into view. A drag turns it all the way round the vertical of the screen (owner's request, 2026-12-28): half way round, the front is still at the top and the back of each part is seen. Under it, the flat drawing of each part in a thin frame. Without WebGL only the flat drawings remain
+5. **Make it, light:** side title. Materials as large numerals with their full detail under them, the two retes as two boxes joined by «ou», each with its drawing, and the nine steps along a dashed path that winds three to a row, and runs straight down on a phone. Each step has a line drawing made from the parts. Then «E depois?» and the print settings in full
+6. **Footer, night:** the word «Astrolab» very large, a hairline, the author and links, then the notice and credits
 
 ### Footer
 

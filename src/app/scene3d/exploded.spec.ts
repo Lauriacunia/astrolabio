@@ -1,6 +1,6 @@
 // The exploded view of the scene and of the viewer, with real drawings.
 
-import { Line, Mesh, type PerspectiveCamera, type Scene, Vector3 } from 'three';
+import { Line, Mesh, type Object3D, type PerspectiveCamera, type Scene, Vector3 } from 'three';
 
 import { framingOf, placeCallouts } from '../callout-layout';
 import type { Instrument } from '../preview/instrument';
@@ -36,12 +36,12 @@ describe('exploded scene', () => {
 
   it('opens along the pin, evenly about the middle of the stack', () => {
     scene.separate(0.5);
-    expect(depths(scene)).toEqual([115, 57.5, 0, -57.5, -115]);
+    expect(depths(scene)).toEqual([80, 40, 0, -40, -90]);
 
     scene.separate(1);
-    expect(depths(scene)).toEqual([230, 115, 0, -115, -230]);
+    expect(depths(scene)).toEqual([160, 80, 0, -80, -180]);
     expect(scene.layers.pin.scale.x).toBeCloseTo(EXPLODED.pinScale, 9);
-    expect(scene.root.getObjectByName('axis')!.scale.z).toBe(230);
+    expect(scene.root.getObjectByName('axis')!.scale.z).toBe(1);
   });
 
   it('leaves the assembled view of the hero as it was', () => {
@@ -100,15 +100,14 @@ describe('opening movement', () => {
     expect([motion.progress, motion.moving]).toEqual([1, false]);
   });
 
-  it('is turned only a little by a drag', () => {
+  it('is turned all the way round by a drag, but tipped only a little', () => {
     const motion = new Motion(true, OPENING);
 
-    motion.drag(10_000, -10_000);
+    motion.drag(1000, -10_000);
 
-    expect(motion.pose).toEqual({
-      yaw: EXPLODED.dragLimit.yaw,
-      pitch: -EXPLODED.dragLimit.pitch,
-    });
+    // 0.008 radians for each pixel: more than a whole turn.
+    expect(motion.pose.yaw).toBeCloseTo(8, 9);
+    expect(motion.pose.pitch).toBe(-EXPLODED.dragLimit.pitch);
   });
 });
 
@@ -163,8 +162,10 @@ describe('exploded viewer', () => {
     camera.updateMatrixWorld();
     return LAYERS.flatMap((name) =>
       outlines[name].map((point) => {
-        const { x, y } = point.clone().applyMatrix4(layers[name].matrixWorld).project(camera);
-        return { x: ((x + 1) / 2) * width, y: ((1 - y) / 2) * height };
+        const placed = point.clone().applyMatrix4(layers[name].matrixWorld);
+        const distance = camera.position.z - placed.z;
+        const { x, y } = placed.project(camera);
+        return { x: ((x + 1) / 2) * width, y: ((1 - y) / 2) * height, distance };
       }),
     );
   }
@@ -202,12 +203,12 @@ describe('exploded viewer', () => {
 
     // Half the time, 51 frames at 60 a second, is half the way: 115 mm for each step.
     run(51);
-    expect(viewer.content.layers.rule.position.z).toBeCloseTo(57.5, 6);
+    expect(viewer.content.layers.rule.position.z).toBeCloseTo(40, 6);
     const rest = run();
 
     expect(51 + rest).toBeGreaterThanOrEqual(EXPLODED.seconds * 60);
     expect(51 + rest).toBeLessThanOrEqual(EXPLODED.seconds * 60 + 2);
-    expect(viewer.content.layers.rule.position.z).toBe(115);
+    expect(viewer.content.layers.rule.position.z).toBe(80);
     expect(queue).toHaveLength(0);
 
     viewer.separate();
@@ -246,7 +247,7 @@ describe('exploded viewer', () => {
     open(1200, 700, true);
 
     expect(run()).toBe(1);
-    expect(viewer.content.layers.alidade.position.z).toBe(-230);
+    expect(viewer.content.layers.alidade.position.z).toBe(-180);
   });
 
   it('ends each callout on a point of its own layer, projected by the camera', () => {
@@ -260,9 +261,63 @@ describe('exploded viewer', () => {
         Math.min(...points.map((p) => Math.hypot(p.x - anchor.x, p.y - anchor.y))),
       ).toBeLessThan(1e-6);
     }
-    // Front to back runs from left to right.
-    const xs = anchors.map((a) => a.x);
-    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+    // Front to back runs from the top down.
+    const ys = anchors.map((a) => a.y);
+    expect(ys).toEqual([...ys].sort((a, b) => a - b));
+  });
+
+  it('shows the back when turned half round: the alidade comes nearest', () => {
+    open(1200, 700, true);
+    run();
+    const nearness = () => {
+      viewer.content.root.updateMatrixWorld(true);
+      return LAYERS.map(
+        (name) => new Vector3().setFromMatrixPosition(viewer.content.layers[name].matrixWorld).z,
+      );
+    };
+    const before = nearness();
+    expect(before).toEqual([...before].sort((a, b) => b - a));
+
+    drag(Math.round(Math.PI / 0.008), 0);
+    run();
+
+    const after = nearness();
+    expect(after).toEqual([...after].sort((a, b) => a - b));
+  });
+
+  // Three.js draws transparent objects from the farthest origin to the nearest.
+  it.each([
+    ['front', 0],
+    ['back', Math.PI],
+  ])('draws the texts of the %s over the body, however it is tipped', (face, turn) => {
+    open(1200, 700, true);
+    const { root } = viewer.content;
+    const depth = (object: Object3D) =>
+      new Vector3().setFromMatrixPosition(object.matrixWorld).project(camera).z;
+
+    drag(Math.round(turn / 0.008), 0);
+    for (const dy of [0, 999, -1999]) {
+      drag(0, dy);
+      run();
+      root.updateMatrixWorld(true);
+      camera.updateMatrixWorld();
+      const texts = root.getObjectByName(face)!.getObjectByName('texts')!;
+
+      expect(depth(texts)).toBeLessThan(depth(root.getObjectByName('body-solid')!));
+    }
+  });
+
+  it('keeps the front at the top, on the same height, when turned to the back', () => {
+    open(1200, 700, true);
+    run();
+    const before = anchors.map((a) => a.y);
+
+    drag(Math.round(Math.PI / 0.008), 0);
+    run();
+
+    const after = anchors.map((a) => a.y);
+    expect(after).toEqual([...after].sort((a, b) => a - b));
+    expect(Math.abs(after[0] - before[0])).toBeLessThan(70);
   });
 
   it('runs down the screen on a narrow canvas, the front at the top', () => {
@@ -287,22 +342,21 @@ describe('exploded viewer', () => {
   ])('holds every layer and name on a canvas of %i by %i, however dragged', (width, height) => {
     open(width, height, true);
 
-    for (const [dx, dy] of [
-      [0, 0],
-      [999, 999],
-      [-1999, 0],
-      [0, -1999],
-      [1999, 0],
-    ]) {
+    // A whole turn in steps of about 15 degrees, tipped as far as it goes each way.
+    const turn = Array.from({ length: 24 }, () => [33, 0]);
+    for (const [dx, dy] of [[0, 0], ...turn, [0, 999], ...turn, [0, -1999], ...turn]) {
       drag(dx, dy);
       run();
+      // The extremes alone: one check for each of the points would take many seconds.
+      const points = seen(width, height);
+      const xs = points.map((p) => p.x);
+      const ys = points.map((p) => p.y);
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(-0.5);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(width + 0.5);
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(-0.5);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(height + 0.5);
+      expect(Math.min(...points.map((p) => p.distance))).toBeGreaterThan(camera.near);
 
-      for (const { x, y } of seen(width, height)) {
-        expect(x).toBeGreaterThanOrEqual(-0.5);
-        expect(x).toBeLessThanOrEqual(width + 0.5);
-        expect(y).toBeGreaterThanOrEqual(-0.5);
-        expect(y).toBeLessThanOrEqual(height + 0.5);
-      }
       const boxes = placeCallouts({ width, height }, anchors, labels);
       boxes.forEach((a, i) => {
         for (const b of boxes.slice(i + 1)) {
@@ -317,10 +371,10 @@ describe('exploded viewer', () => {
   it('separates the layers on screen by much of their own size', () => {
     open(1200, 700, true);
     run();
-    const centre = (z: number) =>
-      turned(new Vector3(0, 0, z), framingOf({ width: 1200, height: 700 }, labels).rest).x;
+    const height = (z: number) =>
+      turned(new Vector3(0, 0, z), framingOf({ width: 1200, height: 700 }, labels).rest).y;
 
-    // One step along the pin is 0.83 of a step across the screen at this yaw.
-    expect(Math.abs(centre(EXPLODED.gap) - centre(0))).toBeGreaterThan(90);
+    // One step along the pin is 0.83 of a step up the screen at this pitch.
+    expect(height(EXPLODED.gap) - height(0)).toBeGreaterThan(60);
   });
 });

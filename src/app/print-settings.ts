@@ -13,13 +13,15 @@ import { pageNumber, printerPage } from './astrolabe/page-order';
       <h3 [id]="headingId()">Antes de imprimir</h3>
       @if (compact()) {
         <ul>
-          <li>Papel <strong>A4</strong>, só de um lado</li>
-          <li>Escala <strong>100&nbsp;%</strong>, nunca «ajustar à página»</li>
-          <li>Margens: <strong>nenhumas</strong></li>
+          <li><strong>A4</strong> <span>só de um lado</span></li>
+          <li><strong>100&nbsp;%</strong> <span>escala: nunca «ajustar à página»</span></li>
+          <li><strong>0</strong> <span>Margens: nenhumas</span></li>
           <li>
-            Antes de usar cartolina ou película, testa a página&nbsp;{{ testPage }} (na impressora,
-            escreve {{ testSheet }}): a escala tem de medir
             <strong>100&nbsp;mm</strong>
+            <span
+              >mede a escala da página&nbsp;{{ testPage }} (na impressora, escreve {{ testSheet }})
+              antes da cartolina ou película</span
+            >
           </li>
         </ul>
       } @else {

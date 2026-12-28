@@ -8,6 +8,11 @@
   --color-lavender: #a99dff;
   /* Decorative only: too light for lines that carry meaning. */
   --color-hairline: #e2e1ea;
+  /* The rules of the plan drawing, and its soft dots and pale bands. */
+  --color-line: var(--color-violet-blue);
+  --color-dot: #d3cff5;
+  --color-night-dot: #2a2558;
+  --color-tint: #e6e4fd;
   --color-warning-border: #a86500;
   --color-warning-surface: #fff3c4;
   --color-warning-ink: #5c3d00;
@@ -78,4 +83,91 @@ body {
     var(--corner) bottom right / 1.25rem 1px,
     var(--corner) bottom right / 1px 1.25rem;
   background-repeat: no-repeat;
+}
+
+/* A very soft grid of dots, behind a drawing. */
+.dots {
+  background-image: radial-gradient(circle, var(--color-dot) 1px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+
+/* A label in brackets. The brackets are decoration: they are not read out. */
+.bracket::before {
+  content: '[\00a0' / '';
+}
+
+.bracket::after {
+  content: '\00a0]' / '';
+}
+
+/* A section with its title to one side: across on a narrow screen, upright on a wide one. */
+.sheet {
+  border-top: 1px solid var(--color-line);
+}
+
+.sheet > .side {
+  padding: var(--section-space) var(--gutter) 0;
+}
+
+.sheet > .content {
+  min-width: 0;
+  padding: 2rem var(--gutter) var(--section-space);
+}
+
+.side-title {
+  display: inline-block;
+  margin: 0;
+  background: linear-gradient(var(--color-tint) 0 0) left bottom / 55% 40% no-repeat;
+  font-size: min(clamp(2rem, 8vw, 4rem), 15vw);
+  font-stretch: 125%;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  hyphens: none;
+}
+
+@media (min-width: 64rem) {
+  .sheet {
+    display: grid;
+    grid-template-columns: clamp(7rem, 13vw, 12rem) minmax(0, 1fr);
+  }
+
+  .sheet > .side {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 4rem 0;
+    border-right: 1px solid var(--color-line);
+  }
+
+  .sheet > .side.start {
+    align-items: flex-start;
+  }
+
+  .sheet > .content {
+    padding: 4rem var(--gutter) 5rem clamp(2rem, 4vw, 4rem);
+  }
+
+  .side-title {
+    background-position: right top;
+    background-size: 50% 60%;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+  }
+}
+
+/* Movement, once: what [appReveal] marks draws itself or rises when it comes into view. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .rise {
+    transition:
+      opacity 0.6s ease var(--delay, 0s),
+      translate 0.6s ease var(--delay, 0s);
+  }
+
+  [data-waiting] .rise {
+    opacity: 0;
+    translate: 0 1rem;
+  }
 }

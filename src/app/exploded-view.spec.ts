@@ -102,7 +102,7 @@ describe('ExplodedView', () => {
   it('names the parts once each, front to back, in real text', async () => {
     await open();
 
-    expect(texts('li .name')).toEqual(['Atache', 'Régua', 'Aranha', 'Frente e verso', 'Alidade']);
+    expect(texts('li .name')).toEqual(['Atache', 'Régua', 'Aranha', 'Corpo', 'Alidade']);
     expect(texts('li .note')[0]).toBe('Junta tudo pelo centro');
     expect(page.querySelector('.leaders')!.getAttribute('aria-hidden')).toBe('true');
     expect(page.querySelector('h2, h3, h4')).toBeNull();
@@ -165,7 +165,7 @@ describe('ExplodedView', () => {
     const first = page.querySelector<HTMLElement>('li')!;
     expect(first.style.transform).toMatch(/^translate\(.+px, .+px\)$/);
     expect(page.querySelectorAll('path')[4].getAttribute('d')).toMatch(/^M40 100L/);
-    expect(page.querySelectorAll('rect')[4].getAttribute('x')).toBe('36.5');
+    expect(page.querySelectorAll('circle')[4].getAttribute('cx')).toBe('40');
   });
 
   it('passes the framing for its canvas to the viewer', async () => {

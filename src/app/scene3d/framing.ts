@@ -30,14 +30,17 @@ export interface Shot {
   pixel: number;
 }
 
-/** A point after the turn of the astrolabe: first about the vertical axis, then the level one. */
+/**
+ * A point of the exploded view after its turn: tipped about the level axis first, and then turned
+ * about the vertical one, so that a turn never makes the stack fall over.
+ */
 export function turned({ x, y, z }: Point3, { yaw, pitch }: Pose): Point3 {
-  const across = x * Math.cos(yaw) + z * Math.sin(yaw);
-  const depth = z * Math.cos(yaw) - x * Math.sin(yaw);
+  const up = y * Math.cos(pitch) - z * Math.sin(pitch);
+  const depth = y * Math.sin(pitch) + z * Math.cos(pitch);
   return {
-    x: across,
-    y: y * Math.cos(pitch) - depth * Math.sin(pitch),
-    z: y * Math.sin(pitch) + depth * Math.cos(pitch),
+    x: x * Math.cos(yaw) + depth * Math.sin(yaw),
+    y: up,
+    z: depth * Math.cos(yaw) - x * Math.sin(yaw),
   };
 }
 

@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 import { ExplodedView } from './exploded-view';
 import type { Drawing, Preview } from './preview/preview.types';
+import { Reveal } from './reveal';
 
 interface Part {
   name: string;
@@ -28,7 +29,7 @@ const PARTS: readonly Part[] = [
 
 @Component({
   selector: 'app-parts-section',
-  imports: [ExplodedView],
+  imports: [ExplodedView, Reveal],
   templateUrl: './parts-section.html',
   styleUrl: './parts-section.scss',
 })

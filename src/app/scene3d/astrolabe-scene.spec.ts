@@ -46,7 +46,7 @@ describe('AstrolabeScene', () => {
       (name) => scene.layers[name as keyof typeof scene.layers].userData['separation'],
     );
 
-    expect(separations).toEqual([3, 2, 1, 0, -1]);
+    expect(separations).toEqual([3, 2, 1, 0, -1.25]);
     expect(scene.root.children).toHaveLength(5);
   });
 

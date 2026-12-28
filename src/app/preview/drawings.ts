@@ -10,6 +10,15 @@ import type { Municipality } from '../astrolabe/data/types';
 import { formatLatitude } from '../astrolabe/format';
 import { buildFront } from '../astrolabe/front';
 import { translate } from '../astrolabe/page';
+import {
+  BLUEPRINT_COLOURS,
+  STEP_FIGURES,
+  filmReteFigure,
+  paperReteFigure,
+  withoutMarks,
+  type DrawnParts,
+  type Figure,
+} from '../astrolabe/isometric';
 import { frontLabels } from '../astrolabe/pages';
 import { STROKES, flatten, type Colours, type GroupPrimitive } from '../astrolabe/primitives';
 import { altitudeCircle, zenith, type Circle, type Point } from '../astrolabe/projection';
@@ -24,12 +33,13 @@ import {
   VIOLET_BLUE,
   type SharedParts,
 } from './instrument';
-import type { Callout, Drawing, Fact, Parts, Preview } from './preview.types';
+import type { Callout, Drawing, Fact, Highlight, Parts, Preview } from './preview.types';
 
 const TOOL = { width: 182, height: 24 };
 
 /** Turns of the rete, the rule and the alidade when assembled. Any would do. */
 const RETE_TURN = -40 * DEGREE;
+const PAPER_RETE_TURN = 46 * DEGREE;
 const RULE_TURN = 28 * DEGREE;
 const ALIDADE_TURN = 35 * DEGREE;
 
@@ -50,9 +60,31 @@ function draw(
   drop = 0,
 ): Drawing {
   const moved = elements.map((element) => translate(element, { x: 0, y: -drop }));
-  const svg = renderSvg(moved, { size, colours });
-  return { url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, ...size };
+  return image(renderSvg(moved, { size, colours }), size);
 }
+
+const image = (svg: string, size: { width: number; height: number }): Drawing => ({
+  url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+  ...size,
+});
+
+/** A drawing in perspective, shown much smaller than it is: no line finer than can be seen. */
+function figure({ elements, width, height }: Figure): Drawing {
+  const size = { width: Math.round(width), height: Math.round(height) };
+  return image(renderSvg(elements, { size, colours: BLUEPRINT_COLOURS, minStroke: 0.5 }), size);
+}
+
+/** The parts as they are drawn flat, without the turns of the assembled astrolabe. */
+const drawnParts = (retes: Retes, shared: SharedParts, front: GroupPrimitive): DrawnParts => ({
+  front,
+  back: shared.back,
+  rule: { ...shared.rule, rotation: 0 },
+  alidade: { ...shared.alidade, rotation: 0 },
+  filmRete: retes.film,
+  paperRete: retes.paper,
+  pinholeVane: shared.pinholeVane,
+  targetVane: shared.targetVane,
+});
 
 const disc = (element: GroupPrimitive, colour: string): Drawing =>
   draw([element], DISC, painted(colour), DISC_DROP);
@@ -67,6 +99,7 @@ export function drawParts(retes: Retes): Parts {
   const alidade = buildAlidade({ name: PART_NAMES.alidade.text });
   const assembly: SharedParts = {
     rete: { ...retes.film, rotation: RETE_TURN },
+    paperRete: { ...withoutMarks(retes.paper), rotation: PAPER_RETE_TURN },
     rule: { ...rule, rotation: RULE_TURN },
     back,
     alidade: { ...alidade, rotation: ALIDADE_TURN },
@@ -74,8 +107,14 @@ export function drawParts(retes: Retes): Parts {
     targetVane: buildVane('target', VANE_NAMES.target),
   };
 
+  // None of the figures made here shows the front.
+  const flat = drawnParts(retes, assembly, back);
+
   return {
     assembly,
+    filmFigure: figure(filmReteFigure(flat)),
+    paperFigure: figure(paperReteFigure(flat)),
+    steps: STEP_FIGURES.map((step) => (step.ofPlace ? undefined : figure(step.draw(flat)))),
     rule: draw([rule], TOOL, lines),
     filmRete: disc(retes.film, LAVENDER),
     paperRete: disc(retes.paper, LAVENDER),
@@ -131,16 +170,23 @@ export function drawPlace(municipality: Municipality, retes: Retes, parts: Parts
     DISC_DROP,
   );
 
+  const highlights: Highlight[] = [
+    { label: 'Latitude', value: written, note: 'a placa é calculada para aqui' },
+    {
+      label: 'Diâmetro',
+      value: `${number.format((2 * MOTHER_RADIUS) / 10)}\u00a0cm`,
+      note: 'o corpo, sem o suporte',
+    },
+    { label: 'Estrelas', value: String(parts.paperStars), note: 'na aranha de cartolina' },
+  ];
   const facts: Fact[] = [
-    { label: 'Latitude', value: written },
     { label: 'Longitude', value: longitude },
     { label: 'Raio da placa', value: millimetres(CAPRICORN_RADIUS) },
-    { label: 'Diâmetro do corpo', value: millimetres(2 * MOTHER_RADIUS) },
     { label: 'Raio do horizonte', value: millimetres(altitudeCircle(0, latitude).radius) },
     { label: 'Do centro ao zénite', value: millimetres(zenith(latitude).y) },
     { label: 'Estrelas na aranha A', value: String(parts.filmStars) },
-    { label: 'Estrelas na aranha B', value: String(parts.paperStars) },
   ];
+  const flat = drawnParts(retes, parts.assembly, front);
 
   return {
     municipality,
@@ -149,7 +195,9 @@ export function drawPlace(municipality: Municipality, retes: Retes, parts: Parts
     plate: disc(front, VIOLET_BLUE),
     front: disc(front, LAVENDER),
     callouts: frontCallouts(latitude),
+    highlights,
     facts,
+    steps: STEP_FIGURES.map((step, i) => parts.steps[i] ?? figure(step.draw(flat))),
     latitude: written,
     plateRadius: millimetres(CAPRICORN_RADIUS),
     parts,

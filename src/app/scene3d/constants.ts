@@ -12,6 +12,8 @@ export const RETE_DEPTH = 0.6;
 /** Thickness of the rule and of the alidade. */
 export const TOOL_THICKNESS = 1;
 export const VANE_THICKNESS = 1.2;
+/** Thickness of the openwork rete of the exploded view. */
+export const PAPER_RETE_DEPTH = 2.5;
 /** How far an engraving stands off its surface, to be drawn over it. */
 export const LIFT = 0.06;
 /**
@@ -31,6 +33,8 @@ export const COLOURS = {
   engraved: LIGHT_VIOLET,
   /** Lines and stars of the rete. */
   rete: VIOLET_BLUE,
+  /** The openwork rete of the exploded view: its faces and its cut sides. */
+  paper: { face: '#5a4ee0', side: '#3c33a0' },
 };
 
 export const MATERIALS = {
@@ -44,20 +48,20 @@ export const MATERIALS = {
 };
 
 export interface Theme {
-  colours: { engraved: string; rete: string };
+  colours: { engraved: string; rete: string; paper: { face: string; side: string } };
   materials: Record<keyof typeof MATERIALS, object>;
 }
 
 /** For the light background of the hero. */
 export const PAPER_THEME: Theme = { colours: COLOURS, materials: MATERIALS };
 
-/** For the night background: dark glass and metal, with light lines. */
+/** For the night background: dark, nearly opaque solids and metal, with light lines. */
 export const NIGHT_THEME: Theme = {
-  colours: { engraved: LAVENDER, rete: STARLIGHT },
+  colours: { engraved: LAVENDER, rete: STARLIGHT, paper: COLOURS.paper },
   materials: {
-    glass: { color: '#2b2668', metalness: 0.15, roughness: 0.35, opacity: 0.8 },
+    glass: { color: '#1c1850', metalness: 0.05, roughness: 0.7, opacity: 0.94 },
     metal: { color: '#8f86d0', metalness: 0.85, roughness: 0.35 },
-    blade: { color: '#4a429c', metalness: 0.35, roughness: 0.4, opacity: 0.85 },
+    blade: { color: '#3d3596', metalness: 0.2, roughness: 0.55, opacity: 0.95 },
     rete: { metalness: 0.2, roughness: 0.45 },
     film: { color: LAVENDER, opacity: 0.1 },
   },
@@ -87,19 +91,32 @@ export const MOTION = {
   maxPitch: 0.85,
 };
 
-/** The exploded view. Its rest pose depends on the canvas: see callout-layout.ts. */
+const DEGREE = Math.PI / 180;
+
+/** The exploded view. Its rest pose is in callout-layout.ts. */
 export const EXPLODED = {
   /** Millimetres along the pin for each step of separation. */
-  gap: 115,
+  gap: 80,
   /** The split pin is this much larger when apart, so that it can be seen. */
   pinScale: 2.8,
-  /** The alidade turns as it comes apart, to stand nearly upright: the body would hide a level one. */
-  alidadeTurn: (-40 * Math.PI) / 180,
+  /** How each layer turns about the pin as it comes apart, so that no two parts line up. */
+  turns: {
+    pin: 0,
+    rule: 8 * DEGREE,
+    rete: 0,
+    body: -24 * DEGREE,
+    alidade: 60 * DEGREE,
+  },
+  bodyScale: 2,
   seconds: 1.7,
   /** The share of the rest pose at which it starts, turning as it opens. */
   from: 0.45,
   tilt: { yaw: 0.07, pitch: 0.05 },
-  /** How far a drag turns it from rest: enough to look round, too little to hide a layer. */
-  dragLimit: { yaw: 0.35, pitch: 0.25 },
+  /**
+   * A drag turns it all the way round the vertical of the screen, on which the stack stands: half
+   * way round, the front is still at the top and the back of each part is seen. It tips only a
+   * little.
+   */
+  dragLimit: { yaw: Infinity, pitch: 0.25 },
   maxPitch: 1.3,
 };

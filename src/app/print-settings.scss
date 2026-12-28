@@ -23,35 +23,52 @@ li {
   border-top: 1px solid var(--color-hairline);
 }
 
-/* Quiet: small, muted, under a hairline. A list on a phone, a row where there is room. */
+/* Quiet: four short facts, small and muted. */
 :host(.compact) {
   color: var(--color-muted-ink);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   text-align: left;
 
   section {
-    border-top: 1px solid var(--color-hairline);
-    padding-top: 1rem;
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  li {
-    padding-block: 0.2rem;
     border: 0;
   }
 
-  @media (min-width: 40rem) {
+  h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
     text-align: center;
+    text-transform: uppercase;
+  }
 
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0;
+  }
+
+  li {
+    padding: 0 1rem;
+    border: 0;
+    border-left: 1px solid #b9b1fb;
+  }
+
+  strong {
+    display: block;
+    color: var(--color-violet-blue);
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+
+  @media (min-width: 48rem) {
     ul {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0 2rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    li:first-child {
+      border-left: 0;
     }
   }
 }

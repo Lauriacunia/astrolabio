@@ -75,13 +75,22 @@ describe('App', () => {
       expect(get('header a').getAttribute('href')).toBe('?place=porto#top');
     });
 
-    it('repeats the mark in the footer, with the name as its text alternative', async () => {
+    it('closes the page with the name, large, as text', async () => {
       await open();
 
-      const mark = get('footer app-brand-mark');
+      expect(text(get('footer .word'))).toBe('Astrolab');
+    });
 
-      expect(mark.getAttribute('role')).toBe('img');
-      expect(mark.getAttribute('aria-label')).toBe('Astrolab');
+    it('names the example municipality and its latitude in the header, and then the chosen one', async () => {
+      await open();
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      expect(text(get('header .where'))).toBe('Exemplo: Porto · 41,15° N');
+
+      await choose('funchal');
+      await new Promise((resolve) => setTimeout(resolve));
+      await fixture.whenStable();
+      expect(text(get('header .where'))).toMatch(/^Funchal · 32,\d\d° N$/);
     });
   });
 
@@ -552,6 +561,7 @@ describe('App', () => {
 
       for (const settings of [short, full]) {
         for (const wanted of ['A4', '100 %', 'ajustar à página', 'Margens: nenhumas', '100 mm']) {
+          expect(text(settings)).toContain('só de um lado');
           expect(text(settings)).toContain(wanted);
         }
       }

@@ -17,7 +17,7 @@
       <svg #leaders class="leaders" aria-hidden="true" focusable="false">
         @for (part of names; track part.name) {
           <path />
-          <rect width="7" height="7" />
+          <circle r="3.5" />
         }
       </svg>
       <ul aria-label="Nomes das peças" [attr.aria-hidden]="solid() ? null : 'true'">
@@ -30,4 +30,9 @@
       </ul>
     }
   </div>
+  <!-- It keeps its room before the view is drawn, so that nothing moves. -->
+  <p class="label hints" [class.shown]="solid()" [attr.aria-hidden]="solid() ? null : 'true'">
+    <span class="bracket">Arrasta para girar</span>
+    <span class="bracket">5 peças · 1 eixo</span>
+  </p>
 }

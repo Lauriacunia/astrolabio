@@ -287,3 +287,17 @@ describe('a linked word', () => {
     expect(svg).toContain('><a href="https://example.org">CC &#38; CC0</a></text>');
   });
 });
+
+describe('renderSvg with a least stroke', () => {
+  it('makes no line thinner than asked, and leaves the wider ones', () => {
+    const svg = renderSvg(
+      [
+        { kind: 'line', from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, style: 'altitude' },
+        { kind: 'line', from: { x: 0, y: 0 }, to: { x: 1, y: 1 }, style: 'horizon' },
+      ],
+      { size: 10, minStroke: 0.5 },
+    );
+
+    expect([...svg.matchAll(/stroke-width="([^"]+)"/g)].map((m) => m[1])).toEqual(['0.5', '0.6']);
+  });
+});

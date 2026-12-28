@@ -6,15 +6,46 @@
 export const INTRO =
   'Imprime, recorta, cola e junta tudo. Não precisas de saber astronomia para o montar. **Cortar o cartão com o x-ato é trabalho para um adulto.**';
 
-export const MATERIALS = [
-  '6 folhas de papel normal (80 a 120\u00a0g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)',
-  'Cartolina de 200 a 300\u00a0g/m²: 1 folha, ou 2 com a aranha\u00a0B. Vê o máximo que a tua impressora aceita',
-  '1 folha de película transparente, só para a aranha\u00a0A',
-  'Cartão rígido de 1,5 a 2\u00a0mm, com pelo menos 20 × 23\u00a0cm',
-  '1 atache (prego de latão com duas pernas que se abrem), com pernas de 20 a 30\u00a0mm',
-  '2 anilhas com 20\u00a0mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache',
-  'Cola em stick, fita-cola transparente e 50\u00a0cm de fio',
+/** A material: how many, what, and the rest of what there is to know about it. */
+export interface Material {
+  count: string;
+  name: string;
+  detail: string;
+}
+
+export const MATERIALS: readonly Material[] = [
+  {
+    count: '6',
+    name: 'folhas de papel normal',
+    detail:
+      'De 80 a 120\u00a0g/m²: 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)',
+  },
+  {
+    count: '2',
+    name: 'folhas de cartolina, no máximo',
+    detail:
+      'De 200 a 300\u00a0g/m²: 1 folha, ou 2 com a aranha\u00a0B. Vê o máximo que a tua impressora aceita',
+  },
+  { count: '1', name: 'folha de película transparente', detail: 'Só para a aranha\u00a0A' },
+  {
+    count: '1',
+    name: 'cartão rígido, 20 × 23\u00a0cm',
+    detail: 'De 1,5 a 2\u00a0mm, com pelo menos esse tamanho',
+  },
+  {
+    count: '1',
+    name: 'atache',
+    detail: 'Prego de latão com duas pernas que se abrem, de 20 a 30\u00a0mm',
+  },
+  {
+    count: '2',
+    name: 'anilhas',
+    detail:
+      'Com 20\u00a0mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache',
+  },
 ];
+
+export const ALSO = 'E ainda: cola em stick, fita-cola transparente e 50\u00a0cm de fio.';
 
 export const NOTES = [
   '**Ferramentas:** tesoura, x-ato, régua de metal, base de corte, agulha grossa e dois alfinetes. Para testar: um peso pequeno, como uma porca.',
@@ -22,7 +53,7 @@ export const NOTES = [
 ];
 
 export const RETES_INTRO =
-  'As duas mostram o céu da mesma maneira. Muda o material, o número de estrelas e o trabalho.';
+  'As duas mostram o céu da mesma maneira. Mudam o material, o número de estrelas e o trabalho.';
 
 /** The two retes. Without the counts of the drawings, a dash stands rather than a wrong number. */
 export function retes(counts?: { stars: number; openings: number }) {
@@ -34,7 +65,9 @@ export function retes(counts?: { stars: number; openings: number }) {
   ];
   return [
     {
-      name: 'A: película (página\u00a04)',
+      letter: 'A',
+      name: 'Película',
+      page: 'página\u00a04',
       rows: rows(
         'Película própria para a tua impressora, ou uma loja de cópias',
         'Muitas, com as linhas das constelações',
@@ -43,7 +76,9 @@ export function retes(counts?: { stars: number; openings: number }) {
       ),
     },
     {
-      name: 'B: cartolina (página\u00a05)',
+      letter: 'B',
+      name: 'Cartolina',
+      page: 'página\u00a05',
       rows: rows(
         'Cartolina e x-ato',
         counts ? `${counts.stars} estrelas brilhantes, quase todas na ponta de um bico` : '—',

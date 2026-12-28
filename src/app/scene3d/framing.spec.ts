@@ -14,12 +14,16 @@ const points = [
 ];
 
 describe('framing', () => {
-  it('turns about the vertical axis, then the level one', () => {
+  it('tips about the level axis, then turns about the vertical one', () => {
     const side = turned({ x: 0, y: 0, z: 1 }, { yaw: Math.PI / 2, pitch: 0 });
     expect([side.x, side.y, side.z].map((v) => +v.toFixed(9))).toEqual([1, 0, 0]);
 
     const up = turned({ x: 0, y: 0, z: 1 }, { yaw: 0, pitch: -Math.PI / 2 });
     expect([up.x, up.y, up.z].map((v) => +v.toFixed(9))).toEqual([0, 1, 0]);
+
+    // Tipped onto the vertical first, the turn leaves it there.
+    const both = turned({ x: 0, y: 0, z: 1 }, { yaw: Math.PI / 2, pitch: -Math.PI / 2 });
+    expect([both.x, both.y, both.z].map((v) => +v.toFixed(9) + 0)).toEqual([0, 1, 0]);
   });
 
   it('stands where the widest points reach the edges', () => {

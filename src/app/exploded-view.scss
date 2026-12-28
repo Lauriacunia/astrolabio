@@ -1,6 +1,20 @@
 :host {
   display: block;
-  margin-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0 0;
+  color: var(--color-lavender);
+  font-size: 0.75rem;
+  visibility: hidden;
+
+  &.shown {
+    visibility: visible;
+  }
 }
 
 :host.absent {
@@ -41,7 +55,7 @@ ul {
   stroke: var(--color-lavender);
   stroke-width: 1px;
 
-  rect {
+  circle {
     stroke: none;
   }
 }
@@ -64,6 +78,14 @@ li {
   text-shadow:
     0 0 4px var(--color-night),
     0 0 8px var(--color-night);
+}
+
+.left {
+  text-align: right;
+
+  .note {
+    margin-left: auto;
+  }
 }
 
 .name {

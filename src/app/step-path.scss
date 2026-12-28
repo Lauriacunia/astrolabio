@@ -1,0 +1,178 @@
+/* The nine steps along a dashed path: three to a row, there and back, where there is room, and
+   straight down where there is not. The order of the page is always 1 to 9. */
+
+.path {
+  --gap: 2.5rem;
+  --line: 2px dashed var(--color-line);
+
+  container-type: inline-size;
+  margin-bottom: 2.5rem;
+}
+
+ol {
+  display: grid;
+  gap: var(--gap);
+}
+
+li {
+  position: relative;
+  min-width: 0;
+}
+
+.art {
+  aspect-ratio: 4 / 3;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+li p {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.num {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-violet-blue);
+  color: var(--color-paper);
+}
+
+/* Down: the line runs through the numbers. */
+li {
+  display: flex;
+  flex-direction: column;
+
+  p {
+    order: -1;
+  }
+
+  .art {
+    box-sizing: border-box;
+    width: min(100%, 22rem);
+    padding-left: 2.75rem;
+  }
+
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    left: calc(1rem - 1px);
+    height: calc(100% + var(--gap));
+    border-left: var(--line);
+    transform-origin: top;
+  }
+}
+
+@container (min-width: 40rem) {
+  ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    column-gap: 0;
+  }
+
+  li {
+    grid-row: 1;
+
+    p {
+      order: 0;
+      justify-content: center;
+      padding: 0.75rem 1rem 0;
+    }
+
+    .art {
+      width: 64%;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    /* At the middle of the drawings: they are 64% of a third of the path, at 4 to 3. */
+    &:not(:last-child)::before {
+      top: 8cqw;
+      left: 84%;
+      width: 32%;
+      height: 0;
+      border: 0;
+      border-top: var(--line);
+      transform-origin: left;
+    }
+
+    /* The turns at the ends of the rows. */
+    &:nth-child(3)::before,
+    &:nth-child(6)::before {
+      box-sizing: border-box;
+      width: 14%;
+      height: calc(100% + var(--gap));
+      border: var(--line);
+      transform-origin: top;
+    }
+
+    &:nth-child(3)::before {
+      border-left: 0;
+      border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+    }
+
+    &:nth-child(4)::before,
+    &:nth-child(5)::before {
+      right: 84%;
+      left: auto;
+      transform-origin: right;
+    }
+
+    &:nth-child(6)::before {
+      right: 86%;
+      left: auto;
+      border-right: 0;
+      border-radius: 100% 0 0 100% / 50% 0 0 50%;
+    }
+  }
+
+  li:nth-child(1),
+  li:nth-child(6),
+  li:nth-child(7) {
+    grid-column: 1;
+  }
+
+  li:nth-child(2),
+  li:nth-child(5),
+  li:nth-child(8) {
+    grid-column: 2;
+  }
+
+  li:nth-child(3),
+  li:nth-child(4),
+  li:nth-child(9) {
+    grid-column: 3;
+  }
+
+  li:nth-child(n + 4) {
+    grid-row: 2;
+  }
+
+  li:nth-child(n + 7) {
+    grid-row: 3;
+  }
+}
+
+/* The path draws itself on from each step as that step comes into view. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  li::before {
+    transition: scale 0.6s ease var(--delay, 0s);
+  }
+
+  li[data-waiting]::before {
+    scale: 0;
+  }
+}

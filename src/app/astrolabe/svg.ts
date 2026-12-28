@@ -21,6 +21,8 @@ export interface SvgOptions {
   fontFamily?: string;
   /** Prefix for element ids, to keep them unique when several drawings share a page. */
   idPrefix?: string;
+  /** Millimetres: no stroke is thinner, for a drawing shown far smaller than it is. */
+  minStroke?: number;
 }
 
 const number = (value: number): string => String(Math.round(value * 1000) / 1000);
@@ -77,7 +79,13 @@ function arcData(
 
 export function renderSvg(
   elements: readonly Primitive[],
-  { size, colours = {}, fontFamily = 'Archivo, Arial, sans-serif', idPrefix = 'a' }: SvgOptions,
+  {
+    size,
+    colours = {},
+    fontFamily = 'Archivo, Arial, sans-serif',
+    idPrefix = 'a',
+    minStroke = 0,
+  }: SvgOptions,
 ): string {
   let textPaths = 0;
 
@@ -87,7 +95,7 @@ export function renderSvg(
       return `class="${style}" fill="${painted.colour}" stroke="none"`;
     }
     const dash = painted.dash.length ? ` stroke-dasharray="${painted.dash.join(' ')}"` : '';
-    return `class="${style}" fill="none" stroke="${painted.colour}" stroke-width="${painted.width}"${dash}`;
+    return `class="${style}" fill="none" stroke="${painted.colour}" stroke-width="${Math.max(minStroke, painted.width)}"${dash}`;
   };
 
   const weight = (style: StyleName): string =>

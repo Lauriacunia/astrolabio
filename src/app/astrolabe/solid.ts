@@ -189,7 +189,8 @@ function facet(segment: Segment, view: View): Facet | null {
   const normal = { x: (command.to.y - from.y) / length, y: (from.x - command.to.x) / length };
   if (view.depth({ ...normal, z: 0 }) <= 0) return null;
   const lit = (normal.x * LIGHT.x + normal.y * LIGHT.y + 1) / 2;
-  return { segment, shade: Math.min(SHADES, 1 + Math.floor(lit * SHADES)) };
+  // The light is not quite of length one, so a wall turned straight from it can fall just below 0.
+  return { segment, shade: Math.max(1, Math.min(SHADES, 1 + Math.floor(lit * SHADES))) };
 }
 
 /** Neighbouring facets that all pass `same`, as runs. A loop is not cut where it starts. */

@@ -9,6 +9,7 @@ import { PlaceStore } from './place-store';
 import { PreviewBuilder } from './preview/preview-builder';
 import type { Parts, Preview } from './preview/preview.types';
 import { PrintSettings } from './print-settings';
+import { Reveal } from './reveal';
 import { SiteFooter } from './site-footer';
 import { YourAstrolabe } from './your-astrolabe';
 
@@ -24,6 +25,7 @@ const EXAMPLE = 'porto';
     MakeSection,
     PartsSection,
     PrintSettings,
+    Reveal,
     SiteFooter,
     YourAstrolabe,
   ],

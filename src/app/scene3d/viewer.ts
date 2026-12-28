@@ -75,6 +75,8 @@ export class AstrolabeViewer {
       apart,
     );
     this.motion = new Motion(options.reducedMotion, apart ? OPENING : ENTRANCE);
+    // The same order of turns as `turned` in framing.ts.
+    if (apart) this.content.root.rotation.order = 'YXZ';
 
     const distance = DISC.height / 2 / Math.tan(CAMERA.fieldOfView / 2);
     this.camera = new PerspectiveCamera(
@@ -252,8 +254,7 @@ export class AstrolabeViewer {
 
     return this.points().map((layer, i) => {
       const seen = layer.map((point) => onCanvas(turned(point, pose), shot));
-      const reach = ({ x, y }: { x: number; y: number }): number =>
-        sides[i] === 'right' ? x : sides[i] === 'top' ? -y : y;
+      const reach = ({ x }: { x: number }): number => (sides[i] === 'right' ? x : -x);
       return seen.reduce((best, point) => (reach(point) > reach(best) ? point : best));
     });
   }

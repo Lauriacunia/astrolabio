@@ -1,65 +1,106 @@
-<section class="page-section" aria-labelledby="make">
-  <h2 class="display" id="make">Como fazer</h2>
-  <!-- On one line: any space added between the runs would show. -->
-  <!-- prettier-ignore -->
-  <p class="lead">@for (run of intro; track $index) {@if (run.bold) {<strong>{{ run.text }}</strong>} @else {<span>{{ run.text }}</span>}}</p>
-  <p class="sun">{{ warning }}</p>
+<section class="sheet" aria-labelledby="make">
+  <div class="side start">
+    <h2 class="side-title" id="make">Como fazer</h2>
+  </div>
 
-  <div class="block">
+  <div class="content">
+    <!-- On one line: any space added between the runs would show. -->
+    <!-- prettier-ignore -->
+    <p class="lead">@for (run of intro; track $index) {@if (run.bold) {<strong>{{ run.text }}</strong>} @else {<span>{{ run.text }}</span>}}</p>
+    <p class="sun">{{ warning }}</p>
+
     <h3>Materiais</h3>
-    <div>
-      <ul class="rows">
-        @for (material of materials; track material) {
-          <li>{{ material }}</li>
+    <ul class="materials" appReveal>
+      @for (material of materials; track material.name; let i = $index) {
+        <li class="rise" [style.--delay]="i * 0.08 + 's'">
+          <p>
+            <span class="count">{{ material.count }}</span>&ngsp;
+            <span class="what">{{ material.name }}</span>
+          </p>
+          <p class="detail">{{ material.detail }}</p>
+        </li>
+      }
+    </ul>
+    <p>{{ also }}</p>
+    @for (note of notes; track $index) {
+      <!-- On one line: any space added between the runs would show. -->
+      <!-- prettier-ignore -->
+      <p class="detail">@for (run of note; track $index) {@if (run.bold) {<strong>{{ run.text }}</strong>} @else {<span>{{ run.text }}</span>}}</p>
+    }
+
+    <h3>Escolhe uma aranha: só precisas de uma</h3>
+    <p>{{ retesIntro }}</p>
+    <div class="retes" appReveal>
+      @for (rete of retes(); track rete.letter; let first = $first) {
+        @if (!first) {
+          <p class="or">ou</p>
         }
-      </ul>
-      @for (note of notes; track $index) {
-        <!-- On one line: any space added between the runs would show. -->
-        <!-- prettier-ignore -->
-        <p>@for (run of note; track $index) {@if (run.bold) {<strong>{{ run.text }}</strong>} @else {<span>{{ run.text }}</span>}}</p>
+        <div class="rete rise">
+          <div class="in">
+            <div class="art">
+              @if (rete.drawing; as drawing) {
+                <img
+                  [src]="drawing.url"
+                  [width]="drawing.width"
+                  [height]="drawing.height"
+                  alt=""
+                  decoding="async"
+                  loading="lazy"
+                />
+              }
+            </div>
+            <div>
+              <p class="label letter">
+                <span class="bracket">{{ rete.letter }}</span>
+              </p>
+              <h4>{{ rete.name }}</h4>
+              <p class="detail">{{ rete.page }}</p>
+              <dl>
+                @for (row of rete.rows; track row.label) {
+                  <dt class="label">{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                }
+              </dl>
+            </div>
+          </div>
+        </div>
       }
     </div>
-  </div>
 
-  <div class="block">
-    <h3>Escolhe uma aranha: só precisas de uma</h3>
-    <div>
-      <p class="same">{{ retesIntro }}</p>
-      <div class="retes">
-        @for (rete of retes(); track rete.name) {
-          <div>
-            <h4>{{ rete.name }}</h4>
-            <dl>
-              @for (row of rete.rows; track row.label) {
-                <dt class="label">{{ row.label }}</dt>
-                <dd>{{ row.value }}</dd>
+    <h3>Nove passos</h3>
+    <div class="path">
+      <ol>
+        @for (step of path(); track step.title; let i = $index) {
+          <li appReveal [style.--delay]="(i % 3) * 0.25 + 's'">
+            <div class="art rise">
+              @if (step.drawing; as drawing) {
+                <img
+                  [src]="drawing.url"
+                  [width]="drawing.width"
+                  [height]="drawing.height"
+                  alt=""
+                  decoding="async"
+                  loading="lazy"
+                />
               }
-            </dl>
-          </div>
-        }
-      </div>
-    </div>
-  </div>
-
-  <div class="block">
-    <h3>Passos</h3>
-    <div>
-      <ol class="rows">
-        @for (step of steps; track step) {
-          <li>{{ step }}</li>
+            </div>
+            <p>
+              <span class="num">{{ i + 1 }}</span> <span>{{ step.title }}</span>
+            </p>
+          </li>
         }
       </ol>
-      <p>O PDF explica os passos um a um e traz desenhos para ajudar.</p>
-      <p>
-        <strong>E depois?</strong> O astrolábio dá a hora solar, que não é a do relógio. O PDF traz
-        uma tabela para passares de uma à outra. Não esperes acertar ao minuto: é um instrumento de
-        papel.
-      </p>
     </div>
-  </div>
+    <p>O PDF explica os passos um a um e traz desenhos para ajudar.</p>
+    <p>
+      <strong>E depois?</strong> O astrolábio dá a hora solar, que não é a do relógio. O PDF traz
+      uma tabela para passares de uma para a outra e os primeiros passos com uma estrela. O guia
+      para usar o Sol vem em breve. Não esperes acertar ao minuto: é um instrumento de papel.
+    </p>
 
-  <div class="block">
-    <p class="label">Impressão</p>
-    <app-print-settings headingId="print-settings-again" />
+    <div class="printing">
+      <p class="label">Impressão</p>
+      <app-print-settings headingId="print-settings-again" />
+    </div>
   </div>
 </section>

@@ -25,7 +25,7 @@ const NAMES = [
   { name: 'Atache', note: 'Junta tudo pelo centro' },
   { name: 'Régua', note: 'Na frente, marca a hora' },
   { name: 'Aranha', note: 'Mapa das estrelas' },
-  { name: 'Frente e verso', note: 'Horas à volta, placa ao centro' },
+  { name: 'Corpo', note: 'Frente e verso, colados num cartão' },
   { name: 'Alidade', note: 'No verso, mede alturas com as miras' },
 ];
 
@@ -140,12 +140,14 @@ export class ExplodedView {
     const svg = this.leaders()?.nativeElement;
     if (!svg) return;
     const paths = svg.querySelectorAll('path');
-    const markers = svg.querySelectorAll('rect');
+    const markers = svg.querySelectorAll('circle');
     placeCallouts(this.canvas, anchors, this.sizes()).forEach(({ x, y, line }, i) => {
       this.labels()[i].nativeElement.style.transform = `translate(${x}px, ${y}px)`;
       paths[i].setAttribute('d', `M${line.from.x} ${line.from.y}L${line.to.x} ${line.to.y}`);
-      markers[i].setAttribute('x', String(line.from.x - 3.5));
-      markers[i].setAttribute('y', String(line.from.y - 3.5));
+      markers[i].setAttribute('cx', String(line.from.x));
+      markers[i].setAttribute('cy', String(line.from.y));
+      // A name on the left ends at its hairline.
+      this.labels()[i].nativeElement.classList.toggle('left', line.to.x < line.from.x);
     });
   }
 }

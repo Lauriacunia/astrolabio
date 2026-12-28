@@ -1,11 +1,38 @@
 :host {
   display: block;
-  background: var(--color-night);
+  background: var(--color-night)
+    radial-gradient(circle, var(--color-night-dot) 1px, transparent 1.6px) 0 0 / 24px 24px;
   color: var(--color-starlight);
 }
 
+section {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+.view {
+  margin-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+/* Title and text beside the exploded view, so that no name falls on them. */
+@media (min-width: 64rem) {
+  .view {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .view > div {
+    width: 22rem;
+  }
+
+  .display {
+    font-size: 4.5rem;
+  }
+}
+
 .lead {
-  color: var(--color-starlight);
+  color: var(--color-lavender);
 }
 
 .display {
@@ -16,7 +43,7 @@
 ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: clamp(2rem, 4vw, 3.5rem);
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -26,8 +53,15 @@ ul {
   grid-column: 1 / -1;
 }
 
+/* Each drawing in a thin frame, as the boxes of the rest of the page. */
 figure {
+  box-sizing: border-box;
+  height: 100%;
   margin: 0;
+  padding: 1rem;
+  border: 1px solid #4a429c;
+  border-radius: 0.875rem;
+  background: var(--color-night);
 }
 
 .frame {
@@ -49,6 +83,7 @@ figcaption {
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-lavender);
+  overflow-wrap: break-word;
 
   h3 {
     margin: 0;
