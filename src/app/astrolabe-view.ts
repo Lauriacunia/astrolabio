@@ -12,8 +12,26 @@ import {
   viewChild,
 } from '@angular/core';
 
+import type { Framing } from './callout-layout';
 import type { Instrument } from './preview/instrument';
+import { ThreeStatus } from './three-status';
 import { VIEWER_LOADER, type Viewer } from './viewer-loader';
+
+/** What the exploded view needs from the page around it. Called outside change detection. */
+export interface ExplodedStage {
+  /** How to frame a canvas of this size. */
+  framing(width: number, height: number): Framing;
+  /** Where each callout now ends, in CSS pixels of the canvas. */
+  place(anchors: readonly { x: number; y: number }[]): void;
+}
+
+/**
+ * The exploded view opens with this share of it on screen, or when it fills this share of a window
+ * too short for that.
+ */
+const OPEN_AT = { ofView: 0.45, ofWindow: 0.5 };
+/** Every twentieth up to the share of the view, so that a short window is heard from too. */
+const STEPS = Array.from({ length: 10 }, (_, i) => i / 20);
 
 /**
  * The 3D astrolabe, laid over the flat drawing. It loads once that drawing is on screen, and says
@@ -63,6 +81,7 @@ import { VIEWER_LOADER, type Viewer } from './viewer-loader';
 })
 export class AstrolabeView {
   private readonly loader = inject(VIEWER_LOADER);
+  private readonly status = inject(ThreeStatus);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
@@ -71,6 +90,8 @@ export class AstrolabeView {
   readonly label = input.required<string>();
   /** The flat drawing is shown, so the page is usable and the 3D code may load. */
   readonly drawn = input.required<boolean>();
+  /** Set for the exploded view, which opens when it comes into view. */
+  readonly stage = input<ExplodedStage>();
   /** Whether the 3D view is now what is seen. */
   readonly shown = output<boolean>();
 
@@ -111,8 +132,14 @@ export class AstrolabeView {
       const { createViewer } = await this.loader.load();
       const canvas = this.canvas()?.nativeElement;
       if (this.destroyed || !canvas) return;
+      const stage = this.stage();
       const viewer = await createViewer({
         canvas,
+        ...(stage && {
+          exploded: {
+            onAnchors: (anchors: { x: number; y: number }[]) => stage.place(anchors),
+          },
+        }),
         reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
         onFirstFrame: () => {
           this.ready.set(true);
@@ -136,10 +163,14 @@ export class AstrolabeView {
   /** Tells the viewer its size and whether it can be seen. */
   private watch(viewer: Viewer): void {
     const element = this.host.nativeElement;
+    const stage = this.stage();
     const resize = (): void =>
-      this.attempt(() =>
-        viewer.resize(element.clientWidth, element.clientHeight, window.devicePixelRatio),
-      );
+      this.attempt(() => {
+        const { clientWidth: width, clientHeight: height } = element;
+        if (stage) {
+          viewer.resize(width, height, window.devicePixelRatio, stage.framing(width, height));
+        } else viewer.resize(width, height, window.devicePixelRatio);
+      });
     this.pageChanged();
     if (typeof ResizeObserver === 'undefined') resize();
     else {
@@ -147,10 +178,17 @@ export class AstrolabeView {
       sizes.observe(element);
       this.observers.push(sizes);
     }
-    if (typeof IntersectionObserver === 'undefined') viewer.setOnScreen(true);
-    else {
-      const sight = new IntersectionObserver((entries) =>
-        viewer.setOnScreen(entries.at(-1)!.isIntersecting),
+    if (typeof IntersectionObserver === 'undefined') {
+      viewer.setOnScreen(true);
+      if (stage) viewer.separate();
+    } else {
+      const sight = new IntersectionObserver(
+        (entries) => {
+          const entry = entries.at(-1)!;
+          viewer.setOnScreen(entry.isIntersecting);
+          if (stage && entry.isIntersecting && wellInView(entry)) viewer.separate();
+        },
+        stage && { threshold: STEPS },
       );
       sight.observe(element);
       this.observers.push(sight);
@@ -170,6 +208,7 @@ export class AstrolabeView {
     this.release();
     this.ready.set(false);
     this.broken.set(true);
+    this.status.fail();
     this.shown.emit(false);
   }
 
@@ -179,6 +218,14 @@ export class AstrolabeView {
     this.viewer()?.dispose();
     this.viewer.set(undefined);
   }
+}
+
+function wellInView(entry: IntersectionObserverEntry): boolean {
+  const height = entry.rootBounds?.height ?? window.innerHeight;
+  return (
+    entry.intersectionRatio >= OPEN_AT.ofView ||
+    entry.intersectionRect.height >= OPEN_AT.ofWindow * height
+  );
 }
 
 /** Runs `work` when the browser has nothing better to do. Returns how to call it off. */

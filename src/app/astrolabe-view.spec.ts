@@ -22,6 +22,7 @@ describe('3D view over the flat drawing', () => {
   const viewer = {
     show: vi.fn(),
     resize: vi.fn(),
+    separate: vi.fn(),
     setOnScreen: vi.fn(),
     setPageVisible: vi.fn(),
     dispose: vi.fn(),

@@ -52,6 +52,10 @@ export class App {
     loader: ({ params, abortSignal }) => this.builder.build(params, abortSignal),
   });
   protected readonly failed = computed(() => !!this.drawing.error());
+  /** No drawing is coming: it failed, or the list it is chosen from did. */
+  protected readonly unavailable = computed(
+    () => this.failed() || !!this.place.municipalities.error(),
+  );
 
   /** The last drawing stays while the next one is made. It names its own municipality. */
   protected readonly preview = linkedSignal<

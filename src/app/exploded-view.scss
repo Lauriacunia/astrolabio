@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  margin-bottom: clamp(3rem, 8vw, 6rem);
+}
+
+:host.absent {
+  display: none;
+}
+
+/* Its size comes from the window alone, never from what is in it. */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  height: clamp(30rem, 85svh, 48rem);
+}
+
+/* A short window, such as a phone on its side or a zoomed page: all the names are seen at once. */
+@media (max-height: 32rem) and (orientation: landscape) {
+  .stage {
+    height: clamp(11rem, 96svh, 30rem);
+  }
+}
+
+.leaders,
+ul {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.solid :is(.leaders, ul) {
+  opacity: 1;
+}
+
+.leaders {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--color-lavender);
+  stroke: var(--color-lavender);
+  stroke-width: 1px;
+
+  rect {
+    stroke: none;
+  }
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  /* A narrow canvas breaks the longest name, to leave the astrolabe more width. */
+  max-width: 6rem;
+  padding: 0 0.25rem;
+  line-height: 1.3;
+  text-shadow:
+    0 0 4px var(--color-night),
+    0 0 8px var(--color-night);
+}
+
+.name {
+  display: block;
+  font-stretch: 125%;
+  font-weight: 500;
+}
+
+/* A narrow canvas has room for the names alone. The notes are still read aloud. */
+.note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  color: var(--color-lavender);
+}
+
+/* Room for the notes too: a wide canvas, in a window that is not short. */
+@media (min-height: 32.01rem), (orientation: portrait) {
+  @container (min-width: 48rem) {
+    li {
+      max-width: 13rem;
+    }
+
+    .name {
+      font-size: 1.25rem;
+    }
+
+    .note {
+      position: static;
+      display: block;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+}

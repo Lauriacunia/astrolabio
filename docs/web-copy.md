@@ -136,7 +136,7 @@ The two leads need a small change in the template, which already knows whether i
 
 ## 6. «As peças»
 
-In `parts-section.html` and `parts-section.ts`. The part names do not change. The notes now say what each part is for.
+In `parts-section.html`, `parts-section.ts`, `exploded-view.html` and `exploded-view.ts`. The part names do not change. The notes now say what each part is for.
 
 | Where | Text now | New text | Spanish |
 | --- | --- | --- | --- |
@@ -149,6 +149,16 @@ In `parts-section.html` and `parts-section.ts`. The part names do not change. Th
 | Verso | Escalas de altura, signos e datas | Escalas de altura, signos e datas | Escalas de altura, signos y fechas |
 | Alidade | No verso, com as miras | No verso, mede alturas com as miras | En el dorso, mide alturas con las miras |
 | Text alternative of each drawing | Desenho da peça: {peça} | No change | Dibujo de la pieza: {pieza} |
+| Name of the list of drawings, for screen readers | None | Desenhos das peças | Dibujos de las piezas |
+| 3D view: name of the list of names, for screen readers | None | Nomes das peças | Nombres de las piezas |
+| 3D view: text alternative | None | Vista explodida do astrolábio ({concelho}): as peças, afastadas umas das outras ao longo do atache. | Vista despiezada del astrolabio ({municipio}): las piezas, separadas unas de otras a lo largo del encuadernador. |
+| 3D callout | None | Atache: Junta tudo pelo centro | Encuadernador: Lo une todo por el centro |
+| 3D callout | None | Régua: Na frente, marca a hora | Regla: En la cara delantera, marca la hora |
+| 3D callout | None | Aranha: Mapa das estrelas | Araña: Mapa de las estrellas |
+| 3D callout | None | Frente e verso: Horas à volta, placa ao centro | Cara delantera y dorso: Horas alrededor, placa en el centro |
+| 3D callout | None | Alidade: No verso, mede alturas com as miras | Alidada: En el dorso, mide alturas con las miras |
+
+On a narrow screen the 3D view shows the names alone. The notes are still read by screen readers.
 
 ## 7. «Como fazer»
 

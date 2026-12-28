@@ -4,9 +4,11 @@
 import { DirectionalLight, PerspectiveCamera, Scene, type Texture } from 'three';
 
 import { DISC, type Instrument } from '../preview/instrument';
-import { AstrolabeScene, type CreateCanvas } from './astrolabe-scene';
-import { CAMERA, LIGHT, MAX_PIXEL_RATIO } from './constants';
-import { Motion } from './motion';
+import type { Framing } from '../callout-layout';
+import { AstrolabeScene, LAYERS, type CreateCanvas } from './astrolabe-scene';
+import { CAMERA, LIGHT, MAX_PIXEL_RATIO, NIGHT_THEME, PAPER_THEME } from './constants';
+import { frame, onCanvas, turned, type Point3, type Pose, type Shot } from './framing';
+import { ENTRANCE, Motion, OPENING } from './motion';
 
 /** What draws: WebGLRenderer in a browser. */
 export interface SceneRenderer {
@@ -23,11 +25,18 @@ export interface ViewerOptions {
   createRenderer: (canvas: HTMLCanvasElement) => SceneRenderer;
   createCanvas: CreateCanvas;
   reducedMotion: boolean;
+  /** The layers apart along the pin, for a dark background, with callouts to them. */
+  exploded?: ExplodedOptions;
   requestFrame: (callback: (milliseconds: number) => void) => number;
   cancelFrame: (handle: number) => void;
   onFirstFrame: () => void;
   /** Drawing is no longer possible: the flat drawing must take over. */
   onFailure: () => void;
+}
+
+export interface ExplodedOptions {
+  /** Called at each frame with the point that the callout of each layer ends at, front to back. */
+  onAnchors: (anchors: { x: number; y: number }[]) => void;
 }
 
 /** A frame after a pause moves no further than this. */
@@ -53,11 +62,19 @@ export class AstrolabeViewer {
   private drawn = false;
   private disposed = false;
   private dragFrom?: { id: number; x: number; y: number };
+  private framing?: Framing;
+  private size = { width: 0, height: 0 };
+  private ratio = 0;
 
   constructor(private readonly options: ViewerOptions) {
     this.renderer = options.createRenderer(options.canvas);
-    this.content = new AstrolabeScene(options.createCanvas);
-    this.motion = new Motion(options.reducedMotion);
+    const apart = !!options.exploded;
+    this.content = new AstrolabeScene(
+      options.createCanvas,
+      apart ? NIGHT_THEME : PAPER_THEME,
+      apart,
+    );
+    this.motion = new Motion(options.reducedMotion, apart ? OPENING : ENTRANCE);
 
     const distance = DISC.height / 2 / Math.tan(CAMERA.fieldOfView / 2);
     this.camera = new PerspectiveCamera(
@@ -82,14 +99,34 @@ export class AstrolabeViewer {
     this.invalidate();
   }
 
-  resize(width: number, height: number, pixelRatio: number): void {
+  /** `framing` is for the exploded view alone. */
+  resize(width: number, height: number, pixelRatio: number, framing?: Framing): void {
     if (this.disposed || !width || !height) return;
-    this.renderer.setPixelRatio(Math.min(pixelRatio, MAX_PIXEL_RATIO));
+    const ratio = Math.min(pixelRatio, MAX_PIXEL_RATIO);
+    const same = width === this.size.width && height === this.size.height;
+    if (same && ratio === this.ratio) return;
+    this.ratio = ratio;
+    this.size = { width, height };
+    this.framing = framing;
+    if (framing) this.motion.rest = framing.rest;
+    this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.sized = true;
-    this.invalidate();
+    if (!this.seen || !this.drawn) {
+      this.invalidate();
+      return;
+    }
+    // A new size clears the canvas: drawn again at once, it does not blink.
+    if (!this.motion.moving) this.stop();
+    this.paint();
+  }
+
+  /** Opens the exploded view, once. */
+  separate(): void {
+    this.motion.start();
+    this.wake();
   }
 
   setOnScreen(onScreen: boolean): void {
@@ -150,16 +187,7 @@ export class AstrolabeViewer {
           : Math.min(LONGEST_STEP, (time - this.lastTime) / 1000);
       this.motion.advance(step);
     }
-    const { yaw, pitch } = this.motion.pose;
-    this.content.root.rotation.set(pitch, yaw, 0);
-    try {
-      this.renderer.render(this.scene, this.camera);
-    } catch (error) {
-      console.error(error);
-      this.options.onFailure();
-      return;
-    }
-    this.dirty = false;
+    if (!this.paint()) return;
     // Time is only counted from one frame to the next of the same movement.
     this.lastTime = this.motion.moving ? time : undefined;
     if (!this.drawn) {
@@ -167,6 +195,78 @@ export class AstrolabeViewer {
       this.options.onFirstFrame();
     }
     this.wake();
+  }
+
+  /** Draws the scene as it now is. False if it cannot. */
+  private paint(): boolean {
+    const pose = this.motion.pose;
+    this.content.root.rotation.set(pose.pitch, pose.yaw, 0);
+    this.content.separate(this.motion.progress);
+    let anchors: { x: number; y: number }[] | undefined;
+    try {
+      anchors = this.framing && this.aim(pose, this.framing);
+      this.renderer.render(this.scene, this.camera);
+    } catch (error) {
+      console.error(error);
+      this.options.onFailure();
+      return false;
+    }
+    this.dirty = false;
+    if (anchors) this.options.exploded?.onAnchors(anchors);
+    return true;
+  }
+
+  /**
+   * Places the camera so that the stack fills the canvas, and returns where each callout ends. The
+   * camera is set by the stack fully apart, so that it stands still while the layers move.
+   */
+  private aim(pose: Pose, { rest, insets, sides }: Framing): { x: number; y: number }[] {
+    const progress = this.motion.progress;
+    const fieldOfView = CAMERA.fieldOfView;
+    this.content.separate(1);
+    const apart = this.points();
+    this.content.separate(progress);
+    const framed = (at: Pose, nearest = 0): Shot =>
+      frame(
+        apart.flat().map((point) => turned(point, at)),
+        this.size,
+        insets,
+        fieldOfView,
+        nearest,
+      );
+    // A turn away from rest can push the camera back, never pull it closer.
+    const shot = framed(pose, framed(rest).distance);
+
+    const { width, height } = this.size;
+    this.camera.position.set(shot.x, shot.y, shot.distance);
+    this.camera.near = shot.distance / 4;
+    this.camera.far = shot.distance * 3;
+    this.camera.setViewOffset(
+      width,
+      height,
+      width / 2 - shot.centre.x,
+      height / 2 - shot.centre.y,
+      width,
+      height,
+    );
+
+    return this.points().map((layer, i) => {
+      const seen = layer.map((point) => onCanvas(turned(point, pose), shot));
+      const reach = ({ x, y }: { x: number; y: number }): number =>
+        sides[i] === 'right' ? x : sides[i] === 'top' ? -y : y;
+      return seen.reduce((best, point) => (reach(point) > reach(best) ? point : best));
+    });
+  }
+
+  /** The rim of each layer where it now is, before the turn, front to back. */
+  private points(): Point3[][] {
+    const { layers, outlines } = this.content;
+    return LAYERS.map((name) => {
+      const { position, rotation, scale } = layers[name];
+      return outlines[name].map((point) =>
+        point.clone().multiply(scale).applyEuler(rotation).add(position),
+      );
+    });
   }
 
   // No wheel handler: the wheel scrolls the page. The canvas takes no focus.

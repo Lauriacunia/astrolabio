@@ -1,0 +1,33 @@
+@if (!gone()) {
+  <div class="stage" [class.solid]="solid()">
+    @if (!lost()) {
+      @if (preview(); as drawn) {
+        <app-astrolabe-view
+          [instrument]="drawn.instrument"
+          [label]="
+            'Vista explodida do astrolábio (' +
+            drawn.municipality.name +
+            '): as peças, afastadas umas das outras ao longo do atache.'
+          "
+          [drawn]="near()"
+          [stage]="stage"
+          (shown)="viewShown($event)"
+        />
+      }
+      <svg #leaders class="leaders" aria-hidden="true" focusable="false">
+        @for (part of names; track part.name) {
+          <path />
+          <rect width="7" height="7" />
+        }
+      </svg>
+      <ul aria-label="Nomes das peças" [attr.aria-hidden]="solid() ? null : 'true'">
+        @for (part of names; track part.name) {
+          <li #label>
+            <span class="name">{{ part.name }}</span>
+            <span class="label note">{{ part.note }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

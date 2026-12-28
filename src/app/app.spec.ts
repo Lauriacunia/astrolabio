@@ -4,6 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { App } from './app';
 import type { Municipality } from './astrolabe/data/types';
 import { PdfDownload } from './pdf-download';
+import { VIEWER_LOADER } from './viewer-loader';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -227,6 +228,23 @@ describe('App', () => {
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
       expect(select().value).toBe('porto');
+    });
+
+    it('leaves no room for the exploded view without a list to draw from', async () => {
+      TestBed.overrideProvider(VIEWER_LOADER, {
+        useValue: { supported: () => true, load: () => new Promise(() => undefined) },
+      });
+      failFirstLoad();
+      await open();
+
+      const view = get('app-exploded-view');
+      expect(view.classList).toContain('absent');
+      expect(view.children).toHaveLength(0);
+
+      await click(get('[role="alert"] button'));
+      await settle();
+
+      expect(view.querySelector('.stage ul')).not.toBeNull();
     });
 
     // The retry button removes itself, so the focus must go somewhere first.

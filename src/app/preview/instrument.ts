@@ -28,3 +28,4 @@ export const DISC_DROP = 15;
 export const VIOLET_BLUE = '#3d2be0';
 export const LIGHT_VIOLET = '#8478ea';
 export const LAVENDER = '#a99dff';
+export const STARLIGHT = '#f4f3fa';

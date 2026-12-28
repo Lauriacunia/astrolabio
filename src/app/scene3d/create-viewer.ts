@@ -9,7 +9,7 @@ import { AstrolabeViewer, type SceneRenderer, type ViewerOptions } from './viewe
 
 export type CreateViewerOptions = Pick<
   ViewerOptions,
-  'canvas' | 'reducedMotion' | 'onFirstFrame' | 'onFailure'
+  'canvas' | 'reducedMotion' | 'exploded' | 'onFirstFrame' | 'onFailure'
 >;
 
 function createRenderer(canvas: HTMLCanvasElement): SceneRenderer {

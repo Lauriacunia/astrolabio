@@ -131,7 +131,7 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 1. **First screen, light:** the header with the mark and the name, then the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
 2. **Create, light, centred:** «Cria o teu astrolábio grátis», the municipality selector, the download button. Below, clearly apart, the print settings in short
 3. **Your astrolabe, light:** the flat drawing for the municipality, with its real data
-4. **The parts, night:** exploded view with callouts
+4. **The parts, night:** one large 3D exploded view with callouts, and under it the flat drawing of each part, smaller. The layers open along the pin once, when the section comes into view. The stack runs across a wide screen and down a narrow one, where the pose is mostly pitch and not yaw. In this view the pin is enlarged and the alidade turns nearly upright, so that both can be seen. Without WebGL only the flat drawings remain
 5. **Make it, light:** materials, the two rete options and the steps
 6. **Footer, night**, with the mark
 

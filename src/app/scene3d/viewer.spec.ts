@@ -96,6 +96,22 @@ describe('AstrolabeViewer', () => {
     expect(renderer.setPixelRatio).toHaveBeenCalledWith(1.75);
   });
 
+  it('redraws at once when its size changes, so that it does not blink', () => {
+    open();
+    run();
+    renderer.render.mockClear();
+    renderer.setSize.mockClear();
+
+    viewer.resize(300, 345, 3);
+
+    expect(renderer.render).toHaveBeenCalledTimes(1);
+    expect(queue.size).toBe(0);
+
+    viewer.resize(300, 345, 2);
+    expect(renderer.setSize).toHaveBeenCalledTimes(1);
+    expect(renderer.render).toHaveBeenCalledTimes(1);
+  });
+
   it('draws nothing before it has a size and something to show', () => {
     create();
     viewer.setOnScreen(true);

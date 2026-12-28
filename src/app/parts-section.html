@@ -6,10 +6,12 @@
     precisas de uma.
   </p>
 
-  <ul>
+  <app-exploded-view [preview]="preview()" [unavailable]="unavailable()" />
+
+  <ul aria-label="Desenhos das peças">
     @for (part of parts(); track part.name) {
       <li [class.wide]="part.wide">
-        <figure class="brackets">
+        <figure>
           <div class="frame">
             @if (part.image; as image) {
               <img

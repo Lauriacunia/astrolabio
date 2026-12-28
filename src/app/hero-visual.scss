@@ -79,9 +79,10 @@ figure {
     margin: 0 0 0 var(--left);
   }
 
-  /* THE CALLOUT, in millimetres of the 192 x 222 drawing. It runs level at 202 to x = 20, then
-     slants up to (33.1, 188.9), 89mm from the middle of the body: on its rim both in the flat
-     drawing and in the 3D view at rest, which is slightly narrower. */
+  /* THE CALLOUT, in millimetres of the 192 x 222 drawing. The label sits close to the astrolabe: a
+     short level line at 202 ends at x = 20, then slants up to (33.1, 188.9), 89mm from the middle
+     of the body: on its rim both in the flat drawing and in the 3D view at rest, which is slightly
+     narrower. */
   .leader {
     position: absolute;
     inset: 0;
@@ -114,13 +115,15 @@ figure {
     right: calc(100% - 20 / 192 * 100%);
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.5rem;
     height: 0;
     pointer-events: auto;
 
     &::after {
       content: '';
-      flex: 1;
+      flex: none;
+      width: 2rem;
       height: 1px;
       background: var(--color-ink);
     }

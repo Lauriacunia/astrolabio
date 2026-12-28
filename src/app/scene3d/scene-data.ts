@@ -18,7 +18,7 @@ import {
   type TextPrimitive,
 } from '../astrolabe/primitives';
 import type { Point } from '../astrolabe/projection';
-import { COLOURS, LINE_SPREAD } from './constants';
+import { COLOURS, LINE_SPREAD, type Theme } from './constants';
 
 export type TextItem = (TextPrimitive | ArcTextPrimitive) & { colour: string; weight: number };
 
@@ -131,13 +131,13 @@ export function engraving(drawing: Primitive, z: number, depth = 0): number[] {
   return out;
 }
 
-export function texts(drawing: Primitive): TextItem[] {
+export function texts(drawing: Primitive, colours: Theme['colours'] = COLOURS): TextItem[] {
   return placed(drawing).flatMap((element) =>
     element.kind === 'text' || element.kind === 'arc-text'
       ? [
           {
             ...element,
-            colour: element.style.startsWith('rete-') ? COLOURS.rete : COLOURS.engraved,
+            colour: element.style.startsWith('rete-') ? colours.rete : colours.engraved,
             weight: weightOf(element.style),
           },
         ]

@@ -91,7 +91,7 @@ h1 {
     display: grid;
     grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr);
     min-height: max(20rem, min(100svh - 4.5rem, 75vw));
-    padding-block: 0.5rem 0;
+    padding-block: 1.75rem 0;
   }
 
   /* The word is as wide as the first column at about 5.4vw. */

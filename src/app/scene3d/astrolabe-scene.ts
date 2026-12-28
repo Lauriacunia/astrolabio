@@ -2,6 +2,7 @@
 // object for each drawing, so that a new municipality rebuilds only its plate.
 
 import {
+  BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   CircleGeometry,
@@ -9,6 +10,8 @@ import {
   Float32BufferAttribute,
   Group,
   LatheGeometry,
+  Line,
+  LineBasicMaterial,
   Material,
   Matrix4,
   Mesh,
@@ -19,6 +22,7 @@ import {
   SRGBColorSpace,
   Shape as ThreeShape,
   Vector2,
+  Vector3,
 } from 'three';
 
 import { reteRadius, vaneWall, type Shape, type Wall } from '../astrolabe/flat-geometry';
@@ -26,15 +30,16 @@ import { STROKES, type GroupPrimitive } from '../astrolabe/primitives';
 import { DISC_DROP, type Instrument } from '../preview/instrument';
 import {
   BODY_THICKNESS,
-  COLOURS,
+  EXPLODED,
   LAYER_GAP,
   LIFT,
-  MATERIALS,
+  PAPER_THEME,
   PIN_HEAD,
   RETE_DEPTH,
   TEXT_PIXELS_PER_MM,
   TOOL_THICKNESS,
   VANE_THICKNESS,
+  type Theme,
 } from './constants';
 import { cutShape, engraving, pinRadius, ribbon, screenWidth, texts } from './scene-data';
 import { paintTexts, textBox, type TextContext } from './text-paint';
@@ -64,6 +69,12 @@ export const SEPARATION: Record<LayerName, number> = {
   alidade: -1,
 };
 
+/** Front to back: the order of the stack along the pin. */
+export const LAYERS: readonly LayerName[] = ['pin', 'rule', 'rete', 'body', 'alidade'];
+
+/** The step about which the exploded stack opens, so that it stays in the middle. */
+const MIDDLE = 1;
+
 interface Built {
   source: GroupPrimitive;
   object: Group;
@@ -71,12 +82,33 @@ interface Built {
   owned: { dispose(): void }[];
 }
 
-const geometryOf = (positions: number[]): BufferGeometry => {
+const geometryFrom = (position: BufferAttribute): BufferGeometry => {
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('position', position);
   geometry.computeVertexNormals();
   return geometry;
 };
+
+const geometryOf = (positions: number[]): BufferGeometry =>
+  geometryFrom(new Float32BufferAttribute(positions, 3));
+
+// The strokes of a drawing take the most work, and every view of the same astrolabe shares them.
+const strokes = new WeakMap<GroupPrimitive, Float32Array>();
+const strokesOf = (drawing: GroupPrimitive, depth: number): Float32Array => {
+  let positions = strokes.get(drawing);
+  if (!positions) {
+    positions = new Float32Array(engraving(drawing, 0, depth));
+    strokes.set(drawing, positions);
+  }
+  return positions;
+};
+
+/** A circle about the pin, at a height. */
+const ring = (radius: number, z: number): Vector3[] =>
+  Array.from({ length: 72 }, (_, i) => {
+    const angle = (i * Math.PI) / 36;
+    return new Vector3(radius * Math.cos(angle), radius * Math.sin(angle), z);
+  });
 
 const threeShape = ({ outline, holes }: Shape): ThreeShape => {
   const points = (loop: Shape['outline']) => loop.map(({ x, y }) => new Vector2(x, y));
@@ -95,26 +127,44 @@ export class AstrolabeScene {
   readonly root = new Group();
   readonly layers: Record<LayerName, Group>;
 
-  private readonly built = new Map<string, Built>();
-  private readonly materials = {
-    glass: new MeshStandardMaterial({
-      ...MATERIALS.glass,
-      transparent: true,
-    }),
-    metal: new MeshStandardMaterial(MATERIALS.metal),
-    blade: new MeshStandardMaterial({ ...MATERIALS.blade, transparent: true, depthWrite: false }),
-    engraved: new MeshBasicMaterial({ color: COLOURS.engraved, toneMapped: false }),
-    rete: new MeshStandardMaterial({ ...MATERIALS.rete, color: COLOURS.rete }),
-    film: new MeshBasicMaterial({ ...MATERIALS.film, transparent: true, depthWrite: false }),
+  /** Points of the rim of each layer, in its group: for the camera and the callouts. */
+  readonly outlines: Record<LayerName, Vector3[]> = {
+    pin: [],
+    rule: [],
+    rete: [],
+    body: [],
+    alidade: [],
   };
 
-  constructor(private readonly createCanvas: CreateCanvas) {
+  private readonly built = new Map<string, Built>();
+  private readonly materials;
+  private readonly axis?: Line<BufferGeometry, LineBasicMaterial>;
+
+  constructor(
+    private readonly createCanvas: CreateCanvas,
+    private readonly theme: Theme = PAPER_THEME,
+    private readonly exploded = false,
+  ) {
+    const { colours, materials } = theme;
+    this.materials = {
+      glass: new MeshStandardMaterial({ ...materials.glass, transparent: true }),
+      metal: new MeshStandardMaterial(materials.metal),
+      blade: new MeshStandardMaterial({
+        ...materials.blade,
+        transparent: true,
+        depthWrite: false,
+      }),
+      engraved: new MeshBasicMaterial({ color: colours.engraved, toneMapped: false }),
+      rete: new MeshStandardMaterial({ ...materials.rete, color: colours.rete }),
+      film: new MeshBasicMaterial({ ...materials.film, transparent: true, depthWrite: false }),
+    };
     const layer = (name: LayerName): Group => {
       const group = new Group();
       group.name = name;
       group.userData['separation'] = SEPARATION[name];
       // The pin of the instrument is below the middle of the frame, which is what it turns about.
-      group.position.y = -DISC_DROP;
+      // The exploded view turns about the pin itself.
+      group.position.y = exploded ? 0 : -DISC_DROP;
       this.root.add(group);
       return group;
     };
@@ -125,6 +175,27 @@ export class AstrolabeScene {
       body: layer('body'),
       alidade: layer('alidade'),
     };
+    if (!exploded) return;
+    // The common axis of the parts, one unit each way until it is stretched.
+    this.axis = new Line(
+      new BufferGeometry().setFromPoints([new Vector3(0, 0, -1), new Vector3(0, 0, 1)]),
+      new LineBasicMaterial({ color: colours.engraved, toneMapped: false }),
+    );
+    this.axis.name = 'axis';
+    this.root.add(this.axis);
+    this.separate(0);
+  }
+
+  /** Moves the layers apart along the pin: assembled at 0, fully apart at 1. */
+  separate(progress: number): void {
+    if (!this.exploded) return;
+    for (const name of LAYERS) {
+      this.layers[name].position.z = (SEPARATION[name] - MIDDLE) * EXPLODED.gap * progress;
+    }
+    this.layers.alidade.rotation.z = EXPLODED.alidadeTurn * progress;
+    this.layers.pin.scale.setScalar(1 + (EXPLODED.pinScale - 1) * progress);
+    this.axis!.scale.z = (SEPARATION.pin - MIDDLE) * EXPLODED.gap * progress;
+    this.axis!.visible = progress > 0;
   }
 
   /** Builds what is new in `instrument`. What has not changed stays as it is. */
@@ -139,6 +210,9 @@ export class AstrolabeScene {
       mesh.name = 'body-solid';
       mesh.position.z = -BODY_THICKNESS / 2;
       object.add(mesh);
+      this.outlines.body = cutShape(back).outline.map(
+        ({ x, y }) => new Vector3(x, y, BODY_THICKNESS / 2),
+      );
     });
     this.replace('front', front, body, (object, owned) => {
       this.face(object, owned, front, HEIGHTS.face);
@@ -156,10 +230,14 @@ export class AstrolabeScene {
       film.name = 'film';
       film.position.z = HEIGHTS.film;
       object.add(film);
+      this.outlines.rete = ring(reteRadius(rete), HEIGHTS.rete);
       this.face(object, owned, rete, HEIGHTS.rete, this.materials.rete, RETE_DEPTH);
     });
     this.replace('rule', rule, this.layers.rule, (object, owned) => {
       this.blade(object, owned, rule, HEIGHTS.rule);
+      this.outlines.rule = cutShape(rule).outline.map(
+        ({ x, y }) => new Vector3(x, y, HEIGHTS.rule + TOOL_THICKNESS),
+      );
     });
     this.replace('alidade', alidade, this.layers.alidade, (object, owned) => {
       object.rotation.y = Math.PI;
@@ -168,15 +246,34 @@ export class AstrolabeScene {
       for (const wall of walls) {
         this.wall(object, owned, wall, alidade.rotation, HEIGHTS.alidade + TOOL_THICKNESS);
       }
+      // Turned about the vertical axis, as the object is: x and z change sign.
+      const top = HEIGHTS.alidade + TOOL_THICKNESS;
+      const vaneHeight = Math.max(...walls.flatMap((w) => w.shape.outline.map((p) => p.y)));
+      this.outlines.alidade = [
+        ...cutShape(alidade).outline.map(({ x, y }) => new Vector3(-x, y, -top)),
+        ...walls.map(({ x, y }) => {
+          const tip = new Vector3(x, y, top + vaneHeight).applyAxisAngle(
+            new Vector3(0, 0, 1),
+            alidade.rotation,
+          );
+          return tip.set(-tip.x, tip.y, -tip.z);
+        }),
+      ];
     });
     this.replace('pin', rule, this.layers.pin, (object, owned) => {
       this.pin(object, owned, pinRadius(rule));
+      this.outlines.pin = [
+        ...ring(PIN_HEAD.radius, HEIGHTS.rule + TOOL_THICKNESS),
+        ...ring(PIN_HEAD.radius, -(HEIGHTS.alidade + TOOL_THICKNESS)),
+      ];
     });
   }
 
   dispose(): void {
     for (const key of [...this.built.keys()]) this.remove(key);
     Object.values(this.materials).forEach((material: Material) => material.dispose());
+    this.axis?.geometry.dispose();
+    this.axis?.material.dispose();
   }
 
   private replace(
@@ -217,12 +314,13 @@ export class AstrolabeScene {
     material: Material = this.materials.engraved,
     depth = 0,
   ): void {
-    const lines = new Mesh(this.own(owned, geometryOf(engraving(drawing, 0, depth))), material);
+    const positions = new BufferAttribute(strokesOf(drawing, depth), 3);
+    const lines = new Mesh(this.own(owned, geometryFrom(positions)), material);
     lines.name = 'lines';
     lines.position.z = height + LIFT;
     object.add(lines);
 
-    const items = texts(drawing);
+    const items = texts(drawing, this.theme.colours);
     if (!items.length) return;
     const box = textBox(items);
     const canvas = this.createCanvas(

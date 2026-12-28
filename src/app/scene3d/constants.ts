@@ -1,7 +1,7 @@
 // The look of the 3D astrolabe: thickness, gaps, materials, camera and movement. Sizes in the plane
 // come from the drawing primitives and are not set here. Millimetres and radians.
 
-import { LIGHT_VIOLET, VIOLET_BLUE } from '../preview/instrument';
+import { LAVENDER, LIGHT_VIOLET, STARLIGHT, VIOLET_BLUE } from '../preview/instrument';
 
 // Thickness and gaps are exaggerated, so that they can be seen.
 export const BODY_THICKNESS = 3;
@@ -43,6 +43,26 @@ export const MATERIALS = {
   film: { color: '#a99dff', opacity: 0.07 },
 };
 
+export interface Theme {
+  colours: { engraved: string; rete: string };
+  materials: Record<keyof typeof MATERIALS, object>;
+}
+
+/** For the light background of the hero. */
+export const PAPER_THEME: Theme = { colours: COLOURS, materials: MATERIALS };
+
+/** For the night background: dark glass and metal, with light lines. */
+export const NIGHT_THEME: Theme = {
+  colours: { engraved: LAVENDER, rete: STARLIGHT },
+  materials: {
+    glass: { color: '#2b2668', metalness: 0.15, roughness: 0.35, opacity: 0.8 },
+    metal: { color: '#8f86d0', metalness: 0.85, roughness: 0.35 },
+    blade: { color: '#4a429c', metalness: 0.35, roughness: 0.4, opacity: 0.85 },
+    rete: { metalness: 0.2, roughness: 0.45 },
+    film: { color: LAVENDER, opacity: 0.1 },
+  },
+};
+
 export const LIGHT = { intensity: 1.2, position: [-200, 260, 400] as const };
 
 export const CAMERA = {
@@ -65,4 +85,21 @@ export const MOTION = {
   /** Radians turned for each CSS pixel dragged. */
   dragPerPixel: 0.008,
   maxPitch: 0.85,
+};
+
+/** The exploded view. Its rest pose depends on the canvas: see callout-layout.ts. */
+export const EXPLODED = {
+  /** Millimetres along the pin for each step of separation. */
+  gap: 115,
+  /** The split pin is this much larger when apart, so that it can be seen. */
+  pinScale: 2.8,
+  /** The alidade turns as it comes apart, to stand nearly upright: the body would hide a level one. */
+  alidadeTurn: (-40 * Math.PI) / 180,
+  seconds: 1.7,
+  /** The share of the rest pose at which it starts, turning as it opens. */
+  from: 0.45,
+  tilt: { yaw: 0.07, pitch: 0.05 },
+  /** How far a drag turns it from rest: enough to look round, too little to hide a layer. */
+  dragLimit: { yaw: 0.35, pitch: 0.25 },
+  maxPitch: 1.3,
 };

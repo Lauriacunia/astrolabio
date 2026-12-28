@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
+import { ExplodedView } from './exploded-view';
 import type { Drawing, Preview } from './preview/preview.types';
 
 interface Part {
@@ -27,11 +28,14 @@ const PARTS: readonly Part[] = [
 
 @Component({
   selector: 'app-parts-section',
+  imports: [ExplodedView],
   templateUrl: './parts-section.html',
   styleUrl: './parts-section.scss',
 })
 export class PartsSection {
   readonly preview = input<Preview>();
+  /** What the drawings are made from has failed to load. */
+  readonly unavailable = input(false);
 
   protected readonly parts = computed(() => {
     const preview = this.preview();
