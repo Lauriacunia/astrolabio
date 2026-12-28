@@ -75,6 +75,8 @@ export interface PdfText {
   /** Direction of the baseline. */
   cos: number;
   sin: number;
+  /** Where the up direction of the letters goes. */
+  up: [number, number];
   glyphs: number[];
   text: string;
 }
@@ -296,6 +298,7 @@ function readPaints(
           start: toDrawing(matrix[4], matrix[5]),
           cos: matrix[0],
           sin: matrix[1],
+          up: [matrix[2], matrix[3]],
           glyphs,
           text: glyphs.map((glyph) => face.unicode.get(glyph) ?? '\ufffd').join(''),
         });

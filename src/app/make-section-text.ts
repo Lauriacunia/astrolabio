@@ -7,7 +7,7 @@ export const INTRO =
   'Imprime, recorta, cola e junta tudo. Não precisas de saber astronomia para o montar. **Cortar o cartão com o x-ato é trabalho para um adulto.**';
 
 export const MATERIALS = [
-  '5 folhas de papel normal (80 a 120\u00a0g/m²): 2 para as peças e 3 para as instruções e a tabela',
+  '6 folhas de papel normal (80 a 120\u00a0g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)',
   'Cartolina de 200 a 300\u00a0g/m²: 1 folha, ou 2 com a aranha\u00a0B. Vê o máximo que a tua impressora aceita',
   '1 folha de película transparente, só para a aranha\u00a0A',
   'Cartão rígido de 1,5 a 2\u00a0mm, com pelo menos 20 × 23\u00a0cm',

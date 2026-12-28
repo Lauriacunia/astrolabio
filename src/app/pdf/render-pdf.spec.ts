@@ -17,12 +17,13 @@ import { formatLatitude } from '../astrolabe/format';
 import { buildFront } from '../astrolabe/front';
 import { renderSvg } from '../astrolabe/svg';
 import { toRadians } from '../astrolabe/constants';
-import { buildCover, buildInstructions, buildTimeTable } from '../astrolabe/text-pages';
+import { buildInstructions, buildOverview, buildTimeTable } from '../astrolabe/text-pages';
 import { longestDay } from '../astrolabe/time-table';
 import { boxCorners, boxesOverlap, type Box } from '../astrolabe/label-placement';
 import { loadRetes } from '../astrolabe/load-retes';
 import { buildDiscPage, type Page } from '../astrolabe/page';
 import { buildPages, frontLabels, type PageName } from '../astrolabe/pages';
+import { PAGE_NAMES as NAMES, pageNumber } from '../astrolabe/page-order';
 import {
   BASELINE_OFFSET,
   LINE_ENDS,
@@ -60,8 +61,24 @@ type Expected =
       element: TextPrimitive | ArcTextPrimitive;
       text: string;
       at: Point;
-      turn: number;
+      /** Where the baseline and the up direction of the letters go: (cos, sin) and (up). */
+      axes: [number, number, number, number];
     };
+
+/** A point or direction of the letters, mapped as the contract of primitives.ts says. */
+function lettered(element: TextPrimitive, turn: number): (point: Point) => Point {
+  const { matrix, rotation } = element;
+  return (point) => {
+    if (!matrix) return rotate(point, rotation + turn);
+    const { x, y } = rotate(point, rotation);
+    return rotate({ x: matrix.xx * x + matrix.xy * y, y: matrix.yx * x + matrix.yy * y }, turn);
+  };
+}
+
+const axesOf = (map: (point: Point) => Point): [number, number, number, number] => {
+  const [along, up] = [map({ x: 1, y: 0 }), map({ x: 0, y: 1 })];
+  return [along.x, along.y, up.x, up.y];
+};
 
 /** A text anchored at its middle or start: where its baseline starts. */
 function baselineStart(at: Point, turn: number, size: number, before: number): Point {
@@ -75,13 +92,12 @@ function expected(element: Primitive, turn = 0): Expected[] {
       return element.children.flatMap((child) => expected(child, turn + element.rotation));
     case 'text': {
       const share = { start: 0, middle: 0.5, end: 1 }[element.anchor];
-      const at = baselineStart(
-        rotate(element.position, turn),
-        element.rotation + turn,
-        element.size,
-        share * faceOf(element).width(element.text, element.size),
-      );
-      return [{ kind: 'text', element, text: element.text, at, turn: element.rotation + turn }];
+      const before = share * faceOf(element).width(element.text, element.size);
+      const map = lettered(element, turn);
+      const offset = map({ x: -before, y: -BASELINE_OFFSET * element.size });
+      const anchor = rotate(element.position, turn);
+      const at = { x: anchor.x + offset.x, y: anchor.y + offset.y };
+      return [{ kind: 'text', element, text: element.text, at, axes: axesOf(map) }];
     }
     case 'arc-text': {
       const face = faceOf(element);
@@ -98,7 +114,8 @@ function expected(element: Primitive, turn = 0): Expected[] {
         };
         const facing = angle + (reading * Math.PI) / 2;
         const at = baselineStart(middle, facing, element.size, half);
-        return { kind: 'text', element, text: letter, at, turn: facing };
+        const axes = axesOf((point) => rotate(point, facing));
+        return { kind: 'text', element, text: letter, at, axes };
       });
     }
     default:
@@ -201,7 +218,8 @@ function compare(paints: (PdfPath | PdfText)[], page: Page): void {
     const name = `${i} ${want.element.kind} ${want.element.style}`;
     if (want.kind === 'shape') {
       if (paint.kind !== 'path') return wrong.push(`${name}: not a path`);
-      const filled = want.element.kind === 'circle' && !!want.element.filled;
+      const filled =
+        (want.element.kind === 'circle' || want.element.kind === 'path') && !!want.element.filled;
       const style: { width: number; dash?: readonly number[] } = STROKES[want.element.style];
       if (paint.filled !== filled) wrong.push(`${name}: fill`);
       if (!filled && Math.abs(paint.width - style.width) > 1e-3) wrong.push(`${name}: width`);
@@ -222,7 +240,8 @@ function compare(paints: (PdfPath | PdfText)[], page: Page): void {
       }
       if (paint.font.boundingBox.join() !== face.boundingBox.join()) wrong.push(`${name}: weight`);
       if (Math.abs(paint.size - want.element.size) > 1e-3) wrong.push(`${name}: size`);
-      if (Math.hypot(paint.cos - Math.cos(want.turn), paint.sin - Math.sin(want.turn)) > 1e-4) {
+      const painted = [paint.cos, paint.sin, ...paint.up];
+      if (painted.some((value, j) => Math.abs(value - want.axes[j]) > 1e-4)) {
         wrong.push(`${name}: rotation`);
       }
       largest = Math.max(largest, distance(paint.start, want.at));
@@ -239,7 +258,9 @@ function textBoxes(element: TextPrimitive | ArcTextPrimitive): { text: string; b
   return expected(element).map((want) => {
     if (want.kind !== 'text') throw new Error('Not a text');
     const width = faceOf(element).width(want.text, element.size);
-    const offset = rotate({ x: width / 2, y: BASELINE_OFFSET * element.size }, want.turn);
+    const [cos, sin, upX, upY] = want.axes;
+    const up = BASELINE_OFFSET * element.size;
+    const offset = { x: (width / 2) * cos + up * upX, y: (width / 2) * sin + up * upY };
     return {
       text: element.text,
       box: {
@@ -248,7 +269,7 @@ function textBoxes(element: TextPrimitive | ArcTextPrimitive): { text: string; b
         // touch do not overlap.
         halfWidth: width / 2 - 0.001,
         halfHeight: BASELINE_OFFSET * element.size,
-        rotation: want.turn,
+        rotation: Math.atan2(sin, cos),
       },
     };
   });
@@ -258,7 +279,10 @@ function textBoxes(element: TextPrimitive | ArcTextPrimitive): { text: string; b
 function textProblems(page: Page): string[] {
   const texts = page.elements
     .flatMap(flatten)
-    .flatMap((e) => (e.kind === 'text' || e.kind === 'arc-text' ? [textBoxes(e)] : []));
+    // Texts with a matrix are engraved on the astrolabe of the cover, where layers overlap.
+    .flatMap((e) =>
+      e.kind === 'arc-text' || (e.kind === 'text' && !e.matrix) ? [textBoxes(e)] : [],
+    );
   const outside = texts.flatMap((boxes) =>
     boxes
       .filter(({ box }) =>
@@ -277,18 +301,6 @@ function textProblems(page: Page): string[] {
   return [...outside, ...overlapping];
 }
 
-/** The names of the nine pages, in print order. */
-const NAMES: readonly PageName[] = [
-  'cover',
-  'front',
-  'back',
-  'filmRete',
-  'paperRete',
-  'parts',
-  'assembly1',
-  'assembly2',
-  'timeTable',
-];
 const WITH_PARTS: readonly PageName[] = ['front', 'back', 'filmRete', 'paperRete', 'parts'];
 
 describe('the PDF of Porto', () => {
@@ -306,9 +318,9 @@ describe('the PDF of Porto', () => {
   const texts = (name: PageName) =>
     painted(name).paints.filter((paint): paint is PdfText => paint.kind === 'text');
 
-  it('has nine A4 pages, in print order', () => {
+  it('has ten A4 pages, in print order', () => {
     expect(Object.keys(pages)).toEqual(NAMES);
-    expect(pdf.pages).toHaveLength(9);
+    expect(pdf.pages).toHaveLength(10);
     for (const { mediaBox } of pdf.pages) {
       const [left, bottom, width, height] = mediaBox.map((v) => v * MM_PER_POINT);
       expect([left, bottom]).toEqual([0, 0]);
@@ -351,6 +363,40 @@ describe('the PDF of Porto', () => {
     }
   });
 
+  it('prints the numbers 1 to 9 at the same place, and none on the cover', () => {
+    // Digits on the baseline of the author line.
+    const numbers = NAMES.map((name) => {
+      const author = texts(name).find((t) => t.text === AUTHOR_LINE)!;
+      return texts(name).filter(
+        (t) => /^\d+$/.test(t.text) && Math.abs(t.start.y - author.start.y) < 0.1,
+      );
+    });
+
+    expect(numbers[0]).toEqual([]);
+    NAMES.slice(1).forEach((name, i) => {
+      const [number, ...others] = numbers[i + 1];
+      expect(others, name).toEqual([]);
+      expect(number.text, name).toBe(String(pageNumber(name)));
+      expect(number.text).toBe(String(i + 1));
+      // Ends 8 mm from the right edge, on the baseline of the author line, 5 mm clear below.
+      expect(number.start.x + faces[400].width(number.text, 3.5)).toBeCloseTo(202 - 105, 2);
+      const author = texts(name).find((t) => t.text === AUTHOR_LINE)!;
+      expect(number.start.y).toBeCloseTo(author.start.y, 2);
+      expect(number.start.y + 148.5).toBeGreaterThan(5);
+      expect(author.start.x + faces[400].width(AUTHOR_LINE, author.size)).toBeLessThan(
+        number.start.x - 3,
+      );
+    });
+  });
+
+  it('labels the pages for viewers as they are numbered', () => {
+    expect(pdf.catalog).toContain('/PageLabels << /Nums [0 << >> 1 << /S /D >>] >>');
+  });
+
+  it('colours the cover only', () => {
+    expect(NAMES.filter((name) => pages[name].colours)).toEqual(['cover']);
+  });
+
   it('embeds both weights of Archivo, and no image', () => {
     expect(pdf.fonts).toHaveLength(2);
     expect(pdf.fonts.every((font) => font.embedded)).toBe(true);
@@ -383,7 +429,7 @@ describe('the PDF of Porto', () => {
     const wanted = DATA_CREDITS.flatMap(({ url }) => (url ? [url] : []));
     for (const name of NAMES) {
       const urls = painted(name).links.map((link) => link.url);
-      const credited = name === 'cover' || name === 'timeTable';
+      const credited = name === 'overview' || name === 'timeTable';
       // A link broken over two lines is written twice.
       expect([...new Set(urls)].sort()).toEqual(
         [...new Set([AUTHOR_URL, ...(credited ? wanted : [])])].sort(),
@@ -392,7 +438,7 @@ describe('the PDF of Porto', () => {
   });
 
   it('puts each link over its own words, those broken over two lines included', () => {
-    for (const name of ['cover', 'timeTable'] as const) {
+    for (const name of ['overview', 'timeTable'] as const) {
       const linked = pages[name].elements
         .flatMap(flatten)
         .flatMap((e) => (e.kind === 'text' && e.link && e.link !== AUTHOR_URL ? [e] : []));
@@ -520,12 +566,7 @@ describe('every municipality', () => {
         ...[text.back, text.rete, text.paperRete, text.parts].map((t) =>
           buildDiscPage({ drawing: empty, text: t }),
         ),
-        buildCover({
-          place: name,
-          latitude: formatLatitude(latitude),
-          stars: 25,
-          openings: 11,
-        }).page,
+        buildOverview({ place: name, stars: 25, openings: 11 }).page,
         ...buildInstructions({
           place: name,
           openings: 11,
@@ -559,7 +600,7 @@ describe('every municipality', () => {
 
   it('writes a capital with an accent in a name', async () => {
     const pdf = await readPdf(await createPdf(bySlug('agueda'), fonts));
-    const written = pdf.pages[0].paints.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
+    const written = pdf.pages[1].paints.flatMap((p) => (p.kind === 'text' ? [p.text] : []));
 
     expect(written.join('')).toContain('\u00c1gueda');
   }, 30_000);
@@ -570,7 +611,7 @@ describe('every municipality', () => {
       const pdf = await readPdf(await createPdf(municipality, fonts));
       const pages = buildPages(municipality, await loadRetes());
 
-      expect(pdf.pages).toHaveLength(9);
+      expect(pdf.pages).toHaveLength(10);
       Object.values(pages).forEach((page, i) => compare(pdf.pages[i].paints, page));
       expect(Object.values(pages).flatMap(textProblems)).toEqual([]);
     },
@@ -756,8 +797,9 @@ describe('titles of municipalities that share a name', () => {
       const pdf = await readPdf(await createPdf(municipality, fonts));
 
       const texts = pdf.pages.map((page) => textsOf(page.paints).map((t) => t.text));
-      for (const page of texts) {
-        // The cover and the time table have no colon after the name.
+      expect(texts[0]).toContain(expected);
+      for (const page of texts.slice(1)) {
+        // Page 1 and the time table have no colon after the name; the cover has it bare.
         expect(page.filter((t) => t.includes(`(${expected})`)).length).toBeGreaterThan(0);
       }
       const pages = buildPages(municipality, await loadRetes(), expected);

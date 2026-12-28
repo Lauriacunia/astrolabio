@@ -18,7 +18,7 @@ Out of scope for now: 3D models, the mariner's astrolabe, locations outside Port
 ### Web app
 
 - Municipality selector (the browser's own, with no search box, by the owner's decision on 2026-12-27), live preview and download button, on a single page.
-- The web page speaks to the reader as «tu» ([web-copy.md](web-copy.md)). The PDF texts that still use the formal form are a later job.
+- The web page and the PDF speak to the reader as «tu» ([web-copy.md](web-copy.md), [assembly-instructions.md](assembly-instructions.md)).
 - European Portuguese only, at `/`, for both the app and the PDF. The owner decided this on 2026-12-27, because the app only covers Portugal. It replaces the earlier plan of three languages.
 - Look: modern and minimal, with a striking 3D astrolabe. See [Visual design](#visual-design).
 - Footer with the author's GitHub and LinkedIn links.
@@ -36,9 +36,11 @@ All 308 municipalities (*concelhos*) of Portugal: 278 on the mainland, 11 in Mad
 
 ### PDF
 
-A4, black on white, vector. Nine pages:
+A4, vector. Ten sheets: a front cover, then nine pages numbered 1 to 9, black on white. The cover has no number and does not count, so a print dialog knows page 2 as sheet 3.
 
-1. Cover: municipality, latitude, materials, print settings
+- Front cover: the Astrolab mark and name, the title, the municipality and latitude, one line, and the astrolabe in perspective with the plate of the municipality. White paper and violet-blue, drawn in vectors, readable in black and white.
+
+1. Print settings, index, the two retes, materials, and the Astrolab mark and name beside the title
 2. Front: mother with its hour scale, and the plate for the municipality
 3. Back: altitude scale, zodiac scale, calendar scale and shadow square
 4. Rete, option A: full star map, to print on transparent film
@@ -48,7 +50,9 @@ A4, black on white, vector. Nine pages:
 8. Instructions, continued, and the final checks
 9. Solar time to clock time table, first steps, and the Sun safety warning
 
-The user builds one rete, not both. The cover explains the choice:
+The index gives, for each page, the number to type in a print dialog. Each of the nine pages shows its number at the bottom right, and the file labels its pages the same way for viewers.
+
+The user builds one rete, not both. Page 1 explains the choice:
 
 | | A: transparent film | B: paper cut-out |
 | --- | --- | --- |
@@ -62,7 +66,7 @@ The instructions explain why Antares and Fomalhaut are missing: they are visible
 
 The back, rule, alidade, throne and paper rete are specified in [parts-spec.md](parts-spec.md), with the names in Portuguese.
 
-Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings must be impossible to miss on the cover, before any page with parts. On the web page they are shown in full in «Como fazer», and in short, small and muted, below the download block, so that they don't compete with it (owner's decision, 2026-12-27).
+Every page with parts carries a 100 mm ruler, so the user can check that the print was not rescaled. The print settings must be impossible to miss on page 1, before any page with parts. On the web page they are shown in full in «Como fazer», and in short, small and muted, below the download block, so that they don't compete with it (owner's decision, 2026-12-27).
 
 - Paper size A4, scale **100 %** ("actual size"), margins **None**. Never "fit to page".
 - Print one page on plain paper first and measure the ruler. If it is not 100 mm, correct the settings before using card or film.

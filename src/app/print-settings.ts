@@ -1,5 +1,7 @@
 import { Component, booleanAttribute, input } from '@angular/core';
 
+import { pageNumber, printerPage } from './astrolabe/page-order';
+
 /**
  * The print settings. In full in «Como fazer», and `compact` under the download button, where they
  * must not compete with it.
@@ -15,7 +17,8 @@ import { Component, booleanAttribute, input } from '@angular/core';
           <li>Escala <strong>100&nbsp;%</strong>, nunca «ajustar à página»</li>
           <li>Margens: <strong>nenhumas</strong></li>
           <li>
-            Antes de usar cartolina ou película, testa a página&nbsp;2: a escala tem de medir
+            Antes de usar cartolina ou película, testa a página&nbsp;{{ testPage }} (na impressora,
+            escreve {{ testSheet }}): a escala tem de medir
             <strong>100&nbsp;mm</strong>
           </li>
         </ul>
@@ -28,9 +31,10 @@ import { Component, booleanAttribute, input } from '@angular/core';
           </li>
           <li>Margens: <strong>nenhumas</strong>.</li>
           <li>
-            <strong>Faz um teste:</strong> imprime só a página&nbsp;2 em papel normal e mede a
-            escala desenhada em baixo, de 0 a 100. Tem de medir <strong>100&nbsp;mm</strong>. Se não
-            medir, corrige as definições e repete. Só depois usa cartolina ou película.
+            <strong>Faz um teste:</strong> imprime só a página&nbsp;{{ testPage }} (na impressora,
+            escreve {{ testSheet }}) em papel normal e mede a escala desenhada em baixo, de 0 a 100.
+            Tem de medir <strong>100&nbsp;mm</strong>. Se não medir, corrige as definições e repete.
+            Só depois usa cartolina ou película.
           </li>
         </ul>
       }
@@ -42,4 +46,8 @@ import { Component, booleanAttribute, input } from '@angular/core';
 export class PrintSettings {
   readonly headingId = input.required<string>();
   readonly compact = input(false, { transform: booleanAttribute });
+
+  /** The page to print as a test: its number on the page, and in the print dialog. */
+  protected readonly testPage = pageNumber('front');
+  protected readonly testSheet = printerPage('front');
 }

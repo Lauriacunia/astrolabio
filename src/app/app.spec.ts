@@ -540,6 +540,9 @@ describe('App', () => {
       expect(short.classList).toContain('compact');
       expect(full.classList).not.toContain('compact');
       expect(text(full)).toContain('Faz um teste:');
+      for (const settings of [short, full]) {
+        expect(text(settings)).toContain('página 2 (na impressora, escreve 3)');
+      }
       expect(
         button().compareDocumentPosition(short) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();

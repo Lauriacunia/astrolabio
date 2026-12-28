@@ -6,7 +6,11 @@
 // - Angles are radians, anticlockwise from +x, as seen on the page.
 // - A style name carries meaning, not colour. Renderers take the paint of a shape from `paintOf`
 //   and the line ends from LINE_ENDS, so that they cannot disagree. `filled` shapes and text are
-//   painted solid. Text is set in Archivo at the weight of `weightOf`, without kerning or
+//   painted solid. A page may give its own colours by style name (`Page.colours`), which the
+//   renderers hand to `paintOf`; a style it does not name is black.
+// - Shapes are opaque and painted in order, so a later one hides what is under it.
+// - A text with a `matrix` is mapped by it around `position`, after its own `rotation` and before
+//   the rotation of its groups: it lies in a tilted plane. Text is set in Archivo at the weight of `weightOf`, without kerning or
 //   ligatures.
 // - Geometry is already clipped. Renderers must not add clip paths or background masks.
 // - `size` is the font size (em) in millimetres. Text is centred vertically on its anchor point:
@@ -42,6 +46,8 @@ export const STROKES = {
   twilight: { width: 0.2, dash: [1.4, 0.9] },
   axis: { width: 0.15 },
   mark: { width: 0.2 },
+  /** The mark of Astrolab on the cover. */
+  logo: { width: 0.43 },
   /** Where card is folded, not cut. */
   fold: { width: 0.15, dash: [1, 0.7] },
   'cardinal-tick': { width: 0.35 },
@@ -62,6 +68,23 @@ export const STROKES = {
   'rete-constellation': { width: 0.15 },
   'rete-star': { width: 0 },
   'rete-label': { width: 0 },
+  /** The mark of Astrolab, large, on the front cover. */
+  'logo-large': { width: 0.85 },
+  /** The astrolabe in perspective on the front cover: its solid faces, and their outlines. */
+  'model-limb': { width: 0 },
+  'model-plate': { width: 0 },
+  'model-shadow': { width: 0 },
+  'model-vane': { width: 0.1 },
+  'model-blade': { width: 0 },
+  'model-rete': { width: 0 },
+  'model-pin': { width: 0 },
+  /** Side walls, from the one turned furthest from the light to the one that faces it. */
+  'model-wall-1': { width: 0.1 },
+  'model-wall-2': { width: 0.1 },
+  'model-wall-3': { width: 0.1 },
+  'model-wall-4': { width: 0.1 },
+  'model-wall-5': { width: 0.1 },
+  'model-edge': { width: 0.2 },
 } as const satisfies Record<string, Stroke>;
 
 export type StyleName = keyof typeof STROKES;
@@ -123,6 +146,15 @@ export interface PathPrimitive {
   kind: 'path';
   commands: PathCommand[];
   style: StyleName;
+  filled?: boolean;
+}
+
+/** A linear map of the plane: (x, y) goes to (xx·x + xy·y, yx·x + yy·y), with +y up. */
+export interface LinearMap {
+  xx: number;
+  xy: number;
+  yx: number;
+  yy: number;
 }
 
 export interface TextPrimitive {
@@ -133,6 +165,8 @@ export interface TextPrimitive {
   anchor: 'start' | 'middle' | 'end';
   /** Anticlockwise rotation around `position`. */
   rotation: number;
+  /** Maps the letters around `position`, to set a text in a tilted plane. */
+  matrix?: LinearMap;
   style: StyleName;
   /**
    * The address of a clickable link. Where it is written in `text`, only that part of it is

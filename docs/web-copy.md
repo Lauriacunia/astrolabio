@@ -7,7 +7,7 @@ Status: proposal of 2026-12-27, waiting for the owner. A native speaker has not 
 ## Rules
 
 - **Name:** the project is **Astrolab**. The instrument is still «astrolábio», in lower case.
-- **Voice:** «tu», short sentences, friendly but plain. One exclamation mark on the whole page, in the ready message, and one in the PDF, on the cover.
+- **Voice:** «tu», short sentences, friendly but plain. One exclamation mark on the whole page, in the ready message, and one in the PDF, on page 1.
 - **Same part names as the PDF:** régua, aranha, frente, verso, alidade, miras, atache, película, cartolina.
 - **«Escala», not «régua», for the 100 mm check.** The page now says «confirme que a régua mede 100 mm», but «régua» is also a part of the astrolabe. The PDF already says «a escala desenhada em baixo, de 0 a 100».
 - **Same words as the PDF,** which also changes to «tu»: see [assembly-instructions.md](assembly-instructions.md). Materials, retes, steps, warnings and notice can still come from the shared texts. The page needs its own version only where section 7 says so.
@@ -92,7 +92,9 @@ In `print-settings.ts`. Shown twice: in the create block and in «Como fazer».
 | 1 | Papel **A4**. | Papel: **A4**, só de um lado (sem frente e verso). | Papel: **A4**, por una sola cara (sin doble cara). |
 | 2 | Escala **100 %** («tamanho real»). Nunca «ajustar à página». | Escala: **100 %** («tamanho real»). **Nunca** «ajustar à página». | Escala: **100 %** («tamaño real»). **Nunca** «ajustar a la página». |
 | 3 | Margens: **nenhuma** (sem margens). | Margens: **nenhumas**. | Márgenes: **ninguno**. |
-| 4 | Imprima primeiro uma página em papel comum e confirme que a régua mede **100 mm**, antes de usar cartolina ou película. | **Faz um teste:** imprime só a página 2 em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100 mm**. Se não medir, corrige as definições e repete. Só depois usa cartolina ou película. | **Haz una prueba:** imprime solo la página 2 en papel normal y mide la escala dibujada abajo, de 0 a 100. Tiene que medir **100 mm**. Si no mide eso, corrige los ajustes y repite. Solo después usa cartulina o película. |
+| 4 | Imprima primeiro uma página em papel comum e confirme que a régua mede **100 mm**, antes de usar cartolina ou película. | **Faz um teste:** imprime só a página 2 (na impressora, escreve 3) em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100 mm**. Se não medir, corrige as definições e repete. Só depois usa cartolina ou película. | **Haz una prueba:** imprime solo la página 2 (en la impresora, escribe 3) en papel normal y mide la escala dibujada abajo, de 0 a 100. Tiene que medir **100 mm**. Si no mide eso, corrige los ajustes y repite. Solo después usa cartulina o película. |
+
+The short version under the download button reads: «Antes de usar cartolina ou película, testa a página 2 (na impressora, escreve 3): a escala tem de medir **100 mm**». The print dialog counts the cover of the PDF, which has no page number.
 
 «Só de um lado» is new on the page. The PDF already asks for it, because each part is glued by its blank side.
 
@@ -168,11 +170,11 @@ The Sun warning keeps its place, before the materials, and its emphasis.
 
 ### Materials
 
-The same as on the cover of the PDF. Only one line changes.
+The same as on page 1 of the PDF. Only one line changes.
 
 | Text now | New text | Spanish |
 | --- | --- | --- |
-| 5 folhas de papel normal (80 a 120 g/m²): 2 para as peças e 3 para as instruções e a tabela | No change | 5 hojas de papel normal (80 a 120 g/m²): 2 para las piezas y 3 para las instrucciones y la tabla |
+| 6 folhas de papel normal (80 a 120 g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa) | No change | 6 hojas de papel normal (80 a 120 g/m²): 2 para las piezas y 4 para los textos (más 1, si quieres la portada) |
 | Cartolina de 200 a 300 g/m²: 1 folha, ou 2 com a aranha B. Veja o máximo que a sua impressora aceita | Cartolina de 200 a 300 g/m²: 1 folha, ou 2 com a aranha B. Vê o máximo que a tua impressora aceita | Cartulina de 200 a 300 g/m²: 1 hoja, o 2 con la araña B. Mira el máximo que acepta tu impresora |
 | 1 folha de película transparente, só para a aranha A | No change | 1 hoja de película transparente, solo para la araña A |
 | Cartão rígido de 1,5 a 2 mm, com pelo menos 20 × 23 cm | No change | Cartón rígido de 1,5 a 2 mm, de al menos 20 × 23 cm |
@@ -184,7 +186,7 @@ The same as on the cover of the PDF. Only one line changes.
 
 ### The two retes
 
-The same as on the cover of the PDF, except for the first line, which is web only.
+The same as on page 1 of the PDF, except for the first line, which is web only.
 
 | Where | Text now | New text | Spanish |
 | --- | --- | --- | --- |
@@ -261,7 +263,7 @@ The file name of the PDF, `astrolabio-{slug}.pdf`, does not change either: it na
 | Não deu para carregar / criar / mostrar | Friendly enough, or too casual for an error? The neutral option is «Não foi possível» |
 | Espera um bocadinho | Warm, or childish? |
 | Antes de o imprimires; para criares; para passares | Personal infinitives: correct and natural? |
-| Vamos a isso! | On the cover of the PDF: inviting, or forced? |
+| Vamos a isso! | On page 1 of the PDF: inviting, or forced? |
 | Se tudo bate certo, parabéns | At the end of the checks in the PDF: natural? |
 | Só depois de colada é que a recortas pela linha | Step 6 of the PDF: is the order clear? |
 | Imprime, Recorta, Roda, Corta, Cola | They look the same as «ele recorta» or the noun «cola». Is any instruction of the PDF ambiguous? |

@@ -94,30 +94,30 @@ export function pageTexts(place: string) {
       author,
       title: title('frente'),
       notes:
-        'Imprima em tamanho real (100\u00a0%) e sem margens, e confirme que a escala de 100\u00a0mm está certa. Recorte com 5\u00a0mm de folga e cole. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página\u00a07).',
+        'Imprime em tamanho real (100\u00a0%) e sem margens, e confirma que a escala de 100\u00a0mm está certa. Recorta com 5\u00a0mm de folga e cola. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página\u00a07).',
     },
     back: {
       author,
       title: title('verso'),
       notes:
-        'Imprima em tamanho real (100\u00a0%) e sem margens, e confirme que a escala de 100\u00a0mm está certa. Recorte com 5\u00a0mm de folga e cole no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página\u00a07).',
+        'Imprime em tamanho real (100\u00a0%) e sem margens, e confirma que a escala de 100\u00a0mm está certa. Recorta com 5\u00a0mm de folga e cola no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página\u00a07).',
     },
     rete: {
       author,
       title: title('aranha em película'),
       notes:
-        'Imprima em tamanho real (100\u00a0%) e sem margens, em película transparente própria para a sua impressora. Recorte pelo círculo exterior.',
+        'Imprime em tamanho real (100\u00a0%) e sem margens, em película transparente própria para a tua impressora. Recorta pelo círculo exterior.',
     },
     paperRete: {
       author,
       title: title('aranha de cartolina'),
       notes:
-        'Imprima em tamanho real (100\u00a0%) e sem margens, em cartolina. Recorte primeiro as aberturas marcadas com × e, no fim, o círculo exterior.',
+        'Imprime em tamanho real (100\u00a0%) e sem margens, em cartolina. Recorta primeiro as aberturas marcadas com × e, no fim, o círculo exterior.',
     },
     parts: {
       author,
       title: title('régua, alidade e pínulas (miras)'),
-      notes: `Recorte pelas linhas grossas e dobre pelas tracejadas, pela ordem dos passos 6 e 7. Cole a alidade noutra cartolina antes de a recortar. Corte os dois losangos só depois de dobrar as tiras. Os retângulos finos da alidade são para colar, não para cortar. ${SUN_WARNING}`,
+      notes: `Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7. Cola a alidade noutra cartolina antes de a recortares. Corta os dois losangos só depois de dobrares as tiras. Os retângulos finos da alidade são para colar, não para cortar. ${SUN_WARNING}`,
     },
   };
 }

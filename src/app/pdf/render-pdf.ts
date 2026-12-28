@@ -12,6 +12,7 @@ import {
   weightOf,
   type ArcTextPrimitive,
   type Colours,
+  type LinearMap,
   type PathCommand,
   type Primitive,
   type StyleName,
@@ -36,13 +37,34 @@ export interface PdfDetails {
 export interface PdfOptions {
   fonts: PdfFonts;
   details: PdfDetails;
+  /** For all pages; a page may add its own. */
   colours?: Colours;
+  /** Pages at the start that have no page number, such as a cover. */
+  unnumberedPages?: number;
 }
 
 const FONT = 'Archivo';
 const POINTS_PER_MM = 72 / 25.4;
 /** How far a link reaches above and below the baseline, as fractions of the font size. */
 const LINK_BOX = { above: 0.75, below: 0.25 };
+
+const apply = ({ xx, xy, yx, yy }: LinearMap, { x, y }: Point): Point => ({
+  x: xx * x + xy * y,
+  y: yx * x + yy * y,
+});
+
+const rotationMap = (angle: number): LinearMap => {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { xx: cos, xy: -sin, yx: sin, yy: cos };
+};
+
+/** `first`, then `second`. */
+function compose(second: LinearMap, first: LinearMap): LinearMap {
+  const x = apply(second, { x: first.xx, y: first.yx });
+  const y = apply(second, { x: first.xy, y: first.yy });
+  return { xx: x.x, xy: y.x, yx: x.y, yy: y.y };
+}
 
 /** `point` turned anticlockwise around the origin. */
 function turned(point: Point, angle: number): Point {
@@ -52,7 +74,8 @@ function turned(point: Point, angle: number): Point {
   return { x: point.x * cos - point.y * sin, y: point.x * sin + point.y * cos };
 }
 
-function createDocument(width: number, height: number, { fonts, details }: PdfOptions): jsPDF {
+function createDocument(width: number, height: number, options: PdfOptions): jsPDF {
+  const { fonts, details, unnumberedPages } = options;
   const doc = new jsPDF({
     unit: 'mm',
     format: [width, height],
@@ -72,7 +95,13 @@ function createDocument(width: number, height: number, { fonts, details }: PdfOp
   doc.viewerPreferences({ PrintScaling: 'None' });
   // `setLanguage` of jsPDF has no pt-PT, and silently leaves it out. Its typings lack `write`.
   const internal = doc.internal as typeof doc.internal & { write: (text: string) => void };
-  internal.events.subscribe('putCatalog', () => internal.write(`/Lang (${language})`));
+  internal.events.subscribe('putCatalog', () => {
+    internal.write(`/Lang (${language})`);
+    if (unnumberedPages) {
+      // Viewers then call the pages by the numbers printed on them: none, then 1 onwards.
+      internal.write(`/PageLabels << /Nums [0 << >> ${unnumberedPages} << /S /D >>] >>`);
+    }
+  });
   return doc;
 }
 
@@ -158,14 +187,26 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
     position: Point,
     rotation: number,
     advance: (text: string) => number,
+    /** The whole map of the letters, rotation included, for a text in a tilted plane. */
+    matrix?: LinearMap,
   ): void {
     const before = { start: 0, middle: 0.5, end: 1 }[anchor] * advance(text);
     /** The point of the page `along` the baseline from its start and `above` it. */
     const local = (along: number, above: number): [number, number] => {
-      const offset = turned({ x: along - before, y: above - BASELINE_OFFSET * size }, rotation);
+      const point = { x: along - before, y: above - BASELINE_OFFSET * size };
+      const offset = matrix ? apply(matrix, point) : turned(point, rotation);
       return paper({ x: position.x + offset.x, y: position.y + offset.y });
     };
-    doc.text(text, ...local(0, 0), { angle: (rotation * 180) / Math.PI });
+    if (matrix) {
+      // jsPDF maps the point it is given by this matrix, in points from the bottom of the page. So
+      // the point is that corner, and the translation of the matrix puts it on the baseline.
+      const [x, y] = local(0, 0);
+      const { xx, xy, yx, yy } = matrix;
+      const map = doc.Matrix(xx, yx, xy, yy, x * POINTS_PER_MM, (height - y) * POINTS_PER_MM);
+      doc.text(text, 0, height, { angle: map });
+    } else {
+      doc.text(text, ...local(0, 0), { angle: (rotation * 180) / Math.PI });
+    }
 
     if (!link) return;
     const written = text.includes(link) ? link : text;
@@ -233,11 +274,19 @@ function pageRenderer(doc: jsPDF, { width, height }: Page, colours: Colours) {
         );
         break;
       case 'path':
-        draw(element.commands, element.style, false, turn);
+        draw(element.commands, element.style, element.filled ?? false, turn);
         break;
-      case 'text':
-        write(element, turned(element.position, turn), element.rotation + turn, useFont(element));
+      case 'text': {
+        const { matrix, rotation } = element;
+        write(
+          element,
+          turned(element.position, turn),
+          rotation + turn,
+          useFont(element),
+          matrix && compose(rotationMap(turn), compose(matrix, rotationMap(rotation))),
+        );
         break;
+      }
       case 'arc-text':
         writeArc(element, turn);
         break;
@@ -255,7 +304,7 @@ export function renderPdf(pages: readonly Page[], options: PdfOptions): ArrayBuf
   const doc = createDocument(first.width, first.height, options);
   pages.forEach((page, i) => {
     if (i) doc.addPage([page.width, page.height]);
-    page.elements.forEach(pageRenderer(doc, page, options.colours ?? {}));
+    page.elements.forEach(pageRenderer(doc, page, { ...options.colours, ...page.colours }));
   });
   return doc.output('arraybuffer');
 }

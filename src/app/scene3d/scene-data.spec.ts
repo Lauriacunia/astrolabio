@@ -1,4 +1,5 @@
 import { CAPRICORN_RADIUS, DEGREE, MOTHER_RADIUS } from '../astrolabe/constants';
+import { CURVE_TOLERANCE, placed, vaneWall } from '../astrolabe/flat-geometry';
 import {
   BASELINE_OFFSET,
   STROKES,
@@ -7,17 +8,8 @@ import {
 } from '../astrolabe/primitives';
 import { altitudeCircle } from '../astrolabe/projection';
 import type { Instrument } from '../preview/instrument';
-import { CURVE_TOLERANCE, TEXT_PIXELS_PER_MM } from './constants';
-import {
-  cutShape,
-  engraving,
-  pinRadius,
-  placed,
-  ribbon,
-  screenWidth,
-  texts,
-  vaneWall,
-} from './scene-data';
+import { TEXT_PIXELS_PER_MM } from './constants';
+import { cutShape, engraving, pinRadius, ribbon, screenWidth, texts } from './scene-data';
 import { fakeContext, instruments, type Written } from './testing';
 import { paintTexts, textBox } from './text-paint';
 

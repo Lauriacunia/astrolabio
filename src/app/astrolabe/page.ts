@@ -4,7 +4,14 @@
 
 import { pointOnCircle } from './clip';
 import { CHARACTER_WIDTH } from './label-placement';
-import type { GroupPrimitive, PathCommand, Primitive, TextPrimitive } from './primitives';
+import {
+  BASELINE_OFFSET,
+  type Colours,
+  type GroupPrimitive,
+  type PathCommand,
+  type Primitive,
+  type TextPrimitive,
+} from './primitives';
 import type { Point } from './projection';
 import { buildAlidade, buildRule, buildVane } from './rule-alidade';
 import { textAt, wrapText } from './shapes';
@@ -15,6 +22,8 @@ export interface Page {
   width: number;
   height: number;
   elements: Primitive[];
+  /** Colours by style name, on this page only. */
+  colours?: Colours;
 }
 
 export interface PageText {
@@ -48,6 +57,8 @@ const TITLE = { top: 267.5, size: 4.4, smallest: 3.2 };
 const NOTES = { top: 273.5, size: 3, lineHeight: 4.2, lines: 4 };
 /** At the foot of the page, more than 5 mm from the edge of the paper. */
 const AUTHOR = { top: 290.5, size: 2.2 };
+/** Page numbers end this far from the left, on the baseline of the author line. */
+const NUMBER = { right: 202, size: 3.5 };
 const TEXT_WIDTH = 190;
 
 /** Where each part goes on the page of loose parts: its origin, from the left and the top. */
@@ -137,6 +148,20 @@ function authorLine({ text, url }: PageText['author']): GroupPrimitive {
     name: 'author',
     rotation: 0,
     children: [{ ...textAt(text, position, AUTHOR.size), link: url }],
+  };
+}
+
+/** The same page with its number at the bottom right. */
+export function numbered(sheet: Page, number: number): Page {
+  const baseline = AUTHOR.top + BASELINE_OFFSET * AUTHOR.size;
+  const position = fromCorner(NUMBER.right, baseline - BASELINE_OFFSET * NUMBER.size);
+  const text: TextPrimitive = { ...textAt(String(number), position, NUMBER.size), anchor: 'end' };
+  return {
+    ...sheet,
+    elements: [
+      ...sheet.elements,
+      { kind: 'group', name: 'page-number', rotation: 0, children: [text] },
+    ],
   };
 }
 

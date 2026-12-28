@@ -1,14 +1,15 @@
-// The pages of reading matter: the cover, the two pages of assembly instructions and the time
+// The pages of reading matter: page 1 with the index, the two pages of assembly instructions and the time
 // table with the first steps (docs/assembly-instructions.md).
 
+import { brandSignature } from './brand-mark';
 import {
   FIGURE_LABELS,
   MONTHS,
   SHADOW_WARNING,
   assemblySteps,
   checksText,
-  coverText,
   instructionsTitle,
+  overviewText,
   timeTableText,
   type Step,
 } from './data/instructions-text';
@@ -74,15 +75,31 @@ function singlePage(blocks: readonly Block[], gap: number): TextPage {
   return sheet(elements[0], free);
 }
 
-export interface CoverValues {
+export interface OverviewValues {
   place: string;
-  latitude: string;
   stars: number;
   openings: number;
 }
 
-export function buildCover(values: CoverValues): TextPage {
-  const text = coverText(values);
+/** The title of page 1, with the signature of Astrolab at the right margin. */
+function signedTitle(title: string): Block {
+  const line = full(title, COVER_TITLE_SIZE, true);
+  return {
+    width: WIDTH,
+    height: line.height,
+    draw: (left, top) => [
+      ...line.draw(left, top),
+      brandSignature(left + WIDTH, top + line.height / 2, {
+        lineSize: COVER_TITLE_SIZE,
+        nameSize: HEADING_SIZE,
+      }),
+    ],
+  };
+}
+
+/** Page 1: what to know before printing, the index, the two retes and the materials. */
+export function buildOverview(values: OverviewValues): TextPage {
+  const text = overviewText(values);
   const settings = frame(
     (width) =>
       stack(
@@ -99,17 +116,16 @@ export function buildCover(values: CoverValues): TextPage {
 
   return singlePage(
     [
+      stack([signedTitle(text.title), full(text.intro)], 1),
+      settings,
       stack(
         [
-          full(text.title, COVER_TITLE_SIZE, true),
-          full(text.latitude, HEADING_SIZE),
-          space(1),
-          full(text.intro),
+          heading(text.indexHeading),
+          table(text.index, { widths: [20, 78, 56, 26], padding: 0.5, boldFirstRow: true }),
+          full(text.indexNote),
         ],
         1,
       ),
-      settings,
-      table(text.pages, { widths: [28, 92, 60], boldFirstRow: true }),
       stack(
         [
           heading(text.retesHeading),
@@ -128,7 +144,7 @@ export function buildCover(values: CoverValues): TextPage {
       ),
       credits(),
     ],
-    3.5,
+    2.5,
   );
 }
 

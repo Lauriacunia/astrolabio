@@ -21,6 +21,7 @@ import {
   Vector2,
 } from 'three';
 
+import { reteRadius, vaneWall, type Shape, type Wall } from '../astrolabe/flat-geometry';
 import { STROKES, type GroupPrimitive } from '../astrolabe/primitives';
 import { DISC_DROP, type Instrument } from '../preview/instrument';
 import {
@@ -35,18 +36,7 @@ import {
   TOOL_THICKNESS,
   VANE_THICKNESS,
 } from './constants';
-import {
-  cutShape,
-  engraving,
-  pinRadius,
-  reteRadius,
-  ribbon,
-  screenWidth,
-  texts,
-  vaneWall,
-  type Shape,
-  type Wall,
-} from './scene-data';
+import { cutShape, engraving, pinRadius, ribbon, screenWidth, texts } from './scene-data';
 import { paintTexts, textBox, type TextContext } from './text-paint';
 
 export type CreateCanvas = (

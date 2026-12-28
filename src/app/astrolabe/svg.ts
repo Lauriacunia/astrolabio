@@ -102,11 +102,23 @@ export function renderSvg(
       case 'arc':
         return `<path d="${arcData(element.centre, element.radius, element.start, element.sweep)}" ${paint(element.style, false)}/>`;
       case 'path':
-        return `<path d="${pathData(element.commands)}" ${paint(element.style, false)}/>`;
+        return `<path d="${pathData(element.commands)}" ${paint(element.style, element.filled ?? false)}/>`;
       case 'text': {
-        const turn = element.rotation
-          ? ` transform="rotate(${number(-degrees(element.rotation))} ${xy(element.position)})"`
+        const { matrix, position, rotation } = element;
+        const drop = BASELINE_OFFSET * element.size;
+        // With a matrix, the text is written at the origin and carried to its place by the matrix.
+        let at = `x="${number(position.x)}" y="${number(-position.y + drop)}"`;
+        let turn = rotation
+          ? ` transform="rotate(${number(-degrees(rotation))} ${xy(position)})"`
           : '';
+        if (matrix) {
+          const { xx, xy: across, yx, yy } = matrix;
+          // The same map in the axes of SVG, where y grows downwards.
+          const values = [xx, -yx, -across, yy, position.x, -position.y];
+          const spin = rotation ? ` rotate(${number(-degrees(rotation))})` : '';
+          at = `x="0" y="${number(drop)}"`;
+          turn = ` transform="matrix(${values.map(number).join(' ')})${spin}"`;
+        }
         const { link } = element;
         const anchored = (words: string): string => `<a href="${escape(link!)}">${words}</a>`;
         let content = escape(element.text);
@@ -115,7 +127,7 @@ export function renderSvg(
             ? content.replace(escape(link), anchored(escape(link)))
             : anchored(content);
         }
-        return `<text x="${number(element.position.x)}" y="${number(-element.position.y + BASELINE_OFFSET * element.size)}" font-size="${element.size}" text-anchor="${element.anchor}"${weight(element.style)}${turn} ${paint(element.style, true)}>${content}</text>`;
+        return `<text ${at} font-size="${element.size}" text-anchor="${element.anchor}"${weight(element.style)}${turn} ${paint(element.style, true)}>${content}</text>`;
       }
       case 'arc-text': {
         // The path runs in the reading direction, half a turn centred on the text.

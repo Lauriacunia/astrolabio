@@ -2,20 +2,23 @@
 
 Content for step 5 of [plan.md](plan.md). Notes are in English. Text to print is in European Portuguese, inside block quotes or tables marked **Print**. A Spanish translation of it is in section 10, for the owner only.
 
-Status: written on 2026-12-27, and reworded the same day with «tu», in the tone of [web-copy.md](web-copy.md), by the owner's decision. The instructions are the same: only the wording changed. The owner has approved the time table and the wording for the split pin, but has not read the new tone yet. The code still has the earlier wording. The texts of `page-text.ts` are in section 11. The paper test is still to do. Nothing here has been built yet: the steps were checked against the drawings and by calculation.
+Status: written on 2026-12-27, and reworded the same day with «tu», in the tone of [web-copy.md](web-copy.md), by the owner's decision. The instructions are the same: only the wording changed, except that step 6 now asks for an adult's help with the craft knife. The code prints the «tu» wording, including the texts of section 11, the front cover, the index and the page numbers. The owner has approved the time table and the wording for the split pin, but has not read the new tone yet. The paper test is still to do. Nothing here has been built on paper yet: the steps were checked against the drawings and by calculation.
 
 ## 1. Pages and variables
 
-| Page | Content | Print on |
-| --- | --- | --- |
-| 1 | Cover, notice, data credits | Anything, or read it on screen |
-| 2 | Front | Plain paper |
-| 3 | Back | Plain paper |
-| 4 | Film rete, option A | Film |
-| 5 | Paper rete, option B | Card |
-| 6 | Rule, alidade and vanes | Card |
-| 7 and 8 | Assembly instructions | Anything, or read them on screen |
-| 9 | Time table, first steps, notice, data credits | Plain paper |
+| Page | Content | Print on | In the print dialog |
+| --- | --- | --- | --- |
+| None | Front cover | Anything, or read it on screen | 1 |
+| 1 | Print settings, index, retes, materials, notice, data credits | Plain paper | 2 |
+| 2 | Front | Plain paper | 3 |
+| 3 | Back | Plain paper | 4 |
+| 4 | Film rete, option A | Film | 5 |
+| 5 | Paper rete, option B | Card | 6 |
+| 6 | Rule, alidade and vanes | Card | 7 |
+| 7 and 8 | Assembly instructions | Plain paper | 8 and 9 |
+| 9 | Time table, first steps, notice, data credits | Plain paper | 10 |
+
+Pages 1 to 9 show their number at the bottom right. The code derives both columns of numbers from the page order.
 
 Values in braces change with the municipality. The code calculates them, with `φ` the latitude and `ε = 23.436°`:
 
@@ -31,13 +34,29 @@ Use «({lugar})» in brackets, as in the titles, so that no preposition has to a
 
 **Type.** 3.5 mm (10 pt) with a line height of 4.6 mm. Titles 4.4 mm. The notice and credits may go down to 2.6 mm. Use only characters that Archivo has: • → – ½ ′ × ° « » are safe.
 
-## 2. Cover (page 1)
+## 2. Front cover and page 1
+
+### Front cover
+
+It has these words, the Astrolab mark and name, the author line and a drawing of the astrolabe in perspective, and nothing else.
+
+**Print:**
+
+> Astrolab
+>
+> **Astrolábio**
+>
+> {lugar}
+>
+> Latitude {latitude}
+>
+> Para imprimir, montar e explorar o céu.
+
+### Page 1
 
 **Print:**
 
 > **Astrolábio ({lugar})**
->
-> Latitude {latitude}
 >
 > Vais construir um astrolábio planisférico: um mapa do céu que roda. Com ele, podes medir a altura dos astros e saber as horas pelo Sol ou pelas estrelas. Vamos a isso!
 
@@ -53,17 +72,22 @@ The next block needs a thick frame and the largest text after the title. It must
 >
 > • **Nunca** escolhas «ajustar à página»
 >
-> **Faz um teste:** imprime só a página 2 em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100 mm**. Se não medir, corrige as definições e repete. Depois, confirma a escala em todas as páginas com peças.
+> **Faz um teste:** imprime só a página 2 (na impressora, escreve 3) em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100 mm**. Se não medir, corrige as definições e repete. Depois, confirma a escala em todas as páginas com peças.
 
-**Print, table:**
+**Print, table. Heading «Índice»:**
 
-| Página | O que é | Imprime em |
-| --- | --- | --- |
-| 2 e 3 | Frente e verso | Papel normal |
-| 4 **ou** 5 | Aranha: o mapa das estrelas | Película (4) ou cartolina (5) |
-| 6 | Régua, alidade e miras | Cartolina |
-| 7 e 8 | Instruções de montagem | Papel normal |
-| 9 | Tabela das horas e primeiros passos | Papel normal |
+| Página | O que encontras | Imprime em | Na impressora |
+| --- | --- | --- | --- |
+| 1 | Antes de imprimir, aranhas e materiais | Papel normal | 2 |
+| 2 e 3 | Frente e verso | Papel normal | 3 e 4 |
+| 4 **ou** 5 | Aranha: o mapa das estrelas | Película (4) ou cartolina (5) | 5 **ou** 6 |
+| 6 | Régua, alidade e miras | Cartolina | 7 |
+| 7 e 8 | Instruções de montagem | Papel normal | 8 e 9 |
+| 9 | Tabela das horas e primeiros passos | Papel normal | 10 |
+
+Below the table:
+
+> A capa não tem número, mas a impressora conta-a. Para imprimires só algumas páginas, usa os números da última coluna.
 
 **Print, table. Heading «Escolhe uma aranha: só precisas de uma»:**
 
@@ -76,7 +100,7 @@ The next block needs a thick frame and the largest text after the title. It must
 
 > **Materiais**
 >
-> • 5 folhas de papel normal (80 a 120 g/m²): 2 para as peças e 3 para as instruções e a tabela
+> • 6 folhas de papel normal (80 a 120 g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)
 >
 > • Cartolina de 200 a 300 g/m²: 1 folha, ou 2 com a aranha B. Vê o máximo que a tua impressora aceita
 >
@@ -96,7 +120,7 @@ The next block needs a thick frame and the largest text after the title. It must
 
 The notice (section 11) and the data credits follow, then the author line.
 
-**The name Astrolab.** The title names the instrument, so it stays. Put the logo and «Astrolab» on the same line as the title, at the right margin. That takes no height: the widest title, Figueira de Castelo Rodrigo, is 129 mm of the 180 mm available. The name goes nowhere else on the pages, because every other page is a part or an instruction, and each already has the author line. It can also go in the "creator" property of the file.
+**The name Astrolab.** The title of page 1 names the instrument, so it stays. Put the logo and «Astrolab» on the same line as the title, at the right margin. That takes no height: the widest title, Figueira de Castelo Rodrigo, is 129 mm of the 180 mm available. The name goes nowhere else on the numbered pages, because every other page is a part or an instruction, and each already has the author line. It can also go in the "creator" property of the file.
 
 No assembly time is given, because nobody has measured one. Add it after the physical test.
 
@@ -136,7 +160,7 @@ Two columns. Each figure goes beside its step.
 >
 > **6. Recorta a régua e a alidade**
 >
-> Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina, com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal. Os retângulos finos da alidade não se cortam.
+> Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina, com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal, com a ajuda de um adulto. Os retângulos finos da alidade não se cortam.
 >
 > **7. Faz as miras** (Fig. 5)
 >
@@ -372,12 +396,12 @@ These two declinations start from J2000 values known from general use, moved to 
 
 ## 8. Length
 
-Measured on the laid out pages, for all 308 municipalities: A4, 15 mm side margins, 276 mm of height above the author line. All characters exist in Archivo. The texts with «tu» were laid out the same way, in a scratch copy of the code, and leave the same height.
+Measured on the laid out pages, for all 308 municipalities: A4, 15 mm side margins, 276 mm of height above the author line. All characters exist in Archivo. These are the figures with the «tu» texts and the sentence about an adult in step 6.
 
 | Page | Least height left |
 | --- | --- |
-| 1 | 9.8 mm |
-| 7 | 21.1 mm, in the fuller column |
+| 1 | 4.5 mm: tight, about one line of text |
+| 7 | 16.7 mm, in the fuller column |
 | 8 | 39.7 mm, in the fuller column |
 | 9 | 5.7 mm: tight, about one line of text. A test keeps at least 4.6 mm |
 
@@ -402,7 +426,11 @@ Traducción para la revisión de la propietaria. Sigue el orden de los textos im
 
 ### Portada
 
-**Astrolabio ({lugar}).** Latitud {latitud}.
+Astrolab. **Astrolabio.** {lugar}. Latitud {latitud}. Para imprimir, montar y explorar el cielo.
+
+### Página 1
+
+**Astrolabio ({lugar}).**
 
 Vas a construir un astrolabio planisférico: un mapa del cielo que gira. Con él puedes medir la altura de los astros y saber la hora por el Sol o por las estrellas. ¡Vamos allá!
 
@@ -413,15 +441,20 @@ Vas a construir un astrolabio planisférico: un mapa del cielo que gira. Con él
 - Márgenes: **ninguno**
 - **Nunca** elijas «ajustar a la página»
 
-**Haz una prueba:** imprime solo la página 2 en papel normal y mide la escala dibujada abajo, de 0 a 100. Tiene que medir **100 mm**. Si no, corrige los ajustes y repite. Después, comprueba la escala en todas las páginas con piezas.
+**Haz una prueba:** imprime solo la página 2 (en la impresora, escribe 3) en papel normal y mide la escala dibujada abajo, de 0 a 100. Tiene que medir **100 mm**. Si no, corrige los ajustes y repite. Después, comprueba la escala en todas las páginas con piezas.
 
-| Página | Qué es | Imprime en |
-| --- | --- | --- |
-| 2 y 3 | Cara delantera y dorso | Papel normal |
-| 4 **o** 5 | Araña: el mapa de las estrellas | Película (4) o cartulina (5) |
-| 6 | Regla, alidada y miras | Cartulina |
-| 7 y 8 | Instrucciones de montaje | Papel normal |
-| 9 | Tabla de las horas y primeros pasos | Papel normal |
+**Índice**
+
+| Página | Qué encuentras | Imprime en | En la impresora |
+| --- | --- | --- | --- |
+| 1 | Antes de imprimir, arañas y materiales | Papel normal | 2 |
+| 2 y 3 | Cara delantera y dorso | Papel normal | 3 y 4 |
+| 4 **o** 5 | Araña: el mapa de las estrellas | Película (4) o cartulina (5) | 5 **o** 6 |
+| 6 | Regla, alidada y miras | Cartulina | 7 |
+| 7 y 8 | Instrucciones de montaje | Papel normal | 8 y 9 |
+| 9 | Tabla de las horas y primeros pasos | Papel normal | 10 |
+
+La portada no tiene número, pero la impresora la cuenta. Para imprimir solo algunas páginas, usa los números de la última columna.
 
 **Elige una araña: solo necesitas una**
 
@@ -434,7 +467,7 @@ Vas a construir un astrolabio planisférico: un mapa del cielo que gira. Con él
 
 **Materiales**
 
-- 5 hojas de papel normal (80 a 120 g/m²): 2 para las piezas y 3 para las instrucciones y la tabla
+- 6 hojas de papel normal (80 a 120 g/m²): 2 para las piezas y 4 para los textos (más 1, si quieres la portada)
 - Cartulina de 200 a 300 g/m²: 1 hoja, o 2 con la araña B. Mira el máximo que acepta tu impresora
 - 1 hoja de película transparente, solo para la araña A
 - Cartón rígido de 1,5 a 2 mm, de al menos 20 × 23 cm
@@ -465,7 +498,7 @@ Pega cinta adhesiva sobre el agujero de suspensión, por los dos lados. Después
 - **A, película:** recorta por el círculo exterior. El lado correcto es aquel en el que se leen los nombres. (Fig. 3)
 - **B, cartulina:** con el cúter y la ayuda de un adulto, recorta primero las 11 aberturas marcadas con ×, y solo al final el círculo exterior. En los picos, corta de la punta a la base. La punta de cada pico es la estrella: no la redondees. Pólux es el fondo de una muesca, y Régulo es un punto impreso. (Fig. 4)
 
-**6. Recorta la regla y la alidada.** Recorta la regla. Recorta la alidada con margen y pégala en otro trozo de cartulina, con el dibujo hacia fuera. Recórtala por la línea solo después de pegarla. Las lecturas se hacen en el borde recto que pasa por el centro: córtalo con el cúter y la regla de metal. Los rectángulos finos de la alidada no se cortan.
+**6. Recorta la regla y la alidada.** Recorta la regla. Recorta la alidada con margen y pégala en otro trozo de cartulina, con el dibujo hacia fuera. Recórtala por la línea solo después de pegarla. Las lecturas se hacen en el borde recto que pasa por el centro: córtalo con el cúter y la regla de metal, con la ayuda de una persona adulta. Los rectángulos finos de la alidada no se cortan.
 
 **7. Haz las miras** (Fig. 5)**.** Recorta las dos tiras, pero todavía no los rombos. Marca los pliegues con una punta sin tinta. Dobla cada tira por la mitad, con el dibujo hacia fuera. El rombo queda como un triángulo en el pliegue: córtalo con las tijeras, para hacer una muesca.
 
@@ -536,7 +569,7 @@ La tabla acierta con menos de 3 minutos de error. La lectura en el astrolabio es
 
 The new wording of the notes, warnings, notice and file details. The Sun warning and the notice are the same on the web and in the PDF.
 
-| Where | Text now | New text | Spanish |
+| Where | Earlier text | Text | Spanish |
 | --- | --- | --- | --- |
 | Sun warning: under the parts, on the back, at step 7 | Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada. | Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada. | Nunca mires al Sol a través de las miras. Usa solo la sombra o la luz proyectada. |
 | Notice, on the web and on pages 1 and 9 | Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras. | Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras. | Proyecto educativo y sin ánimo de lucro. Este sitio se ha construido con la ayuda de inteligencia artificial (IA), así que puede contener errores. Los cálculos se han verificado, pero la precisión depende de la impresión y del montaje. No uses este astrolabio para navegar ni para tomar decisiones de seguridad. Nunca mires directamente al Sol, ni a través de las miras. |
@@ -553,9 +586,4 @@ The new wording of the notes, warnings, notice and file details. The Sun warning
 
 In `instructions-text.ts`, `SHADOW_WARNING` becomes «Sol: nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.», as in section 6. The page title «Astrolábio ({lugar}): instruções de montagem» does not change.
 
-**Also needed when this is built:**
-
-- [plan.md](plan.md) quotes the notice, and [parts-spec.md](parts-spec.md), section 1, quotes the Sun warning. Both still have the earlier wording.
-- `text-pages.spec.ts` looks for the earlier wording of the Sun warnings and of the headings of steps 2 to 4.
-
-**Length.** Compared with the earlier wording over all 308 municipalities: the fuller column of pages 7 and 8, and pages 1 and 9, keep exactly the free height of section 8. Page 8 gains one line in its emptier column, from 47.2 to 42.6 mm free. The notes under the parts, the notice and the warning on the back take the same number of lines.
+**Length.** Compared with the earlier wording over all 308 municipalities: pages 1 and 9 keep exactly the same free height. The free heights of pages 7 and 8 are in section 8. The notes under the parts, the notice and the warning on the back take the same number of lines.

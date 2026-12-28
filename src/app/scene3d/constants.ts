@@ -21,8 +21,6 @@ export const LIFT = 0.06;
 export const LINE_SPREAD = 0.18;
 /** The head of the pin, and how far the pin comes out of the last layer. */
 export const PIN_HEAD = { radius: 2.6, height: 1.2 };
-/** Largest distance between a curve and the straight pieces that stand for it. */
-export const CURVE_TOLERANCE = 0.02;
 
 /** Dots per millimetre of the textures that carry the text. */
 export const TEXT_PIXELS_PER_MM = 8;

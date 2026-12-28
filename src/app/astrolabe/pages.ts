@@ -3,14 +3,17 @@
 import { buildBack } from './back';
 import { toRadians } from './constants';
 import { paperReteCounts } from './counts';
+import { buildCover } from './cover';
 import { MONTH_NAMES, PART_NAMES, SIGN_NAMES } from './data/names';
 import { SUN_WARNING, VANE_NAMES, pageTexts } from './data/page-text';
 import type { Municipality } from './data/types';
 import { formatLatitude } from './format';
 import { buildFront, type FrontLabels } from './front';
-import { buildDiscPage, buildPartsPage, type Page } from './page';
+import { buildDiscPage, buildPartsPage, numbered, type Page } from './page';
+import { PAGE_NAMES, pageNumber, type PageName } from './page-order';
 import type { Retes } from './retes';
-import { buildCover, buildInstructions, buildTimeTable } from './text-pages';
+import { buildAlidade, buildRule, buildVane } from './rule-alidade';
+import { buildInstructions, buildOverview, buildTimeTable } from './text-pages';
 import { longestDay } from './time-table';
 
 /** The only parts of a municipality that the pages depend on. */
@@ -32,17 +35,7 @@ export function frontLabels({ name, latitude }: Pick<Place, 'name' | 'latitude'>
   };
 }
 
-/** In print order: the values of a set of pages follow it. */
-export type PageName =
-  | 'cover'
-  | 'front'
-  | 'back'
-  | 'filmRete'
-  | 'paperRete'
-  | 'parts'
-  | 'assembly1'
-  | 'assembly2'
-  | 'timeTable';
+export type { PageName } from './page-order';
 
 export function buildPages(
   place: Place,
@@ -57,7 +50,19 @@ export function buildPages(
   const text = pageTexts(titleName);
   const counts = paperReteCounts(retes.paper);
   const latitude = formatLatitude(place.latitude);
-  const cover = buildCover({ place: titleName, latitude, ...counts });
+  const overview = buildOverview({ place: titleName, ...counts });
+  const cover = buildCover({
+    place: titleName,
+    latitude,
+    parts: {
+      front,
+      rete: retes.film,
+      rule: buildRule({ name: PART_NAMES.rule.text }),
+      alidade: buildAlidade({ name: PART_NAMES.alidade.text }),
+      pinholeVane: buildVane('pinhole', VANE_NAMES.pinhole),
+      targetVane: buildVane('target', VANE_NAMES.target),
+    },
+  });
   const [assembly1, assembly2] = buildInstructions({
     place: titleName,
     openings: counts.openings,
@@ -71,8 +76,9 @@ export function buildPages(
     timeZone: place.timeZone,
   });
 
-  return {
-    cover: cover.page,
+  const pages: Record<PageName, Page> = {
+    cover,
+    overview: overview.page,
     front: buildDiscPage({ drawing: front, text: text.front }),
     back: buildDiscPage({ drawing: back, text: text.back }),
     filmRete: buildDiscPage({ drawing: retes.film, text: text.rete }),
@@ -90,4 +96,11 @@ export function buildPages(
     assembly2: assembly2.page,
     timeTable: timeTable.page,
   };
+  // In print order, each with its number but the cover.
+  return Object.fromEntries(
+    PAGE_NAMES.map((name) => {
+      const number = pageNumber(name);
+      return [name, number ? numbered(pages[name], number) : pages[name]];
+    }),
+  ) as Record<PageName, Page>;
 }
