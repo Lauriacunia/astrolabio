@@ -3,7 +3,8 @@
 
 import { pointOnCircle } from './clip';
 import { boxCrossesSegment, CHARACTER_WIDTH, type Box } from './label-placement';
-import type { ArcTextPrimitive, Primitive, TextPrimitive } from './primitives';
+import { textWidth } from './font-metrics';
+import { weightOf, type ArcTextPrimitive, type Primitive, type TextPrimitive } from './primitives';
 import type { Point } from './projection';
 
 /** Equatorial coordinates of a point of the sky, from altitude and azimuth (south through west). */
@@ -42,14 +43,18 @@ export const BRIGHT_STARS_J2000 = [
 
 /**
  * The boxes a text takes, from the estimated character width: one for a straight text, one per
- * character along a circle. A middle anchor is assumed.
+ * character along a circle.
  */
 export function textBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
   const width = text.size * CHARACTER_WIDTH;
   const halfHeight = text.size * 0.5;
   if (text.kind === 'text') {
     const halfWidth = (text.text.length * width) / 2;
-    return [{ centre: text.position, halfWidth, halfHeight, rotation: text.rotation }];
+    // From the anchor to the middle, along the baseline.
+    const shift = { start: halfWidth, middle: 0, end: -halfWidth }[text.anchor];
+    const by = rotate({ x: shift, y: 0 }, text.rotation);
+    const centre = { x: text.position.x + by.x, y: text.position.y + by.y };
+    return [{ centre, halfWidth, halfHeight, rotation: text.rotation }];
   }
   const reading = text.orientation === 'outward' ? -1 : 1;
   return Array.from({ length: text.text.length }, (_, i) => {
@@ -65,6 +70,19 @@ export function textBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
       rotation: angle + (reading * Math.PI) / 2,
     };
   });
+}
+
+/** As `textBoxes`, but a straight text takes the width that Archivo gives it. */
+export function realBoxes(text: TextPrimitive | ArcTextPrimitive): Box[] {
+  if (text.kind !== 'text') return textBoxes(text);
+  // Words in another style follow on without a space: boxes that only touch do not overlap.
+  const half = textWidth(text.text, text.size, weightOf(text.style) === 600) / 2 - 0.001;
+  const by = rotate(
+    { x: { start: half, middle: 0, end: -half }[text.anchor], y: 0 },
+    text.rotation,
+  );
+  const centre = { x: text.position.x + by.x, y: text.position.y + by.y };
+  return [{ centre, halfWidth: half, halfHeight: text.size * 0.343, rotation: text.rotation }];
 }
 
 /**

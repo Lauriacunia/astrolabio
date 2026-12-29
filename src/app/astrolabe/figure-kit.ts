@@ -127,10 +127,15 @@ export function project(
         to: map(command.to),
       };
     });
-  const drawn = (commands: readonly PathCommand[], own: StyleName): Primitive => ({
+  const drawn = (
+    commands: readonly PathCommand[],
+    own: StyleName,
+    filled?: boolean,
+  ): Primitive => ({
     kind: 'path',
     commands: mapped(commands),
     style: style ?? own,
+    ...(filled ? { filled } : {}),
   });
 
   return elements.flatMap((element): Primitive[] => {
@@ -149,6 +154,7 @@ export function project(
           drawn(
             [...arcToCubics(element.centre, element.radius, 0, 2 * Math.PI), { type: 'close' }],
             element.style,
+            element.filled,
           ),
         ];
       case 'arc':
@@ -159,7 +165,7 @@ export function project(
           ),
         ];
       case 'path':
-        return [drawn(element.commands, element.style)];
+        return [drawn(element.commands, element.style, element.filled)];
       case 'group':
         // None of the parts that figures reuse has a turned group.
         return project(element.children, map, style);

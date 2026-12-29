@@ -85,39 +85,67 @@ export const VANE_NAMES = { pinhole: 'Orifício', target: 'Alvo' };
 /** At the foot of every page. */
 export const AUTHOR = { text: AUTHOR_LINE, url: AUTHOR_URL };
 
-/** Title, notes and author line of the five pages with parts. */
-export function pageTexts(place: string) {
-  const title = (part: string): string => `Astrolábio (${place}): ${part}`;
+/** Labels, heading, notes and author line of the five pages with parts. */
+export function pageTexts(name: string) {
   const author = AUTHOR;
+  const place = `Astrolábio · ${name}`;
+  const print = 'Imprime a 100\u00a0%, sem margens, e confirma os 100\u00a0mm.';
   return {
     front: {
       author,
-      title: title('frente'),
-      notes:
-        'Imprime em tamanho real (100\u00a0%) e sem margens, e confirma que a escala de 100\u00a0mm está certa. Recorta com 5\u00a0mm de folga e cola. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página\u00a07).',
+      place,
+      label: 'Frente',
+      heading: 'Frente',
+      notes: [
+        print,
+        'Recorta com 5\u00a0mm de folga e cola **só depois do verso**.',
+        'O contorno exterior e o furo de suspensão só se cortam **no fim** (passos 3 e 4, página\u00a07).',
+      ],
     },
     back: {
       author,
-      title: title('verso'),
-      notes:
-        'Imprime em tamanho real (100\u00a0%) e sem margens, e confirma que a escala de 100\u00a0mm está certa. Recorta com 5\u00a0mm de folga e cola no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página\u00a07).',
+      place,
+      label: 'Verso',
+      heading: 'Verso',
+      notes: [
+        print,
+        'Recorta com 5\u00a0mm de folga e cola no cartão rígido, antes da frente.',
+        'O contorno só se corta no fim (passos 2 a 4, página\u00a07).',
+      ],
     },
     rete: {
       author,
-      title: title('aranha em película'),
-      notes:
-        'Imprime em tamanho real (100\u00a0%) e sem margens, em película transparente própria para a tua impressora. Recorta pelo círculo exterior.',
+      place,
+      label: 'Aranha em película',
+      heading: 'Aranha A',
+      notes: [
+        print,
+        'Usa película transparente própria para a tua impressora.',
+        'Recorta pelo círculo exterior.',
+      ],
     },
     paperRete: {
       author,
-      title: title('aranha de cartolina'),
-      notes:
-        'Imprime em tamanho real (100\u00a0%) e sem margens, em cartolina. Recorta primeiro as aberturas marcadas com × e, no fim, o círculo exterior.',
+      place,
+      label: 'Aranha de cartolina',
+      heading: 'Aranha B',
+      notes: [
+        'Imprime a 100\u00a0%, sem margens, em cartolina, e confirma os 100\u00a0mm.',
+        'Recorta primeiro as aberturas marcadas com ×.',
+        'No fim, recorta o círculo exterior.',
+      ],
     },
     parts: {
       author,
-      title: title('régua, alidade e pínulas (miras)'),
-      notes: `Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7. Cola a alidade noutra cartolina antes de a recortares. Corta os dois losangos só depois de dobrares as tiras. Os retângulos finos da alidade são para colar, não para cortar. ${SUN_WARNING}`,
+      place,
+      label: 'Régua, alidade e pínulas (miras)',
+      heading: 'Peças',
+      notes: [
+        'Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7.',
+        'Cola a alidade noutra cartolina antes de a recortares. Os retângulos finos da alidade são para colar, não para cortar.',
+        'Corta os dois losangos só depois de dobrares as tiras.',
+      ],
+      warning: SUN_WARNING,
     },
   };
 }

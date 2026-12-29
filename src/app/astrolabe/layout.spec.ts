@@ -1,5 +1,5 @@
 import { textWidth } from './font-metrics';
-import { flow, frame, list, paragraph, space, table, type Block } from './layout';
+import { flow, paragraph, space, table, type Block } from './layout';
 import { flatten, weightOf, type TextPrimitive } from './primitives';
 
 const textsOf = (block: Block, left = 15, top = 10): TextPrimitive[] =>
@@ -105,32 +105,7 @@ describe('paragraph at its limits', () => {
   });
 });
 
-describe('list', () => {
-  it('numbers the items and hangs their lines', () => {
-    const block = list(['uma linha que não cabe numa só', 'outra'], {
-      width: 30,
-      numbered: true,
-      indent: 6,
-    });
-    const texts = textsOf(block);
-
-    expect(texts.filter((t) => fromLeft(t) === 15).map((t) => t.text)).toEqual(['1.', '2.']);
-    const rest = texts.filter((t) => fromLeft(t) !== 15);
-    expect(rest.length).toBeGreaterThan(2);
-    for (const text of rest) expect(fromLeft(text)).toBeCloseTo(21, 9);
-  });
-});
-
-describe('frame and table', () => {
-  it('puts a thick border around the height of its contents', () => {
-    const block = frame((width) => paragraph('Sol', { width }), { width: 80, thick: true });
-    const [border] = block.draw(15, 10);
-
-    expect(border.kind === 'path' && border.style).toBe('frame-thick');
-    expect(block.height).toBeCloseTo(4.6 + 6, 9);
-    expect(fromLeft(textsOf(block)[0])).toBeCloseTo(18, 9);
-  });
-
+describe('table', () => {
   it('makes a row as high as its tallest cell, with thick lines where asked', () => {
     const block = table(
       [

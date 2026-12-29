@@ -8,11 +8,10 @@ import { textWidth } from './font-metrics';
 import { buildFilmRete } from './film-rete';
 import { buildFront } from './front';
 import { boxCorners, boxesOverlap } from './label-placement';
-import { buildDiscPage, buildPartsPage, translate, type Page } from './page';
+import { buildDiscPage, buildPartsPage, translate, type Page, type PageText } from './page';
 import {
   STROKES,
   flatten,
-  weightOf,
   type GroupPrimitive,
   type LinePrimitive,
   type Primitive,
@@ -20,7 +19,7 @@ import {
 } from './primitives';
 import type { Point } from './projection';
 import { buildPaperRete } from './paper-rete';
-import { rotate, textBoxes } from './testing';
+import { realBoxes, rotate, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
@@ -88,16 +87,8 @@ function extent(element: Exclude<Primitive, GroupPrimitive>): Point[] {
       return element.commands.flatMap((c) =>
         c.type === 'close' ? [] : c.type === 'curve' ? [c.control1, c.control2, c.to] : [c.to],
       );
-    case 'text':
-      // Straight texts, all anchored at their middle, at the real widths of the font.
-      return textBoxes(element).flatMap((box) =>
-        boxCorners({
-          ...box,
-          halfWidth: textWidth(element.text, element.size, weightOf(element.style) === 600) / 2,
-        }),
-      );
     default:
-      return textBoxes(element).flatMap(boxCorners);
+      return realBoxes(element).flatMap(boxCorners);
   }
 }
 
@@ -122,7 +113,7 @@ describe('A4 pages', () => {
 describe('text on the pages', () => {
   it.each(pages())('never lies over other text on the %s page', (_, page) => {
     const texts = elementsOf(page).flatMap((e) =>
-      e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: textBoxes(e) }] : [],
+      e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: realBoxes(e) }] : [],
     );
     const overlapping = texts.flatMap(({ text, boxes }, i) =>
       texts
@@ -144,10 +135,10 @@ describe('author line', () => {
       'Site construído com fins educativos e sem fins lucrativos por Laura Acuña · https://github.com/Lauriacunia',
     );
     expect(line.link).toBe('https://github.com/Lauriacunia');
-    // Below the notes, and more than 5 mm from the edge: 148.5 − 143.5.
+    // At the foot, and more than 5 mm from the edge: 148.5 − 143.5.
     for (const { y } of textBoxes(line).flatMap(boxCorners)) {
       expect(y).toBeGreaterThanOrEqual(-143.5);
-      expect(y).toBeLessThan(148.5 - 288);
+      expect(y).toBeLessThan(148.5 - 286);
     }
   });
 });
@@ -203,52 +194,53 @@ describe('page layout', () => {
     }
   });
 
-  it('keeps the title and notes from 265 to 290 from the top', () => {
+  it('keeps the heading and notes below the ruler, and the labels above the parts', () => {
     for (const [, page] of pages()) {
-      for (const { x, y } of groupOf(page, 'page-text').flatMap((e) =>
-        extent(e as LinePrimitive),
-      )) {
-        expect(Math.abs(x)).toBeLessThanOrEqual(95);
-        expect(y).toBeLessThanOrEqual(148.5 - 265);
-        expect(y).toBeGreaterThanOrEqual(148.5 - 290);
+      for (const element of groupOf(page, 'page-text')) {
+        const points = extent(element as LinePrimitive);
+        const top = Math.min(...points.map((p) => 148.5 - p.y));
+        const bottom = Math.max(...points.map((p) => 148.5 - p.y));
+        const header = bottom < 15;
+        // The warning of the loose parts, and «100 mm» beside the ruler, are the only others.
+        const between = top > 223 && bottom < 258;
+        const foot = top > 259 && bottom <= 282;
+        expect(header || between || foot, `${top} to ${bottom}`).toBe(true);
+        for (const { x } of points) expect(Math.abs(x)).toBeLessThanOrEqual(100);
       }
     }
   });
 
-  it('refuses notes that do not fit', () => {
-    const text = { ...pageTexts('Porto').front, notes: 'word '.repeat(200) };
+  const emptyPage = (changes: Partial<PageText>): Page => {
     const drawing: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
-
-    expect(() => buildDiscPage({ drawing, text })).toThrow(RangeError);
-  });
-
-  const titleOf = (title: string): TextPrimitive => {
-    const drawing: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
-    const page = buildDiscPage({
-      drawing,
-      text: { ...pageTexts('Porto').front, title, notes: '' },
-    });
-    return groupOf(page, 'page-text')[0] as TextPrimitive;
+    return buildDiscPage({ drawing, text: { ...pageTexts('Porto').front, ...changes } });
   };
 
-  // Longer than any municipality has, so that the longest title cannot fit at full size.
-  const longName = 'Vila Nova de São João da Pesqueira de Santo António';
+  it('refuses notes that do not fit', () => {
+    const notes = ['word '.repeat(200)];
 
-  it('writes a title too long for one line smaller, on one line inside the margins', () => {
-    const { title } = pageTexts(longName).parts;
-    const written = titleOf(title);
-
-    expect(written.text).toBe(title);
-    expect(written.size).toBeLessThan(4.4);
-    expect(written.size).toBeGreaterThanOrEqual(3.2);
-    for (const { x } of textBoxes(written).flatMap(boxCorners)) {
-      expect(Math.abs(x)).toBeLessThanOrEqual(95);
-    }
+    expect(() => emptyPage({ notes })).toThrow(RangeError);
   });
 
-  it('refuses a title that would have to be smaller than 3.2 mm', () => {
-    expect(() => titleOf('a'.repeat(103))).toThrow(RangeError);
-    expect(titleOf('a'.repeat(102)).size).toBeGreaterThanOrEqual(3.2);
+  it('writes a heading too long for its room smaller, short of the hairline', () => {
+    const heading = 'Aranha de cartolina';
+    const written = groupOf(emptyPage({ heading }), 'page-text').find(
+      (e): e is TextPrimitive => e.kind === 'text' && e.text === heading,
+    )!;
+
+    expect(written.size).toBeLessThan(9);
+    expect(written.position.x + textWidth(heading, written.size, true)).toBeLessThanOrEqual(
+      49.01 - 105,
+    );
+  });
+
+  it('puts the warning about the Sun on the loose parts, in a box of its own', () => {
+    const parts = byName['parts'];
+    const written = groupOf(parts, 'page-text');
+
+    expect(written.flatMap((e) => (e.kind === 'text' ? [e.text] : [])).join(' ')).toContain(
+      SUN_WARNING.split(' ').slice(0, 6).join(' '),
+    );
+    expect(written.some((e) => e.kind === 'path' && e.style === 'box-thick')).toBe(true);
   });
 
   it('moves a turned group without moving it around the origin', () => {

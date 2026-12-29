@@ -20,8 +20,8 @@ describe('page numbers typed by hand', () => {
     expect(references(pageTexts('Porto'))).toEqual(numbers('assembly1', 'assembly1'));
   });
 
-  it('send the assembly steps to the back and to the front', () => {
-    expect(references(assemblySteps(10))).toEqual(numbers('back', 'front'));
+  it('send the assembly steps to the back, to the front and to the loose parts', () => {
+    expect(references(assemblySteps(10))).toEqual(numbers('back', 'front', 'parts'));
   });
 
   it('name the pages of the two retes on the web page', () => {

@@ -4,7 +4,7 @@
 // else here, with their own colours.
 
 import { placed, vaneWall } from './flat-geometry';
-import { translate } from './page';
+import { translate } from './paper';
 import {
   STROKES,
   type Colours,
@@ -271,6 +271,69 @@ export const STEP_FIGURES: readonly StepFigure[] = [
     ),
   ]),
 ];
+
+/** The back, ready to be glued to the card. */
+export const backFigure = ({ back }: Pick<DrawnParts, 'back'>): Figure =>
+  framed(slab(back, { thickness: 4 }));
+
+/** Heights of the back, the card and the front when they are drawn apart. */
+const APART = 105;
+/** How far the pins reach above the front and below the back. */
+const PIN_REACH = { above: 80, below: 80 };
+/** The pins go through the centre and the suspension hole. */
+const PIN_HOLES: readonly Point[] = [ORIGIN, { x: 0, y: 115 }];
+
+export interface ExplodedSheets {
+  /** In the millimetres of the parts, around the pin of the card. */
+  elements: Primitive[];
+  /** The head of each pin. */
+  heads: Point[];
+  /** The rightmost point of the back, of the card and of the front. */
+  sides: Point[];
+}
+
+/** The back, the card and the front one over another, with a pin through each of the two holes. */
+export function explodedSheets(front: GroupPrimitive): ExplodedSheets {
+  const view = seenAt();
+  const turn = -24;
+  const turned = spun(front, turn);
+  const [cos, sin] = [Math.cos(turn * DEGREE), Math.sin(turn * DEGREE)];
+  const holes = PIN_HOLES.map(({ x, y }) => ({ x: x * cos - y * sin, y: x * sin + y * cos }));
+  const top = 2 * APART + PIN_REACH.above;
+  const pins = (from: number, to: number): Primitive[] =>
+    holes.map((hole) => ({
+      kind: 'line',
+      from: view.project({ ...hole, z: from }),
+      to: view.project({ ...hole, z: to }),
+      style: 'edge',
+    }));
+  const sheetAt = (z: number, thickness: number, face: StyleName): Primitive[] =>
+    extrude(loopsOf(turned), { back: z, front: z + thickness, face }, view);
+
+  const back = sheetAt(0, 2, 'model-limb');
+  const card = sheetAt(APART, 8, 'model-blade');
+  const printed = sheetAt(2 * APART, 2, 'model-limb');
+  const elements = [
+    ...pins(-PIN_REACH.below, 0),
+    ...back,
+    ...pins(2, APART),
+    ...card,
+    ...pins(APART + 8, 2 * APART),
+    ...printed,
+    ...lines(turned, 2 * APART + 2, view).filter(
+      (element) => element.kind === 'path' && element.style !== 'azimuth',
+    ),
+    ...pins(2 * APART + 2, top),
+  ];
+  return {
+    elements,
+    heads: holes.map((hole) => view.project({ ...hole, z: top })),
+    sides: [back, card, printed].map((drawn) => {
+      const { right, bottom, top: high } = boundsOf(drawn);
+      return { x: right, y: (bottom + high) / 2 };
+    }),
+  };
+}
 
 /** The openwork rete, solid. */
 export const paperReteFigure = ({ paperRete }: DrawnParts): Figure =>

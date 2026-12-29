@@ -1,8 +1,11 @@
+import { MONTH_NAMES, SIGN_NAMES } from './data/names';
 import { pointOnCircle } from './clip';
-import { CAPRICORN_RADIUS, EQUATOR_RADIUS } from './constants';
+import { buildBack } from './back';
+import { CAPRICORN_RADIUS, EQUATOR_RADIUS, toRadians } from './constants';
 import { FIGURE_LABELS } from './data/instructions-text';
 import data from './data/municipalities.json';
 import type { Municipality } from './data/types';
+import { buildFront } from './front';
 import { LABEL_SIZE, type Figure } from './figure-kit';
 import { layersFigure, pinFigure, vaneFigure } from './figures-assembly';
 import { longestDayFigure, starFigure } from './figures-checks';
@@ -11,6 +14,7 @@ import { textWidth } from './font-metrics';
 import { boxCrossesSegment, boxesOverlap, type Box } from './label-placement';
 import { loadRetes } from './load-retes';
 import type { Page } from './page';
+import { frontLabels } from './pages';
 import {
   flatten,
   weightOf,
@@ -31,9 +35,18 @@ const retes = await loadRetes();
 
 const daysOf = (latitude: number) => ({ latitude, ...longestDay(latitude) });
 
+const front = buildFront({
+  latitude: toRadians(porto.latitude),
+  labels: frontLabels({ name: porto.name, latitude: porto.latitude }),
+});
+const pageValues = {
+  front,
+  back: buildBack({ labels: { signs: SIGN_NAMES, months: MONTH_NAMES, sunWarning: '' } }),
+};
+
 const figures: Figure[] = [
   rulerFigure(FIGURE_LABELS),
-  layersFigure(FIGURE_LABELS),
+  layersFigure(front, FIGURE_LABELS),
   filmFigure(FIGURE_LABELS),
   paperFigure(retes.paper, FIGURE_LABELS),
   vaneFigure(FIGURE_LABELS),
@@ -164,6 +177,7 @@ describe('the figures of the instructions', () => {
       place: porto.name,
       openings: 11,
       paperRete: retes.paper,
+      ...pageValues,
       ...daysOf(porto.latitude),
     });
     const table = buildTimeTable({ ...porto, place: porto.name });
@@ -205,24 +219,24 @@ describe('the figures of the instructions', () => {
     expect(at('Faltam estrelas?')).toBeGreaterThan(drawn);
   });
 
-  it('stack front, card and back, with the pin heads on the printed side of the front', () => {
+  it('stack front, card and back, with the pin heads above the printed side of the front', () => {
     const figure = figureOf(2);
     const [front, board, back] = ['frente', 'cartão rígido', 'verso'].map(
-      (name) => textNamed(figure, name).position.x,
+      (name) => textNamed(figure, name).position.y,
     );
     const heads = circlesOf(figure, 1);
+    // What is engraved, on the front only: its tropics and horizon.
+    const drawing = figure.elements
+      .flatMap(flatten)
+      .filter((e) => e.kind === 'path' && (e.style === 'tropic' || e.style === 'horizon'));
 
-    expect(front).toBeLessThan(board);
-    expect(board).toBeLessThan(back);
+    expect(front).toBeGreaterThan(board);
+    expect(board).toBeGreaterThan(back);
     expect(heads).toHaveLength(2);
-    for (const head of heads) expect(head.centre.x).toBeLessThan(front - 10);
-    // Only the front shows a drawing: the printed side of the back faces away.
-    const drawing = figure.elements.filter(
-      (e): e is PathPrimitive => e.kind === 'path' && e.style === 'dial',
-    );
-    expect(drawing).toHaveLength(3);
+    for (const head of heads) expect(head.centre.y).toBeGreaterThan(front + 5);
+    expect(drawing.length).toBeGreaterThan(0);
     for (const point of drawing.flatMap(strokes).flat()) {
-      expect(Math.abs(point.x - front)).toBeLessThan(10);
+      expect(point.y).toBeGreaterThan(board);
     }
   });
 

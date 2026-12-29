@@ -36,11 +36,13 @@ All 308 municipalities (*concelhos*) of Portugal: 278 on the mainland, 11 in Mad
 
 ### PDF
 
-A4, vector. Ten sheets: a front cover, then nine pages numbered 1 to 9, black on white. The cover has no number and does not count, so a print dialog knows page 2 as sheet 3.
+A4, vector. Ten sheets: a front cover, then nine pages numbered 1 to 9. The cover has no number and does not count, so a print dialog knows page 2 as sheet 3.
 
-- Front cover: the Astrolab mark and name, the title, the municipality and latitude, one line, and the astrolabe in perspective with the plate of the municipality. White paper and violet-blue, drawn in vectors, readable in black and white.
+The look is that of the web page (owner's mockups, 2026-12-28): violet hairlines, labels in brackets, pale lilac in small areas only, no large solid fills, and a large page number beside a short upright rule at the bottom right. The parts, their cut lines and the 100 mm ruler stay black on white.
 
-1. Print settings, index, the two retes, materials, and the Astrolab mark and name beside the title
+- Front cover: the Astrolab mark and name, the latitude, «1:1 · A4», the title very large, the municipality, one line, and the astrolabe in perspective with the plate of the municipality, over a grid of pale dots. White paper and violet-blue, drawn in vectors, readable in black and white.
+
+1. Print settings in three large boxes, the test, the index, the two retes, materials, and the Astrolab mark and name beside the title
 2. Front: mother with its hour scale, and the plate for the municipality
 3. Back: altitude scale, zodiac scale, calendar scale and shadow square
 4. Rete, option A: full star map, to print on transparent film
@@ -50,7 +52,7 @@ A4, vector. Ten sheets: a front cover, then nine pages numbered 1 to 9, black on
 8. Instructions, continued, and the final checks
 9. Solar time to clock time table, first steps, and the Sun safety warning
 
-The index gives, for each page, the number to type in a print dialog. Each of the nine pages shows its number at the bottom right, and the file labels its pages the same way for viewers.
+The index gives, for each page, the number to type in a print dialog. Each of the nine pages shows its number at the bottom right. The file has no page labels of its own, because Acrobat may then print the wrong sheet.
 
 The user builds one rete, not both. Page 1 explains the choice:
 
@@ -77,7 +79,7 @@ Materials: card, one sheet of transparent film (option A only), glue, scissors o
 
 ## Visual design
 
-This section covers the web app. The PDF stays black on white, but uses the same fonts and fine lines.
+This section covers the web app. The PDF follows the same style, in Archivo only: see [PDF](#pdf).
 
 ### References
 

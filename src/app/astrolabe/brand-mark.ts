@@ -1,7 +1,7 @@
 // The signature of Astrolab: the mark of public/logo.svg as vector lines, and the name.
 
 import { textWidth } from './font-metrics';
-import { fromCorner } from './page';
+import { fromCorner } from './paper';
 import {
   BASELINE_OFFSET,
   STROKES,
@@ -21,23 +21,20 @@ const BOX = { left: 10, top: 6, width: 44, height: 56 };
 /** Between the mark and the name, as a fraction of the size of the name. */
 const GAP = 0.375;
 
-/** The style of the lines, which also sets how large the mark is. */
-export type MarkStyle = 'logo' | 'logo-large';
-
 /** Millimetres to a unit of logo.svg, so that its lines get the width of their style. */
-const unitOf = (style: MarkStyle): number => STROKES[style].width / LINE;
+const UNIT = STROKES.logo.width / LINE;
 
 /** The whole width of the signature. */
-export const signatureWidth = (nameSize: number, style: MarkStyle = 'logo'): number =>
-  textWidth(BRAND_NAME, nameSize, true) + GAP * nameSize + BOX.width * unitOf(style);
+export const signatureWidth = (nameSize: number): number =>
+  textWidth(BRAND_NAME, nameSize, true) + GAP * nameSize + BOX.width * UNIT;
 
 type Coordinates = readonly [number, number];
 
 /** The mark with its top left corner `left` and `top` millimetres from that of the paper. */
-function mark(left: number, top: number, style: MarkStyle): PathPrimitive[] {
-  const unit = unitOf(style);
+export function brandMark(left: number, top: number): PathPrimitive[] {
+  const style = 'logo';
   const at = ([x, y]: Coordinates): Point =>
-    fromCorner(left + (x - BOX.left) * unit, top + (y - BOX.top) * unit);
+    fromCorner(left + (x - BOX.left) * UNIT, top + (y - BOX.top) * UNIT);
   const move = (to: Coordinates): PathCommand => ({ type: 'move', to: at(to) });
   const line = (to: Coordinates): PathCommand => ({ type: 'line', to: at(to) });
   const curve = (c1: Coordinates, c2: Coordinates, to: Coordinates): PathCommand => ({
@@ -61,7 +58,7 @@ function mark(left: number, top: number, style: MarkStyle): PathPrimitive[] {
     const start = angle(at(from));
     const turn = (angle(at(to)) - start + 2 * Math.PI) % (2 * Math.PI);
     const sweep = anticlockwise ? turn : turn - 2 * Math.PI;
-    return arcToCubics(middle, radius * unit, start, sweep).slice(1);
+    return arcToCubics(middle, radius * UNIT, start, sweep).slice(1);
   };
   /** How far above or below its chord the centre of an arc lies. */
   const rise = (radius: number, halfChord: number) => Math.sqrt(radius ** 2 - halfChord ** 2);
@@ -115,20 +112,16 @@ function mark(left: number, top: number, style: MarkStyle): PathPrimitive[] {
 export function brandSignature(
   right: number,
   middle: number,
-  {
-    lineSize,
-    nameSize,
-    markStyle = 'logo',
-  }: { lineSize: number; nameSize: number; markStyle?: MarkStyle },
+  { lineSize, nameSize }: { lineSize: number; nameSize: number },
 ): Primitive {
   const nameLeft = right - textWidth(BRAND_NAME, nameSize, true);
   const size = {
-    width: BOX.width * unitOf(markStyle),
-    height: BOX.height * unitOf(markStyle),
+    width: BOX.width * UNIT,
+    height: BOX.height * UNIT,
   };
   const baseline = middle + BASELINE_OFFSET * lineSize;
   return group('brand', [
-    ...mark(nameLeft - GAP * nameSize - size.width, middle - size.height / 2, markStyle),
+    ...brandMark(nameLeft - GAP * nameSize - size.width, middle - size.height / 2),
     {
       kind: 'text',
       text: BRAND_NAME,

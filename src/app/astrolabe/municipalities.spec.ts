@@ -157,13 +157,15 @@ describe('longest municipality names', () => {
     }
   });
 
-  it('write every page title at full size', () => {
+  it('write their name at the top of every page with parts at full size', () => {
     const empty: Primitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
     for (const { name } of longest) {
       for (const text of Object.values(pageTexts(name))) {
         const written = flatten(buildDiscPage({ drawing: empty, text }).elements[2]);
 
-        expect(written).toContainEqual(expect.objectContaining({ text: text.title, size: 4.4 }));
+        expect(written).toContainEqual(
+          expect.objectContaining({ text: text.place.toUpperCase(), size: 2.8 }),
+        );
       }
     }
   });

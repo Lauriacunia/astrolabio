@@ -46,8 +46,22 @@ export const STROKES = {
   twilight: { width: 0.2, dash: [1.4, 0.9] },
   axis: { width: 0.15 },
   mark: { width: 0.2 },
-  /** The mark of Astrolab on the cover. */
-  logo: { width: 0.43 },
+  /** What surrounds the parts and the reading matter: words. */
+  accent: { width: 0 },
+  'accent-strong': { width: 0, weight: 600 },
+  muted: { width: 0 },
+  /** A number on a filled dot. */
+  'on-dot': { width: 0, weight: 600 },
+  /** What surrounds them: pale areas, filled dots, hairlines and the dashed path. */
+  tint: { width: 0 },
+  dot: { width: 0 },
+  grid: { width: 0 },
+  hairline: { width: 0.2 },
+  box: { width: 0.35 },
+  'box-thick': { width: 0.8 },
+  path: { width: 0.35, dash: [1.4, 1.2] },
+  /** The small drawings of the two retes on page 1. */
+  mini: { width: 0.08 },
   /** Where card is folded, not cut. */
   fold: { width: 0.15, dash: [1, 0.7] },
   'cardinal-tick': { width: 0.35 },
@@ -68,8 +82,8 @@ export const STROKES = {
   'rete-constellation': { width: 0.15 },
   'rete-star': { width: 0 },
   'rete-label': { width: 0 },
-  /** The mark of Astrolab, large, on the front cover. */
-  'logo-large': { width: 0.85 },
+  /** The mark of Astrolab on the cover and on page 1, 9 mm high. */
+  logo: { width: 0.643 },
   /** The astrolabe in perspective on the front cover: its solid faces, and their outlines. */
   'model-limb': { width: 0 },
   'model-plate': { width: 0 },

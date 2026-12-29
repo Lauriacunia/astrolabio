@@ -11,35 +11,62 @@ import { SUN_WARNING } from './page-text';
 export const coverText = ({ place, latitude }: { place: string; latitude: string }) => ({
   title: 'Astrolábio',
   place,
-  latitude: `Latitude ${latitude}`,
-  tagline: 'Para imprimir, montar e explorar o céu.',
+  latitude,
+  /** The parts are printed at full size. */
+  scale: '1:1 · A4',
+  tagline: ['Para imprimir, montar', 'e explorar o céu.'],
 });
 
 /** A row of the index: the pages it is about, how two of them are joined, and what they are. */
 interface IndexEntry {
   pages: readonly PageName[];
-  join?: string;
+  /** Between the two page numbers, as printed and as typed in a print dialog. */
+  join?: readonly [string, string];
+  title: string;
   what: string;
   paper: string;
 }
 
 const INDEX: readonly IndexEntry[] = [
-  { pages: ['overview'], what: 'Antes de imprimir, aranhas e materiais', paper: 'Papel normal' },
-  { pages: ['front', 'back'], join: ' e ', what: 'Frente e verso', paper: 'Papel normal' },
   {
-    pages: ['filmRete', 'paperRete'],
-    join: ' **ou** ',
-    what: 'Aranha: o mapa das estrelas',
-    paper: `Película (${pageNumber('filmRete')}) ou cartolina (${pageNumber('paperRete')})`,
-  },
-  { pages: ['parts'], what: 'Régua, alidade e miras', paper: 'Cartolina' },
-  {
-    pages: ['assembly1', 'assembly2'],
-    join: ' e ',
-    what: 'Instruções de montagem',
+    pages: ['overview'],
+    title: 'Antes de imprimir',
+    what: 'Definições, aranhas e materiais',
     paper: 'Papel normal',
   },
-  { pages: ['timeTable'], what: 'Tabela das horas e primeiros passos', paper: 'Papel normal' },
+  {
+    pages: ['front', 'back'],
+    join: ['–', ' e '],
+    title: 'Frente e verso',
+    what: 'O corpo do astrolábio',
+    paper: 'Papel normal',
+  },
+  {
+    pages: ['filmRete', 'paperRete'],
+    join: [' / ', ' ou '],
+    title: 'Aranha',
+    what: 'O mapa das estrelas: escolhe uma',
+    paper: 'Película / cartolina',
+  },
+  {
+    pages: ['parts'],
+    title: 'Régua, alidade e miras',
+    what: 'Para medir e ler as horas',
+    paper: 'Cartolina',
+  },
+  {
+    pages: ['assembly1', 'assembly2'],
+    join: ['–', ' e '],
+    title: 'Instruções de montagem',
+    what: 'Nove passos com desenhos',
+    paper: 'Papel normal',
+  },
+  {
+    pages: ['timeTable'],
+    title: 'Tabela das horas',
+    what: 'E os primeiros passos',
+    paper: 'Papel normal',
+  },
 ];
 
 export const overviewText = ({
@@ -52,58 +79,65 @@ export const overviewText = ({
   openings: number;
 }) => ({
   title: `Astrolábio (${place})`,
+  vertical: 'Índice',
   intro:
     'Vais construir um astrolábio planisférico: um mapa do céu que roda. Com ele, podes medir a altura dos astros e saber as horas pelo Sol ou pelas estrelas. Vamos a isso!',
   settingsHeading: 'ANTES DE IMPRIMIR',
   settings: [
-    'Papel: **A4**, só de um lado (sem frente e verso)',
-    'Escala: **100\u00a0%** (tamanho real)',
-    'Margens: **nenhumas**',
-    '**Nunca** escolhas «ajustar à página»',
+    { value: 'A4', name: 'papel', note: 'só de um lado (sem frente e verso)' },
+    { value: '100\u00a0%', name: 'escala (tamanho real)', note: '**nunca** «ajustar à página»' },
+    { value: '0', name: 'margens', note: 'escolhe **«nenhumas»**' },
   ],
   test: `**Faz um teste:** imprime só a página\u00a0${pageNumber('front')} (na impressora, escreve\u00a0${printerPage('front')}) em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100\u00a0mm**. Se não medir, corrige as definições e repete. Depois, confirma a escala em todas as páginas com peças.`,
-  indexHeading: 'Índice',
-  index: [
-    ['Página', 'O que encontras', 'Imprime em', 'Na impressora'],
-    ...INDEX.map(({ pages, join = '', what, paper }) => [
-      pages.map(pageNumber).join(join),
-      what,
-      paper,
-      pages.map(printerPage).join(join),
-    ]),
-  ],
+  columns: { paper: 'IMPRIME EM', printer: 'NA IMPRESSORA' },
+  index: INDEX.map(({ pages, join = ['', ''], title, what, paper }) => ({
+    pages: pages.map(pageNumber).join(join[0]),
+    title,
+    what,
+    paper,
+    printer: pages.map(printerPage).join(join[1]),
+  })),
   indexNote:
     'A capa não tem número, mas a impressora conta-a. Para imprimires só algumas páginas, usa os números da última coluna.',
-  retesHeading: 'Escolhe uma aranha: só precisas de uma',
+  retesHeading: 'ESCOLHE UMA ARANHA: SÓ PRECISAS DE UMA',
   retes: [
-    [
-      '',
-      `A: película (página\u00a0${pageNumber('filmRete')})`,
-      `B: cartolina (página\u00a0${pageNumber('paperRete')})`,
-    ],
-    [
-      'Precisas de',
-      'Película própria para a tua impressora, ou uma loja de cópias',
-      'Cartolina e x-ato',
-    ],
-    [
-      'Estrelas',
-      'Muitas, com as linhas das constelações',
-      `${stars} estrelas brilhantes, quase todas na ponta de um bico`,
-    ],
-    ['Trabalho', 'Recortar um círculo', `Recortar ${openings} aberturas`],
-    ['Dificuldade', 'Fácil', 'Média, com ajuda de um adulto'],
+    {
+      name: 'A · Película',
+      page: `página\u00a0${pageNumber('filmRete')}`,
+      stars: 'Muitas estrelas, com as linhas das constelações',
+      needs: 'Precisas de película própria para a tua impressora, ou uma loja de cópias',
+      work: 'Recortar um círculo · Fácil',
+    },
+    {
+      name: 'B · Cartolina',
+      page: `página\u00a0${pageNumber('paperRete')}`,
+      stars: `${stars} estrelas brilhantes, quase todas na ponta de um bico`,
+      needs: 'Precisas de cartolina e x-ato',
+      work: `Recortar ${openings} aberturas · Média, com ajuda de um adulto`,
+    },
   ],
-  materialsHeading: 'Materiais',
+  materialsHeading: 'MATERIAIS',
   materials: [
-    '6 folhas de papel normal (80 a 120\u00a0g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)',
-    'Cartolina de 200 a 300\u00a0g/m²: 1 folha, ou 2 com a aranha\u00a0B. Vê o máximo que a tua impressora aceita',
-    '1 folha de película transparente, só para a aranha\u00a0A',
-    'Cartão rígido de 1,5 a 2\u00a0mm, com pelo menos 20 × 23\u00a0cm',
-    '1 atache (prego de latão com duas pernas que se abrem), com pernas de 20 a 30\u00a0mm',
-    '2 anilhas com 20\u00a0mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache',
-    'Cola em stick, fita-cola transparente e 50\u00a0cm de fio',
+    {
+      count: '6',
+      what: 'folhas de papel normal (80 a 120\u00a0g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)',
+    },
+    {
+      count: '2',
+      what: 'folhas de cartolina de 200 a 300\u00a0g/m², no máximo: 1, ou 2 com a aranha\u00a0B. Vê o máximo que a tua impressora aceita',
+    },
+    { count: '1', what: 'folha de película transparente, só para a aranha\u00a0A' },
+    { count: '1', what: 'cartão rígido de 1,5 a 2\u00a0mm, com pelo menos 20 × 23\u00a0cm' },
+    {
+      count: '1',
+      what: 'atache (prego de latão com duas pernas que se abrem), com pernas de 20 a 30\u00a0mm',
+    },
+    {
+      count: '2',
+      what: 'anilhas com 20\u00a0mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache',
+    },
   ],
+  also: 'E ainda: cola em stick, fita-cola transparente e 50\u00a0cm de fio.',
   tools:
     '**Ferramentas:** tesoura, x-ato, régua de metal, base de corte, agulha grossa e dois alfinetes. Para testar: um peso pequeno, como uma porca.',
   difficulty: '**Dificuldade:** média. Cortar o cartão com o x-ato é trabalho para um adulto.',
@@ -113,9 +147,13 @@ export const overviewText = ({
 export const SHADOW_WARNING =
   'Sol: nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.';
 
-/** The title of the two pages of instructions, after the pattern of the pages with parts. */
-export const instructionsTitle = (place: string): string =>
-  `Astrolábio (${place}): instruções de montagem`;
+/** The words around the steps. */
+export const assemblyText = (place: string) => ({
+  title: 'Montagem',
+  place: `Astrolábio · ${place}`,
+  steps: (first: number, last: number): string => `Passos ${first} a ${last}`,
+  next: `Continua na página\u00a0${pageNumber('assembly2')}`,
+});
 
 export interface Step {
   heading: string;
@@ -147,7 +185,7 @@ export const assemblySteps = (openings: number): readonly Step[] => [
     heading: 'Alinha e cola a frente',
     afterHeading: '{fig:2}',
     paragraphs: [
-      'Do lado do verso, espeta um alfinete, bem direito, na cruz do centro e outro na cruz do furo de suspensão. Têm de atravessar o cartão. Retira-os.',
+      '**Pousa o cartão sobre cartão canelado, nunca na mão.** Do lado do verso, espeta um alfinete, bem direito, na cruz do centro e outro na cruz do furo de suspensão. Têm de atravessar o cartão. Retira-os.',
       {
         text: 'Recorta a frente (página\u00a02) também com folga e fura-a nos mesmos dois pontos. Passa cola nas costas da folha. Enfia os alfinetes na frente, com as cabeças do lado do desenho, e depois nos dois furos do cartão, do lado sem papel. O suporte, que é a parte com o furo, fica para cima nas duas faces. Encosta a folha ao cartão, retira os alfinetes e alisa-a. Deixa secar. Na figura, o verso está separado do cartão só para se ver a ordem.',
         figure: 2,
@@ -157,7 +195,7 @@ export const assemblySteps = (openings: number): readonly Step[] => [
   {
     heading: 'Recorta o corpo',
     paragraphs: [
-      '**Atenção: esta parte é para um adulto.** Corta sobre a base, com várias passagens leves e os dedos longe da lâmina. Segue o contorno grosso do lado do verso, incluindo o suporte. O arco fino por baixo do suporte não se corta.',
+      'O corpo é a frente, o cartão e o verso, já colados. **Atenção: esta parte é para um adulto.** Corta sobre a base, com várias passagens leves e os dedos longe da lâmina. Segue o contorno grosso do lado do verso, incluindo o suporte. O arco fino por baixo do suporte não se corta.',
       'Cola fita-cola sobre o furo de suspensão, dos dois lados. Depois, alarga-o até 5\u00a0mm com a ponta do x-ato, sempre a partir do centro.',
     ],
   },
@@ -177,14 +215,14 @@ export const assemblySteps = (openings: number): readonly Step[] => [
   {
     heading: 'Recorta a régua e a alidade',
     paragraphs: [
-      'Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina, com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal, com a ajuda de um adulto. Os retângulos finos da alidade não se cortam.',
+      `Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina (serve a parte vazia da página\u00a0${pageNumber('parts')}), com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal, com a ajuda de um adulto. Os retângulos finos da alidade não se cortam.`,
     ],
   },
   {
     heading: 'Faz as miras',
     afterHeading: '{fig:5}',
     paragraphs: [
-      'Recorta as duas tiras, mas ainda não os losangos. Marca as dobras com uma ponta sem tinta. Dobra cada tira ao meio, com o desenho para fora. O losango fica um triângulo na dobra: corta-o com a tesoura, para fazer um entalhe.',
+      'Recorta as duas tiras, mas ainda não os losangos. Vinca as dobras com uma esferográfica sem tinta. Dobra cada tira ao meio, com o desenho para fora. Na dobra, o losango passa a ser um triângulo: corta-o com a tesoura, para fazer um entalhe.',
       'Abre a tira e põe cola só entre as duas dobras de fora, nas costas do desenho. Volta a fechá-la: a parte colada é a parede da mira. As pontas ficam sem cola. Dobra-as para fora, como dois pés.',
       'Na tira «Orifício», atravessa as duas camadas com a agulha, no círculo: o furo deve ter 1\u00a0mm. Não fures a tira «Alvo».',
       {
@@ -198,10 +236,10 @@ export const assemblySteps = (openings: number): readonly Step[] => [
     heading: 'Junta tudo',
     afterHeading: '{fig:6}',
     paragraphs: [
-      'Com a agulha, fura o centro da régua, da aranha, do corpo e da alidade. Alarga os furos aos poucos, sempre à volta do centro, até as pernas do atache passarem justas.',
+      'Com a agulha, fura o centro da régua, da aranha, do corpo e da alidade. Alarga os furos aos poucos, sempre à volta do centro, até as pernas do atache passarem justas. **No corpo, usa a ponta do x-ato, com a ajuda de um adulto.**',
       'Com a frente virada para ti, enfia no atache, por esta ordem: anilha, régua, aranha, corpo, alidade, anilha. A régua e a aranha ficam com o desenho para ti. A alidade fica no verso, com as miras para fora.',
       {
-        text: 'Abre as pernas ao longo da alidade, uma para cada lado, bem espalmadas. A régua, a aranha e a alidade têm de rodar com um dedo, mas não sozinhas. Só o corpo fica fixo. Se prender, afasta um pouco as pernas do cartão. Para usar a frente em cima da mesa, apoia o corpo em dois livros, para não esmagar as miras.',
+        text: 'Abre as pernas ao longo da alidade, uma para cada lado, bem espalmadas. A régua, a aranha e a alidade têm de rodar com um dedo, mas não sozinhas. Só o corpo fica fixo. Se prender, levanta um pouco as pernas do atache. Para usar a frente em cima da mesa, apoia o corpo em dois livros, para não esmagar as miras.',
         figure: 6,
       },
     ],
@@ -229,11 +267,11 @@ export const checksText = ({
     '**Roda bem?** Dá uma volta completa à aranha. A borda dela deve seguir sempre o círculo interior do anel das horas.',
     '**A régua está centrada?** Põe uma ponta da borda reta nas 12. A outra tem de marcar 0. Põe a borda sobre a estrela Arcturo: a escala da régua marca cerca de 19.',
     '**A alidade está centrada?** Com uma ponta da borda no 0 do verso, a outra também marca 0.',
-    '**O teste do dia mais longo.**{fig:7} No verso, 21 de junho fica no início de Caranguejo. Na aranha, procura a linha entre Gémeos e Caranguejo e o ponto onde ela toca a borda graduada do círculo do zodíaco.',
+    '**O teste do dia mais longo.**{fig:7} No verso, 21 de junho fica no início de Caranguejo. Na aranha, procura a linha entre Gémeos e Caranguejo (os símbolos estão no verso) e o ponto onde ela toca a borda graduada do círculo do zodíaco.',
   ],
   longestDay: [
     `Roda a aranha até esse ponto ficar na linha vertical, entre o centro e o S. A altura lida nas curvas é cerca de **${altitude}°**.`,
-    `Roda-a até o ponto tocar a linha grossa do horizonte, do lado E. Põe a borda da régua sobre ele: a ponta desse lado marca cerca das **${sunrise}**. Do lado O, marca cerca das **${sunset}**.`,
+    `Roda-a até o ponto tocar a linha grossa do horizonte, do lado E. Põe a borda da régua sobre ele: a ponta desse lado marca, mais ou menos, as **${sunrise}**. Do lado O, marca, mais ou menos, as **${sunset}**.`,
   ],
   tolerance:
     'São horas solares, não do relógio. Uma diferença até 1° ou 5 minutos é boa. Se for maior, vê se os furos estão no centro. Se tudo bate certo, parabéns: o teu astrolábio está pronto.',
@@ -244,7 +282,7 @@ export const checksText = ({
 /** The words inside the figures (section 5). */
 export const FIGURE_LABELS = {
   caption: (number: number): string => `Fig.\u00a0${number}`,
-  ruler: { right: '100\u00a0mm: certo', wrong: 'Menos de 100\u00a0mm: errado' },
+  ruler: { right: '100\u00a0mm: certo', wrong: 'Não mede 100\u00a0mm: errado' },
   layers: { front: 'frente', board: 'cartão rígido', back: 'verso', pin: 'alfinete' },
   film: 'Corta aqui',
   paper: { tip: 'estrela = ponta', waste: 'sai', card: 'fica' },
@@ -288,6 +326,8 @@ export const timeTableText = ({
   /** The cell of 11 August, and what the clock shows at 15:20 solar time. */
   example: { correction: string; clock: string };
 }) => ({
+  title: 'Horas',
+  place: `Astrolábio · ${place}`,
   heading: `Da hora solar à hora do relógio (${place})`,
   intro:
     'O astrolábio dá a hora solar. Para saberes a hora do relógio, soma o valor da tabela, em horas e minutos. Usa a data mais próxima. A hora de verão já está incluída.',
@@ -298,10 +338,10 @@ export const timeTableText = ({
     'A tabela acerta a menos de 3 minutos. A leitura no astrolábio é menos exata: conta com 15 a 30 minutos de diferença nas primeiras vezes.',
   stepsHeading: 'Primeiros passos: as horas por uma estrela',
   steps: [
-    'De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha alinhada com os dois entalhes das miras.{fig:8} Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.',
+    'De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha **(não a Polar)** alinhada com os dois entalhes das miras.{fig:8} Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.',
     'Ainda no verso, põe a borda da alidade na data de hoje. Lê o signo e o grau: é o lugar do Sol.',
     'Na frente, roda a aranha até a estrela ficar na curva dessa altura: do lado E se está a subir, do lado O se está a descer.',
-    'Sem mexer a aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.',
+    'Sem mexeres na aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.',
     'Soma o valor da tabela. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.',
   ],
   later: 'Em breve haverá um guia mais completo, com o Sol e outras experiências.',

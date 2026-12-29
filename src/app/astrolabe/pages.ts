@@ -50,7 +50,7 @@ export function buildPages(
   const text = pageTexts(titleName);
   const counts = paperReteCounts(retes.paper);
   const latitude = formatLatitude(place.latitude);
-  const overview = buildOverview({ place: titleName, ...counts });
+  const overview = buildOverview({ place: titleName, latitude, retes, ...counts });
   const cover = buildCover({
     place: titleName,
     latitude,
@@ -68,6 +68,8 @@ export function buildPages(
     openings: counts.openings,
     latitude: place.latitude,
     paperRete: retes.paper,
+    front,
+    back,
     ...longestDay(place.latitude),
   });
   const timeTable = buildTimeTable({

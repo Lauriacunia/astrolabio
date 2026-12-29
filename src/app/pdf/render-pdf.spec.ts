@@ -1,3 +1,4 @@
+import { MONTH_NAMES, SIGN_NAMES } from '../astrolabe/data/names';
 import regularFile from '../../../public/fonts/archivo/Archivo-Regular.ttf' with {
   loader: 'binary',
 };
@@ -17,6 +18,7 @@ import { formatLatitude } from '../astrolabe/format';
 import { buildFront } from '../astrolabe/front';
 import { renderSvg } from '../astrolabe/svg';
 import { toRadians } from '../astrolabe/constants';
+import { buildBack } from '../astrolabe/back';
 import { buildInstructions, buildOverview, buildTimeTable } from '../astrolabe/text-pages';
 import { longestDay } from '../astrolabe/time-table';
 import { boxCorners, boxesOverlap, type Box } from '../astrolabe/label-placement';
@@ -367,8 +369,9 @@ describe('the PDF of Porto', () => {
     // Digits on the baseline of the author line.
     const numbers = NAMES.map((name) => {
       const author = texts(name).find((t) => t.text === AUTHOR_LINE)!;
+      // The page number is the only large figure so low.
       return texts(name).filter(
-        (t) => /^\d+$/.test(t.text) && Math.abs(t.start.y - author.start.y) < 0.1,
+        (t) => /^\d+$/.test(t.text) && Math.abs(t.start.y - author.start.y) < 1 && t.size > 7,
       );
     });
 
@@ -378,23 +381,32 @@ describe('the PDF of Porto', () => {
       expect(others, name).toEqual([]);
       expect(number.text, name).toBe(String(pageNumber(name)));
       expect(number.text).toBe(String(i + 1));
-      // Ends 8 mm from the right edge, on the baseline of the author line, 5 mm clear below.
-      expect(number.start.x + faces[400].width(number.text, 3.5)).toBeCloseTo(202 - 105, 2);
-      const author = texts(name).find((t) => t.text === AUTHOR_LINE)!;
-      expect(number.start.y).toBeCloseTo(author.start.y, 2);
+      // Large, ending 15 mm from the right edge, more than 5 mm clear below.
+      expect(number.size).toBeCloseTo(8, 3);
+      expect(number.start.x + faces[400].width(number.text, 8)).toBeCloseTo(195 - 105, 2);
       expect(number.start.y + 148.5).toBeGreaterThan(5);
+      const author = texts(name).find((t) => t.text === AUTHOR_LINE)!;
       expect(author.start.x + faces[400].width(AUTHOR_LINE, author.size)).toBeLessThan(
         number.start.x - 3,
       );
     });
   });
 
-  it('labels the pages for viewers as they are numbered', () => {
-    expect(pdf.catalog).toContain('/PageLabels << /Nums [0 << >> 1 << /S /D >>] >>');
+  // Acrobat may print the wrong sheet when the pages have labels of their own.
+  it('gives the pages no labels of its own', () => {
+    expect(pdf.catalog).not.toContain('/PageLabels');
   });
 
-  it('colours the cover only', () => {
-    expect(NAMES.filter((name) => pages[name].colours)).toEqual(['cover']);
+  it('colours nothing of the parts: only what surrounds them', () => {
+    for (const name of WITH_PARTS) {
+      const used = pages[name].elements
+        .filter(
+          (e) => e.kind !== 'group' || !['page-text', 'page-number', 'author'].includes(e.name),
+        )
+        .flatMap(flatten)
+        .map((e) => e.style);
+      expect(used.filter((style) => pages[name].colours?.[style])).toEqual([]);
+    }
   });
 
   it('embeds both weights of Archivo, and no image', () => {
@@ -470,7 +482,8 @@ describe('the PDF of Porto', () => {
         elements.flatMap((e) => (e.kind === 'text' && e.link ? [e.link] : [])),
       );
       expect(svg.querySelectorAll('[stroke-dasharray]')).toHaveLength(
-        painted(name).paints.filter((p) => p.kind === 'path' && p.dash.length).length,
+        // A fill keeps the dashes of the line before it, which paint nothing.
+        painted(name).paints.filter((p) => p.kind === 'path' && !p.filled && p.dash.length).length,
       );
     }
   });
@@ -553,7 +566,8 @@ describe('every municipality', () => {
   const empty: GroupPrimitive = { kind: 'group', name: 'empty', rotation: 0, children: [] };
 
   it('has a front and titles that fit, at their real widths', async () => {
-    const { paper: paperRete } = await loadRetes();
+    const retes = await loadRetes();
+    const back = buildBack({ labels: { signs: SIGN_NAMES, months: MONTH_NAMES, sunWarning: '' } });
     const problems = municipalities.flatMap((municipality) => {
       const { name, latitude, longitude, timeZone } = municipality;
       const text = pageTexts(name);
@@ -566,12 +580,20 @@ describe('every municipality', () => {
         ...[text.back, text.rete, text.paperRete, text.parts].map((t) =>
           buildDiscPage({ drawing: empty, text: t }),
         ),
-        buildOverview({ place: name, stars: 25, openings: 11 }).page,
+        buildOverview({
+          place: name,
+          latitude: formatLatitude(latitude),
+          stars: 25,
+          openings: 11,
+          retes,
+        }).page,
         ...buildInstructions({
           place: name,
           openings: 11,
           latitude,
-          paperRete,
+          paperRete: retes.paper,
+          front,
+          back,
           ...longestDay(latitude),
         }).map((built) => built.page),
         buildTimeTable({ place: name, longitude, timeZone }).page,
@@ -729,8 +751,8 @@ describe('characters of the font', () => {
     for (const { name, latitude } of municipalities) {
       const { front, back, rete, paperRete, parts } = pageTexts(name);
       texts.push(name, formatLatitude(latitude));
-      for (const { title, notes } of [front, back, rete, paperRete, parts]) {
-        texts.push(title, notes);
+      for (const { label, place, heading, notes } of [front, back, rete, paperRete, parts]) {
+        texts.push(label, label.toUpperCase(), place.toUpperCase(), heading, ...notes);
       }
     }
     const characters = [...new Set(texts.join(''))];
@@ -800,7 +822,8 @@ describe('titles of municipalities that share a name', () => {
       expect(texts[0]).toContain(expected);
       for (const page of texts.slice(1)) {
         // Page 1 and the time table have no colon after the name; the cover has it bare.
-        expect(page.filter((t) => t.includes(`(${expected})`)).length).toBeGreaterThan(0);
+        const named = [`(${expected})`, `· ${expected.toUpperCase()}`];
+        expect(page.filter((t) => named.some((n) => t.includes(n))).length).toBeGreaterThan(0);
       }
       const pages = buildPages(municipality, await loadRetes(), expected);
       // The plate has the name alone.
@@ -808,11 +831,6 @@ describe('titles of municipalities that share a name', () => {
         expect.objectContaining({ text: name }),
       );
       expect(Object.values(pages).flatMap(textProblems)).toEqual([]);
-      for (const page of WITH_PARTS.map((key) => pages[key])) {
-        expect(page.elements.flatMap(flatten)).toContainEqual(
-          expect.objectContaining({ style: 'title', size: 4.4 }),
-        );
-      }
     },
     30_000,
   );

@@ -2,21 +2,19 @@
 // them as they are. A page follows the contract of primitives.ts, with the origin at the middle of
 // the paper, +x right and +y up, in millimetres.
 
-import { pointOnCircle } from './clip';
-import { CHARACTER_WIDTH } from './label-placement';
+import { PAGE, fromCorner, translate } from './paper';
+import { paragraph, stack } from './layout';
+import { FURNITURE_COLOURS, bracketed, numberDot, rounded, segment, words } from './page-kit';
 import {
-  BASELINE_OFFSET,
   type Colours,
   type GroupPrimitive,
-  type PathCommand,
   type Primitive,
   type TextPrimitive,
 } from './primitives';
-import type { Point } from './projection';
 import { buildAlidade, buildRule, buildVane } from './rule-alidade';
-import { textAt, wrapText } from './shapes';
+import { group, textAt } from './shapes';
 
-export const PAGE = { width: 210, height: 297 };
+export { PAGE, fromCorner, translate } from './paper';
 
 export interface Page {
   width: number;
@@ -26,12 +24,24 @@ export interface Page {
   colours?: Colours;
 }
 
+/** The line at the foot of every page, with the address it links to. */
+export interface Author {
+  text: string;
+  url: string;
+}
+
 export interface PageText {
-  title: string;
-  /** Instructions under the title. They are wrapped to fit. */
-  notes: string;
-  /** The line at the foot of every page, with the address it links to. */
-  author: { text: string; url: string };
+  /** What the page holds, between brackets at the top left. */
+  label: string;
+  /** Which astrolabe it is, at the top right. */
+  place: string;
+  /** Large, below the ruler. */
+  heading: string;
+  /** Numbered instructions beside the heading. */
+  notes: readonly string[];
+  /** In a box of its own above the ruler. */
+  warning?: string;
+  author: Author;
 }
 
 export interface PartLabels {
@@ -41,26 +51,6 @@ export interface PartLabels {
   targetVane: string;
 }
 
-/** A point given from the left and from the top of the paper. */
-export const fromCorner = (left: number, top: number): Point => ({
-  x: left - PAGE.width / 2,
-  y: PAGE.height / 2 - top,
-});
-
-/** Centre of the disc, the same on the front, the back and the rete. */
-const DISC_CENTRE = fromCorner(105, 142);
-
-const RULER = { length: 100, left: 55, top: 250, numberDrop: 7.5, numberSize: 2.6 };
-
-/** A title too long for one line at `size` is written smaller, down to `smallest`. */
-const TITLE = { top: 267.5, size: 4.4, smallest: 3.2 };
-const NOTES = { top: 273.5, size: 3, lineHeight: 4.2, lines: 4 };
-/** At the foot of the page, more than 5 mm from the edge of the paper. */
-const AUTHOR = { top: 290.5, size: 2.2 };
-/** Page numbers end this far from the left, on the baseline of the author line. */
-const NUMBER = { right: 202, size: 3.5 };
-const TEXT_WIDTH = 190;
-
 /** Where each part goes on the page of loose parts: its origin, from the left and the top. */
 const PART_PLACES = {
   rule: fromCorner(105, 50),
@@ -69,47 +59,20 @@ const PART_PLACES = {
   targetVane: fromCorner(115, 125),
 };
 
-/** The same drawing moved by `by`. */
-export function translate(primitive: Primitive, by: Point): Primitive {
-  const move = ({ x, y }: Point): Point => ({ x: x + by.x, y: y + by.y });
-  switch (primitive.kind) {
-    case 'line':
-      return { ...primitive, from: move(primitive.from), to: move(primitive.to) };
-    case 'circle':
-    case 'arc':
-    case 'arc-text':
-      return { ...primitive, centre: move(primitive.centre) };
-    case 'text':
-      return { ...primitive, position: move(primitive.position) };
-    case 'path':
-      return {
-        ...primitive,
-        commands: primitive.commands.map((command): PathCommand => {
-          switch (command.type) {
-            case 'close':
-              return command;
-            case 'curve':
-              return {
-                type: 'curve',
-                control1: move(command.control1),
-                control2: move(command.control2),
-                to: move(command.to),
-              };
-            default:
-              return { type: command.type, to: move(command.to) };
-          }
-        }),
-      };
-    case 'group': {
-      // The children are turned around the origin after they are moved, so undo that turn. A
-      // group that is not turned is moved exactly, without rounding.
-      const { rotation } = primitive;
-      const origin = { centre: { x: 0, y: 0 }, radius: Math.hypot(by.x, by.y) };
-      const local = rotation ? pointOnCircle(origin, Math.atan2(by.y, by.x) - rotation) : by;
-      return { ...primitive, children: primitive.children.map((c) => translate(c, local)) };
-    }
-  }
-}
+/** Centre of the disc, the same on the front, the back and the rete. */
+const DISC_CENTRE = fromCorner(105, 142);
+
+const RULER = { length: 100, left: 55, top: 250, numberDrop: 7.5, numberSize: 2.6 };
+
+const HEADER = { top: 12, left: 12, right: 198, size: 2.8 };
+const HEADING = { left: 15, middle: 271, size: 9, width: 34 };
+/** The notes, centred between `top` and `bottom` to the right of an upright hairline. */
+const NOTES = { rule: 52, dot: 58, left: 62.5, width: 135.5, top: 261.5, bottom: 281, size: 3 };
+const WARNING = { left: 40, top: 224, width: 130, height: 15 };
+/** At the foot of the page, more than 5 mm from the edge of the paper. */
+const AUTHOR = { left: 15, top: 288, size: 2.1 };
+/** The page number, beside a short upright hairline. */
+const NUMBER = { rule: 186, right: 195, middle: 286.5, size: 8 };
 
 /** A 100 mm ruler to check that the page was printed at full size. */
 function ruler(): GroupPrimitive {
@@ -131,69 +94,95 @@ function ruler(): GroupPrimitive {
       children.push(textAt(String(mm), { x, y: start.y - numberDrop }, numberSize));
     }
   }
-  return { kind: 'group', name: 'ruler', rotation: 0, children };
+  return group('ruler', children);
 }
 
-/** The largest size, up to the usual one, at which the title fits on one line. */
-function titleSize(title: string): number {
-  const fits = TEXT_WIDTH / (title.length * CHARACTER_WIDTH);
-  // Rounded down, so that it still fits.
-  return Math.min(TITLE.size, Math.floor(fits * 100) / 100);
-}
-
-function authorLine({ text, url }: PageText['author']): GroupPrimitive {
-  const position = fromCorner(PAGE.width / 2, AUTHOR.top);
-  return {
-    kind: 'group',
-    name: 'author',
-    rotation: 0,
-    children: [{ ...textAt(text, position, AUTHOR.size), link: url }],
-  };
+function authorLine({ text, url }: Author): GroupPrimitive {
+  const line = words(text, AUTHOR.left, AUTHOR.top, { size: AUTHOR.size, style: 'muted' });
+  return group('author', [{ ...line, link: url }]);
 }
 
 /** The same page with its number at the bottom right. */
 export function numbered(sheet: Page, number: number): Page {
-  const baseline = AUTHOR.top + BASELINE_OFFSET * AUTHOR.size;
-  const position = fromCorner(NUMBER.right, baseline - BASELINE_OFFSET * NUMBER.size);
-  const text: TextPrimitive = { ...textAt(String(number), position, NUMBER.size), anchor: 'end' };
+  const { rule, right, middle, size } = NUMBER;
+  const text: TextPrimitive = words(String(number), right, middle, {
+    size,
+    style: 'accent',
+    anchor: 'end',
+  });
   return {
     ...sheet,
     elements: [
       ...sheet.elements,
-      { kind: 'group', name: 'page-number', rotation: 0, children: [text] },
+      group('page-number', [segment([rule, 281.5], [rule, 291]), text]),
     ],
   };
 }
 
-/** Title and notes, below the ruler. */
-function pageText({ title, notes }: PageText): GroupPrimitive {
-  const size = titleSize(title);
-  const noteLines = wrapText(notes, NOTES.size, TEXT_WIDTH);
-  if (size < TITLE.smallest || noteLines.length > NOTES.lines) {
-    throw new RangeError('The title or the notes do not fit on the page');
+/** The labels at the top, and below the ruler the heading with its numbered notes. */
+function furniture({ label, place, heading, notes, warning }: PageText): GroupPrimitive {
+  const { top, left, right, size } = HEADER;
+  const items = notes.map((note) =>
+    paragraph(note, { width: NOTES.width, size: NOTES.size, lineHeight: NOTES.size * 1.3 }),
+  );
+  const gap = 1;
+  const height = stack(items, gap).height;
+  const room = NOTES.bottom - NOTES.top;
+  if (height > room) throw new RangeError('The notes do not fit on the page');
+
+  let at = NOTES.top + (room - height) / 2;
+  const listed = items.flatMap((item, i) => {
+    const line = at + (NOTES.size * 1.3) / 2;
+    const drawn = [...numberDot(i + 1, NOTES.dot, line, 1.9), ...item.draw(NOTES.left, at)];
+    at += item.height + gap;
+    return drawn;
+  });
+
+  const boxed: Primitive[] = [];
+  if (warning) {
+    const text = paragraph(warning, {
+      width: WARNING.width - 8,
+      size: 3.6,
+      bold: true,
+      align: 'center',
+    });
+    const box = [WARNING.left, WARNING.top, WARNING.width, WARNING.height] as const;
+    boxed.push(
+      rounded(...box, 'tint', { filled: true }),
+      rounded(...box, 'box-thick'),
+      ...text.draw(WARNING.left + 4, WARNING.top + (WARNING.height - text.height) / 2),
+    );
   }
-  const centred = (value: string, top: number, size: number): TextPrimitive =>
-    textAt(value, fromCorner(PAGE.width / 2, top), size);
-  return {
-    kind: 'group',
-    name: 'page-text',
-    rotation: 0,
-    children: [
-      { ...centred(title, TITLE.top, size), style: 'title' },
-      ...noteLines.map((value, i) => centred(value, NOTES.top + i * NOTES.lineHeight, NOTES.size)),
-    ],
-  };
+
+  return group('page-text', [
+    words(bracketed(label), left, top, { size, style: 'accent' }),
+    words(place.toUpperCase(), right, top, { size, style: 'accent', anchor: 'end' }),
+    words(`${RULER.length}\u00a0mm`, RULER.left + RULER.length + 3, RULER.top + 3, {
+      size: 3.4,
+      style: 'accent-strong',
+    }),
+    words(heading, HEADING.left, HEADING.middle, {
+      size: HEADING.size,
+      width: HEADING.width,
+      style: 'accent-strong',
+    }),
+    segment([NOTES.rule, 264], [NOTES.rule, NOTES.bottom]),
+    ...listed,
+    ...boxed,
+  ]);
 }
 
 const page = (parts: Primitive[], text: PageText): Page => ({
   ...PAGE,
-  elements: [...parts, ruler(), pageText(text), authorLine(text.author)],
+  elements: [...parts, ruler(), furniture(text), authorLine(text.author)],
+  colours: FURNITURE_COLOURS,
 });
 
-/** A page of reading matter: no ruler, title or notes of its own, only the author line. */
-export const buildSheet = (elements: Primitive[], author: PageText['author']): Page => ({
+/** A page of reading matter: no ruler or notes of its own, only the author line. */
+export const buildSheet = (elements: Primitive[], author: Author, colours?: Colours): Page => ({
   ...PAGE,
   elements: [...elements, authorLine(author)],
+  ...(colours ? { colours } : {}),
 });
 
 /** The front, the back or the rete, with its pin at the common centre. */

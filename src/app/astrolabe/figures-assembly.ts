@@ -1,7 +1,6 @@
 // The figures about putting the parts together: aligning the two sheets (2), the vanes (5) and the
 // split pin (6).
 
-import { CAPRICORN_RADIUS, MOTHER_RADIUS, OBLIQUITY } from './constants';
 import type { FigureLabels } from './data/instructions-text';
 import {
   arrow,
@@ -16,85 +15,44 @@ import {
   rectangle,
   type Figure,
 } from './figure-kit';
-import { motherOutline } from './outline';
-import { flatten, type Primitive } from './primitives';
-import { declinationRadius, ORIGIN, type Point } from './projection';
+import { boundsOf, explodedSheets } from './isometric';
+import type { GroupPrimitive, Primitive } from './primitives';
+import type { Point } from './projection';
 import { buildVane } from './rule-alidade';
 import { line } from './shapes';
 
-/** Figure 2: the scale of the three layers, and how much the angle narrows them. */
-const LAYER = { scale: 0.155, squeeze: 0.42, centreY: 19.5, thickness: 1.5 };
-const FRONT_X = 17;
-const BOARD_X = 42;
-const BACK_X = 66;
-/** Heights of the two pins on the mother: the centre and the suspension hole. */
-const PINS = [0, 115];
+/** Figure 2: the scale of the drawing in perspective, and where the card is in its box. */
+const LAYER = { scale: 0.132, centre: at(33, 20.5), height: 52, labels: 56 };
+/** A pin has an arrow where it comes out under the back. */
+const PIN_HEAD = 1;
 
-export function layersFigure(labels: FigureLabels): Figure {
-  const { scale, squeeze, centreY, thickness } = LAYER;
-  const seen =
-    (x: number) =>
-    (p: Point): Point =>
-      at(x + p.x * scale * squeeze, centreY + p.y * scale);
-  // Without the balance marks, too small to see here.
-  const outline = flatten(motherOutline()).filter((e) => e.style !== 'mark');
-  const layer = (x: number): Primitive[] => project(outline, seen(x), 'edge');
-
-  // Only the printed side of the front faces this way.
-  const plate = project(
-    [CAPRICORN_RADIUS, declinationRadius(0), declinationRadius(OBLIQUITY)].map((radius) =>
-      circle(ORIGIN, radius),
-    ),
-    seen(FRONT_X),
-    'dial',
-  );
-
-  const pins = PINS.flatMap((height) => {
-    const y = centreY + height * scale;
-    // Half of the width of a sheet at this height: behind it the pin is hidden.
-    const half = (height ? 10 : MOTHER_RADIUS) * scale * squeeze;
-    const head = 2.5;
+export function layersFigure(front: GroupPrimitive, labels: FigureLabels): Figure {
+  const { scale, centre, height } = LAYER;
+  const { elements, heads, sides } = explodedSheets(front);
+  // The card is half way up.
+  const middle = boundsOf(elements);
+  const map = (p: Point): Point =>
+    at(centre.x + p.x * scale, height / 2 - 1 + (p.y - (middle.bottom + middle.top) / 2) * scale);
+  const drawn = project(elements, map);
+  // The pin of the centre comes out below the back; the other one stays hidden behind it.
+  const tip = map(elements.flatMap((e) => (e.kind === 'line' ? [e.from] : []))[0]);
+  const names = labels.layers;
+  const onCircle = heads.map(map);
+  const named = [names.back, names.board, names.front].flatMap((name, i) => {
+    const side = map(sides[i]);
     return [
-      circle(at(head, y), 1, 'edge', true),
-      line(head, y, FRONT_X, y, 'edge'),
-      line(FRONT_X + half, y, BOARD_X, y, 'edge'),
-      line(BOARD_X + thickness + half, y, BACK_X, y, 'edge'),
-      line(BACK_X + half, y, 77, y, 'edge'),
-      arrowHead(at(BACK_X, y), at(77, y)),
-      ...[FRONT_X, BOARD_X, BACK_X].map((x) => circle(at(x, y), 0.4, 'edge', true)),
+      label(name, LAYER.labels, side.y, 'start'),
+      ...callout(at(LAYER.labels - 1, side.y), side),
     ];
   });
 
-  const names = labels.layers;
-  return figure(2, 44, labels.caption(2), [
-    ...layer(FRONT_X),
-    ...plate,
-    ...layer(BOARD_X),
-    // The thickness of the card: the half of its far edge that shows.
-    ...project(
-      [
-        {
-          kind: 'arc',
-          centre: ORIGIN,
-          radius: MOTHER_RADIUS,
-          start: -Math.PI / 2,
-          sweep: Math.PI,
-          style: 'edge',
-        },
-      ],
-      seen(BOARD_X + thickness),
-    ),
-    ...[-1, 1].map((side) => {
-      const y = centreY + side * MOTHER_RADIUS * scale;
-      return line(BOARD_X, y, BOARD_X + thickness, y, 'edge');
-    }),
-    ...layer(BACK_X),
-    ...pins,
-    label(names.pin, 0.5, 29, 'start'),
-    ...callout(at(4, 30.7), at(7, centreY + PINS[1] * scale)),
-    label(names.front, FRONT_X, 1.8),
-    label(names.board, BOARD_X, 1.8),
-    label(names.back, BACK_X, 1.8),
+  return figure(2, height, labels.caption(2), [
+    ...drawn,
+    ...onCircle.map((head) => circle(head, PIN_HEAD, 'edge', true)),
+    arrowHead(at(tip.x, tip.y + 3), tip),
+    ...named,
+    label(names.pin, 0.5, onCircle[1].y - 7, 'start'),
+    ...callout(at(6, onCircle[1].y - 5.3), onCircle[1]),
   ]);
 }
 
@@ -165,7 +123,7 @@ export function vaneFigure(labels: FigureLabels): Figure {
   const hole = base + VANE.sight * FOLDED;
   const next = (x: number): Primitive[] => arrow(at(x, 20), at(x + 4.5, 20));
 
-  return figure(5, 44, labels.caption(5), [
+  return figure(5, 40, labels.caption(5), [
     ...strip,
     ...next(11.5),
 

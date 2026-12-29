@@ -4,6 +4,8 @@ Content for step 5 of [plan.md](plan.md). Notes are in English. Text to print is
 
 Status: written on 2026-12-27, and reworded the same day with «tu», in the tone of [web-copy.md](web-copy.md), by the owner's decision. The instructions are the same: only the wording changed, except that step 6 now asks for an adult's help with the craft knife. The code prints the «tu» wording, including the texts of section 11, the front cover, the index and the page numbers. The owner has approved the time table and the wording for the split pin, but has not read the new tone yet. The paper test is still to do. Nothing here has been built on paper yet: the steps were checked against the drawings and by calculation.
 
+On 2026-12-28 the ten sheets were redesigned after the owner's mockups, and the astronomy expert's corrections to the steps, checks and first steps were applied. The owner has not read the new layout yet.
+
 ## 1. Pages and variables
 
 | Page | Content | Print on | In the print dialog |
@@ -38,17 +40,15 @@ Use «({lugar})» in brackets, as in the titles, so that no preposition has to a
 
 ### Front cover
 
-It has these words, the Astrolab mark and name, the author line and a drawing of the astrolabe in perspective, and nothing else.
+It has these words, the Astrolab mark and name, the author line, a grid of pale dots and a drawing of the astrolabe in perspective, and nothing else.
 
 **Print:**
 
-> Astrolab
+> Astrolab · [ {latitude} ] · [ 1:1 · A4 ]
 >
 > **Astrolábio**
 >
 > {lugar}
->
-> Latitude {latitude}
 >
 > Para imprimir, montar e explorar o céu.
 
@@ -60,59 +60,58 @@ It has these words, the Astrolab mark and name, the author line and a drawing of
 >
 > Vais construir um astrolábio planisférico: um mapa do céu que roda. Com ele, podes medir a altura dos astros e saber as horas pelo Sol ou pelas estrelas. Vamos a isso!
 
-The next block needs a thick frame and the largest text after the title. It must come before the list of materials.
+An upright «Índice» on a lilac band runs down the left side. The print settings are three large boxes, «A4», «100 %» and «0», joined to each other and to the test box. Nothing but «Índice» is larger, and they come before the materials.
 
 > **ANTES DE IMPRIMIR**
 >
-> • Papel: **A4**, só de um lado (sem frente e verso)
+> **A4** · papel · só de um lado (sem frente e verso)
 >
-> • Escala: **100 %** (tamanho real)
+> **100 %** · escala (tamanho real) · **nunca** «ajustar à página»
 >
-> • Margens: **nenhumas**
->
-> • **Nunca** escolhas «ajustar à página»
+> **0** · margens · escolhe **«nenhumas»**
 >
 > **Faz um teste:** imprime só a página 2 (na impressora, escreve 3) em papel normal e mede a escala desenhada em baixo, de 0 a 100. Tem de medir **100 mm**. Se não medir, corrige as definições e repete. Depois, confirma a escala em todas as páginas com peças.
 
-**Print, table. Heading «Índice»:**
+**Print, index:**
 
-| Página | O que encontras | Imprime em | Na impressora |
-| --- | --- | --- | --- |
-| 1 | Antes de imprimir, aranhas e materiais | Papel normal | 2 |
-| 2 e 3 | Frente e verso | Papel normal | 3 e 4 |
-| 4 **ou** 5 | Aranha: o mapa das estrelas | Película (4) ou cartolina (5) | 5 **ou** 6 |
-| 6 | Régua, alidade e miras | Cartolina | 7 |
-| 7 e 8 | Instruções de montagem | Papel normal | 8 e 9 |
-| 9 | Tabela das horas e primeiros passos | Papel normal | 10 |
+| Page | Title | Line under it | Imprime em | Na impressora |
+| --- | --- | --- | --- | --- |
+| 1 | Antes de imprimir | Definições, aranhas e materiais | Papel normal | 2 |
+| 2–3 | Frente e verso | O corpo do astrolábio | Papel normal | 3 e 4 |
+| 4 / 5 | Aranha | O mapa das estrelas: escolhe uma | Película / cartolina | 5 ou 6 |
+| 6 | Régua, alidade e miras | Para medir e ler as horas | Cartolina | 7 |
+| 7–8 | Instruções de montagem | Nove passos com desenhos | Papel normal | 8 e 9 |
+| 9 | Tabela das horas | E os primeiros passos | Papel normal | 10 |
 
 Below the table:
 
 > A capa não tem número, mas a impressora conta-a. Para imprimires só algumas páginas, usa os números da última coluna.
 
-**Print, table. Heading «Escolhe uma aranha: só precisas de uma»:**
+**Print, two cards under «Escolhe uma aranha: só precisas de uma», each with a small drawing of its rete:**
 
-| | A: película (página 4) | B: cartolina (página 5) |
-| --- | --- | --- |
-| Precisas de | Película própria para a tua impressora, ou uma loja de cópias | Cartolina e x-ato |
-| Estrelas | Muitas, com as linhas das constelações | 25 estrelas brilhantes, quase todas na ponta de um bico |
-| Trabalho | Recortar um círculo | Recortar 11 aberturas |
-| Dificuldade | Fácil | Média, com ajuda de um adulto |
+| A · Película (página 4) | B · Cartolina (página 5) |
+| --- | --- |
+| Muitas estrelas, com as linhas das constelações | 25 estrelas brilhantes, quase todas na ponta de um bico |
+| Precisas de película própria para a tua impressora, ou uma loja de cópias | Precisas de cartolina e x-ato |
+| Recortar um círculo · Fácil | Recortar 11 aberturas · Média, com ajuda de um adulto |
 
-> **Materiais**
+**Print, materials, each with its number written large:**
+
+> **MATERIAIS**
 >
-> • 6 folhas de papel normal (80 a 120 g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)
+> **6** folhas de papel normal (80 a 120 g/m²): 2 para as peças e 4 para os textos (mais 1, se quiseres a capa)
 >
-> • Cartolina de 200 a 300 g/m²: 1 folha, ou 2 com a aranha B. Vê o máximo que a tua impressora aceita
+> **2** folhas de cartolina de 200 a 300 g/m², no máximo: 1, ou 2 com a aranha B. Vê o máximo que a tua impressora aceita
 >
-> • 1 folha de película transparente, só para a aranha A
+> **1** folha de película transparente, só para a aranha A
 >
-> • Cartão rígido de 1,5 a 2 mm, com pelo menos 20 × 23 cm
+> **1** cartão rígido de 1,5 a 2 mm, com pelo menos 20 × 23 cm
 >
-> • 1 atache (prego de latão com duas pernas que se abrem), com pernas de 20 a 30 mm
+> **1** atache (prego de latão com duas pernas que se abrem), com pernas de 20 a 30 mm
 >
-> • 2 anilhas com 20 mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache
+> **2** anilhas com 20 mm de diâmetro, no máximo, e um furo mais pequeno do que a cabeça do atache
 >
-> • Cola em stick, fita-cola transparente e 50 cm de fio
+> E ainda: cola em stick, fita-cola transparente e 50 cm de fio.
 >
 > **Ferramentas:** tesoura, x-ato, régua de metal, base de corte, agulha grossa e dois alfinetes. Para testar: um peso pequeno, como uma porca.
 >
@@ -120,7 +119,7 @@ Below the table:
 
 The notice (section 11) and the data credits follow, then the author line.
 
-**The name Astrolab.** The title of page 1 names the instrument, so it stays. Put the logo and «Astrolab» on the same line as the title, at the right margin. That takes no height: the widest title, Figueira de Castelo Rodrigo, is 129 mm of the 180 mm available. The name goes nowhere else on the numbered pages, because every other page is a part or an instruction, and each already has the author line. It can also go in the "creator" property of the file.
+**The name Astrolab.** The mark, with «Astrolab» under it, is at the top of the left column, beside the title. The latitude is at the right of the title, in brackets. A long title is written smaller, never under 6.5 mm.
 
 No assembly time is given, because nobody has measured one. Add it after the physical test.
 
@@ -128,7 +127,7 @@ No assembly time is given, because nobody has measured one. Add it after the phy
 
 ## 3. Assembly instructions (pages 7 and 8)
 
-Two columns. Each figure goes beside its step.
+Both pages are headed «Montagem», with «Astrolábio · {lugar}» and the steps they hold, as «[ Passos 1 a 6 ]». Two columns. Each step has a violet numbered dot, and a dashed path leads from one to the next. Each figure goes under its step. Step 2 also has a drawing of the back in perspective, step 4 stands on a pale lilac box, the warnings are in lilac boxes with a thick border, and page 7 ends with «Continua na página 8». The text is 3 mm (8.5 pt).
 
 **Print:**
 
@@ -142,13 +141,13 @@ Two columns. Each figure goes beside its step.
 >
 > **3. Alinha e cola a frente** (Fig. 2)
 >
-> Do lado do verso, espeta um alfinete, bem direito, na cruz do centro e outro na cruz do furo de suspensão. Têm de atravessar o cartão. Retira-os.
+> **Pousa o cartão sobre cartão canelado, nunca na mão.** Do lado do verso, espeta um alfinete, bem direito, na cruz do centro e outro na cruz do furo de suspensão. Têm de atravessar o cartão. Retira-os.
 >
 > Recorta a frente (página 2) também com folga e fura-a nos mesmos dois pontos. Passa cola nas costas da folha. Enfia os alfinetes na frente, com as cabeças do lado do desenho, e depois nos dois furos do cartão, do lado sem papel. O suporte, que é a parte com o furo, fica para cima nas duas faces. Encosta a folha ao cartão, retira os alfinetes e alisa-a. Deixa secar. Na figura, o verso está separado do cartão só para se ver a ordem.
 >
 > **4. Recorta o corpo**
 >
-> **Atenção: esta parte é para um adulto.** Corta sobre a base, com várias passagens leves e os dedos longe da lâmina. Segue o contorno grosso do lado do verso, incluindo o suporte. O arco fino por baixo do suporte não se corta.
+> O corpo é a frente, o cartão e o verso, já colados. **Atenção: esta parte é para um adulto.** Corta sobre a base, com várias passagens leves e os dedos longe da lâmina. Segue o contorno grosso do lado do verso, incluindo o suporte. O arco fino por baixo do suporte não se corta.
 >
 > Cola fita-cola sobre o furo de suspensão, dos dois lados. Depois, alarga-o até 5 mm com a ponta do x-ato, sempre a partir do centro.
 >
@@ -160,11 +159,11 @@ Two columns. Each figure goes beside its step.
 >
 > **6. Recorta a régua e a alidade**
 >
-> Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina, com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal, com a ajuda de um adulto. Os retângulos finos da alidade não se cortam.
+> Recorta a régua. Recorta a alidade com folga e cola-a noutro pedaço de cartolina (serve a parte vazia da página 6), com o desenho para fora. Só depois de colada é que a recortas pela linha. As leituras fazem-se na borda reta que passa pelo centro: corta-a com o x-ato e a régua de metal, com a ajuda de um adulto. Os retângulos finos da alidade não se cortam.
 >
 > **7. Faz as miras** (Fig. 5)
 >
-> Recorta as duas tiras, mas ainda não os losangos. Marca as dobras com uma ponta sem tinta. Dobra cada tira ao meio, com o desenho para fora. O losango fica um triângulo na dobra: corta-o com a tesoura, para fazer um entalhe.
+> Recorta as duas tiras, mas ainda não os losangos. Vinca as dobras com uma esferográfica sem tinta. Dobra cada tira ao meio, com o desenho para fora. Na dobra, o losango passa a ser um triângulo: corta-o com a tesoura, para fazer um entalhe.
 >
 > Abre a tira e põe cola só entre as duas dobras de fora, nas costas do desenho. Volta a fechá-la: a parte colada é a parede da mira. As pontas ficam sem cola. Dobra-as para fora, como dois pés.
 >
@@ -174,11 +173,11 @@ Two columns. Each figure goes beside its step.
 >
 > **8. Junta tudo** (Fig. 6)
 >
-> Com a agulha, fura o centro da régua, da aranha, do corpo e da alidade. Alarga os furos aos poucos, sempre à volta do centro, até as pernas do atache passarem justas.
+> Com a agulha, fura o centro da régua, da aranha, do corpo e da alidade. Alarga os furos aos poucos, sempre à volta do centro, até as pernas do atache passarem justas. **No corpo, usa a ponta do x-ato, com a ajuda de um adulto.**
 >
 > Com a frente virada para ti, enfia no atache, por esta ordem: anilha, régua, aranha, corpo, alidade, anilha. A régua e a aranha ficam com o desenho para ti. A alidade fica no verso, com as miras para fora.
 >
-> Abre as pernas ao longo da alidade, uma para cada lado, bem espalmadas. A régua, a aranha e a alidade têm de rodar com um dedo, mas não sozinhas. Só o corpo fica fixo. Se prender, afasta um pouco as pernas do cartão. Para usar a frente em cima da mesa, apoia o corpo em dois livros, para não esmagar as miras.
+> Abre as pernas ao longo da alidade, uma para cada lado, bem espalmadas. A régua, a aranha e a alidade têm de rodar com um dedo, mas não sozinhas. Só o corpo fica fixo. Se prender, levanta um pouco as pernas do atache. Para usar a frente em cima da mesa, apoia o corpo em dois livros, para não esmagar as miras.
 >
 > **9. Põe o fio**
 >
@@ -194,11 +193,11 @@ Two columns. Each figure goes beside its step.
 >
 > **4. A alidade está centrada?** Com uma ponta da borda no 0 do verso, a outra também marca 0.
 >
-> **5. O teste do dia mais longo.** (Fig. 7) No verso, 21 de junho fica no início de Caranguejo. Na aranha, procura a linha entre Gémeos e Caranguejo e o ponto onde ela toca a borda graduada do círculo do zodíaco.
+> **5. O teste do dia mais longo.** (Fig. 7) No verso, 21 de junho fica no início de Caranguejo. Na aranha, procura a linha entre Gémeos e Caranguejo (os símbolos estão no verso) e o ponto onde ela toca a borda graduada do círculo do zodíaco.
 >
 > • Roda a aranha até esse ponto ficar na linha vertical, entre o centro e o S. A altura lida nas curvas é cerca de **{altura}°**.
 >
-> • Roda-a até o ponto tocar a linha grossa do horizonte, do lado E. Põe a borda da régua sobre ele: a ponta desse lado marca cerca das **{nascer}**. Do lado O, marca cerca das **{pôr}**.
+> • Roda-a até o ponto tocar a linha grossa do horizonte, do lado E. Põe a borda da régua sobre ele: a ponta desse lado marca, mais ou menos, as **{nascer}**. Do lado O, marca, mais ou menos, as **{pôr}**.
 >
 > São horas solares, não do relógio. Uma diferença até 1° ou 5 minutos é boa. Se for maior, vê se os furos estão no centro. Se tudo bate certo, parabéns: o teu astrolábio está pronto.
 >
@@ -208,21 +207,19 @@ The Sun warning also goes at step 7, in the same thick frame, because that is wh
 
 > **Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.**
 
-### Notes under the drawings of the parts
+### Around the drawings of the parts
 
-They must agree with the steps. The notes of the two retes (pages 4 and 5) are in section 11.
+Pages 2 to 6 have, at the top, what the page holds in brackets and «ASTROLÁBIO · {LUGAR}»; below the 100 mm ruler, a large heading with three numbered notes; and the page number. The parts and the ruler are black, as before. The notes must agree with the steps.
 
-**Print, page 2, front:**
+| Page | Label | Heading | Notes |
+| --- | --- | --- | --- |
+| 2 | Frente | Frente | 1. Imprime a 100 %, sem margens, e confirma os 100 mm. 2. Recorta com 5 mm de folga e cola **só depois do verso**. 3. O contorno exterior e o furo de suspensão só se cortam **no fim** (passos 3 e 4, página 7). |
+| 3 | Verso | Verso | 1. As on page 2. 2. Recorta com 5 mm de folga e cola no cartão rígido, antes da frente. 3. O contorno só se corta no fim (passos 2 a 4, página 7). |
+| 4 | Aranha em película | Aranha A | 1. As on page 2. 2. Usa película transparente própria para a tua impressora. 3. Recorta pelo círculo exterior. |
+| 5 | Aranha de cartolina | Aranha B | 1. Imprime a 100 %, sem margens, em cartolina, e confirma os 100 mm. 2. Recorta primeiro as aberturas marcadas com ×. 3. No fim, recorta o círculo exterior. |
+| 6 | Régua, alidade e pínulas (miras) | Peças | 1. Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7. 2. Cola a alidade noutra cartolina antes de a recortares. Os retângulos finos da alidade são para colar, não para cortar. 3. Corta os dois losangos só depois de dobrares as tiras. |
 
-> Imprime em tamanho real (100 %) e sem margens, e confirma que a escala de 100 mm está certa. Recorta com 5 mm de folga e cola. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página 7).
-
-**Print, page 3, back:**
-
-> Imprime em tamanho real (100 %) e sem margens, e confirma que a escala de 100 mm está certa. Recorta com 5 mm de folga e cola no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página 7).
-
-**Print, page 6, rule, alidade and vanes:**
-
-> Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7. Cola a alidade noutra cartolina antes de a recortares. Corta os dois losangos só depois de dobrares as tiras. Os retângulos finos da alidade são para colar, não para cortar. Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.
+Page 6 also has the Sun warning in a box above the ruler. The space between the vanes and that box stays empty, because step 6 glues the alidade onto it.
 
 ## 4. Why the steps are like this
 
@@ -265,12 +262,12 @@ These are geometric values. An almanac gives an earlier sunrise and a later suns
 
 ## 5. Figures
 
-Black lines on white, no shading, no perspective except where stated. Styles: `edge` for outlines, `fold` for folds, thin callout lines. Text in figures at least 2.6 mm. About 80 × 40 mm each.
+Violet lines on white (dark grey in black and white), no shading, no perspective except where stated. Styles: `edge` for outlines, `fold` for folds, thin callout lines. Text in figures at least 2.6 mm. About 80 × 40 mm each.
 
 | Fig. | Shows | Reuse | Labels |
 | --- | --- | --- | --- |
-| 1 | The printed ruler of a page with a real ruler against it, both ending at 100. Beside it, a smaller printed one, crossed out with a × | `ruler()` at reduced scale | «100 mm: certo», «Menos de 100 mm: errado» |
-| 2 | The three layers apart, seen from an angle: front, board, back. Two pins go through the centre and the suspension hole of all three. Both thrones point up | `motherOutline()`, squeezed horizontally to suggest the angle | «frente», «cartão rígido», «verso», «alfinete» |
+| 1 | The printed ruler of a page with a real ruler against it, both ending at 100. Beside it, a smaller printed one, crossed out with a × | `ruler()` at reduced scale | «100 mm: certo», «Não mede 100 mm: errado» |
+| 2 | The three layers apart, one over another, in perspective: front on top, board, back. Two pins go through the centre and the suspension hole of all three, heads on the printed side of the front | `explodedSheets()` of `isometric.ts`, from the front of the municipality | «frente», «cartão rígido», «verso», «alfinete» |
 | 3 | Film rete with scissors on the outer circle | Outer circle and ecliptic of the film rete, without stars | «Corta aqui» |
 | 4 | One opening of the paper rete, enlarged, with a pointer: arrows from tip to base. The pointer is card, so it has thin hatching. A small whole rete with the order: openings 1, outer circle 2 | Paper rete outline | «estrela = ponta», «sai» beside the ×, «fica» beside the base of the pointer, «1», «2» |
 | 5 | Vane in four stages: flat strip; folded in half with the notch cut; feet folded out; glued on the alidade, seen from the side | `buildVane()` for the first. The rest are new lines: wall 14 mm, feet 8 mm | «desenho para fora», «pé», «furo de 1 mm», «cola» |
@@ -285,6 +282,8 @@ Figure 8 goes right after the numbered steps of «Primeiros passos», before «F
 ## 6. Time table and first steps (page 9)
 
 ### What to print
+
+The page is headed «Horas», with «Astrolábio · {lugar}». The months of summer time are on a pale band, between the thick lines, so that they show in black and white too. Figure 8 stands beside «Faltam estrelas?».
 
 **Heading:** «Da hora solar à hora do relógio ({lugar})»
 
@@ -321,13 +320,13 @@ The 15 to 30 minutes are the plan's guess. Replace them with the measured result
 
 **Heading:** «Primeiros passos: as horas por uma estrela»
 
-> **1.** De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha alinhada com os dois entalhes das miras. (Fig. 8) Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.
+> **1.** De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha **(não a Polar)** alinhada com os dois entalhes das miras. (Fig. 8) Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.
 >
 > **2.** Ainda no verso, põe a borda da alidade na data de hoje. Lê o signo e o grau: é o lugar do Sol.
 >
 > **3.** Na frente, roda a aranha até a estrela ficar na curva dessa altura: do lado E se está a subir, do lado O se está a descer.
 >
-> **4.** Sem mexer a aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.
+> **4.** Sem mexeres na aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.
 >
 > **5.** Soma o valor da tabela. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.
 >
@@ -396,16 +395,16 @@ These two declinations start from J2000 values known from general use, moved to 
 
 ## 8. Length
 
-Measured on the laid out pages, for all 308 municipalities: A4, 15 mm side margins, 276 mm of height above the author line. All characters exist in Archivo. These are the figures with the «tu» texts and the sentence about an adult in step 6.
+Measured on the laid out pages, for all 308 municipalities. All characters exist in Archivo.
 
 | Page | Least height left |
 | --- | --- |
-| 1 | 4.5 mm: tight, about one line of text |
-| 7 | 16.7 mm, in the fuller column |
-| 8 | 39.7 mm, in the fuller column |
-| 9 | 5.7 mm: tight, about one line of text. A test keeps at least 4.6 mm |
+| 1 | 4.0 mm: tight, about one line of text |
+| 7 | 19.3 mm, in the fuller column |
+| 8 | 1.2 mm, in the fuller column: full |
+| 9 | 10.4 mm. A test keeps at least 4.6 mm |
 
-If a page becomes too long, cut in this order: figure 8, figure 3, test 4, the sentence about a fuller guide after the first steps. Never cut the print settings or a Sun warning.
+Pages 7 and 8 flow as one text, so a longer step moves what follows; page 8 has almost no room left. If a page becomes too long, cut in this order: the drawing under step 2, figure 8, figure 3, test 4, the sentence about a fuller guide after the first steps. Never cut the print settings or a Sun warning.
 
 ## 9. Terms and claims not verified
 
@@ -426,7 +425,7 @@ Traducción para la revisión de la propietaria. Sigue el orden de los textos im
 
 ### Portada
 
-Astrolab. **Astrolabio.** {lugar}. Latitud {latitud}. Para imprimir, montar y explorar el cielo.
+Astrolab. [ {latitud} ]. [ 1:1 · A4 ]. **Astrolabio.** {lugar}. Para imprimir, montar y explorar el cielo.
 
 ### Página 1
 
@@ -436,34 +435,32 @@ Vas a construir un astrolabio planisférico: un mapa del cielo que gira. Con él
 
 **ANTES DE IMPRIMIR**
 
-- Papel: **A4**, por una sola cara (sin doble cara)
-- Escala: **100 %** (tamaño real)
-- Márgenes: **ninguno**
-- **Nunca** elijas «ajustar a la página»
+- **A4** · papel · por una sola cara (sin doble cara)
+- **100 %** · escala (tamaño real) · **nunca** «ajustar a la página»
+- **0** · márgenes · elige **«ninguno»**
 
 **Haz una prueba:** imprime solo la página 2 (en la impresora, escribe 3) en papel normal y mide la escala dibujada abajo, de 0 a 100. Tiene que medir **100 mm**. Si no, corrige los ajustes y repite. Después, comprueba la escala en todas las páginas con piezas.
 
 **Índice**
 
-| Página | Qué encuentras | Imprime en | En la impresora |
-| --- | --- | --- | --- |
-| 1 | Antes de imprimir, arañas y materiales | Papel normal | 2 |
-| 2 y 3 | Cara delantera y dorso | Papel normal | 3 y 4 |
-| 4 **o** 5 | Araña: el mapa de las estrellas | Película (4) o cartulina (5) | 5 **o** 6 |
-| 6 | Regla, alidada y miras | Cartulina | 7 |
-| 7 y 8 | Instrucciones de montaje | Papel normal | 8 y 9 |
-| 9 | Tabla de las horas y primeros pasos | Papel normal | 10 |
+| Página | Título | Línea de debajo | Imprime en | En la impresora |
+| --- | --- | --- | --- | --- |
+| 1 | Antes de imprimir | Ajustes, arañas y materiales | Papel normal | 2 |
+| 2–3 | Cara delantera y dorso | El cuerpo del astrolabio | Papel normal | 3 y 4 |
+| 4 / 5 | Araña | El mapa de las estrellas: elige una | Película / cartulina | 5 o 6 |
+| 6 | Regla, alidada y miras | Para medir y leer la hora | Cartulina | 7 |
+| 7–8 | Instrucciones de montaje | Nueve pasos con dibujos | Papel normal | 8 y 9 |
+| 9 | Tabla de las horas | Y los primeros pasos | Papel normal | 10 |
 
 La portada no tiene número, pero la impresora la cuenta. Para imprimir solo algunas páginas, usa los números de la última columna.
 
 **Elige una araña: solo necesitas una**
 
-| | A: película (página 4) | B: cartulina (página 5) |
-| --- | --- | --- |
-| Necesitas | Película adecuada para tu impresora, o una copistería | Cartulina y cúter |
-| Estrellas | Muchas, con las líneas de las constelaciones | 25 estrellas brillantes, casi todas en la punta de un pico |
-| Trabajo | Recortar un círculo | Recortar 11 aberturas |
-| Dificultad | Fácil | Media, con ayuda de un adulto |
+| A · Película (página 4) | B · Cartulina (página 5) |
+| --- | --- |
+| Muchas estrellas, con las líneas de las constelaciones | 25 estrellas brillantes, casi todas en la punta de un pico |
+| Necesitas película adecuada para tu impresora, o una copistería | Necesitas cartulina y cúter |
+| Recortar un círculo · Fácil | Recortar 11 aberturas · Media, con ayuda de un adulto |
 
 **Materiales**
 
@@ -485,11 +482,11 @@ La portada no tiene número, pero la impresora la cuenta. Para imprimir solo alg
 
 **2. Pega el dorso.** Recorta el dorso (página 3) dejando 5 mm alrededor de la línea. Pégalo en el cartón rígido, con el dibujo hacia fuera. Usa pegamento en barra, porque el líquido estira el papel. Déjalo secar debajo de un libro.
 
-**3. Alinea y pega la cara delantera** (Fig. 2)**.** Por el lado del dorso, clava un alfiler, bien recto, en la cruz del centro y otro en la cruz del agujero de suspensión. Tienen que atravesar el cartón. Retíralos.
+**3. Alinea y pega la cara delantera** (Fig. 2)**.** **Apoya el cartón sobre cartón ondulado, nunca en la mano.** Por el lado del dorso, clava un alfiler, bien recto, en la cruz del centro y otro en la cruz del agujero de suspensión. Tienen que atravesar el cartón. Retíralos.
 
 Recorta la cara delantera (página 2) también con margen y perfórala en los mismos dos puntos. Pon pegamento en el reverso de la hoja. Pasa los alfileres por ella, con las cabezas del lado del dibujo, y después por los dos agujeros del cartón, por el lado sin papel. El soporte, que es la parte con el agujero, queda hacia arriba en las dos caras. Apoya la hoja en el cartón, retira los alfileres y alísala. Déjala secar. En la figura, el dorso está separado del cartón solo para que se vea el orden.
 
-**4. Recorta el cuerpo. Atención: esta parte es para un adulto.** Corta sobre la base, con varias pasadas ligeras y los dedos lejos de la cuchilla. Sigue el contorno grueso del lado del dorso, incluido el soporte. El arco fino de debajo del soporte no se corta.
+**4. Recorta el cuerpo.** El cuerpo es la cara delantera, el cartón y el dorso, ya pegados. **Atención: esta parte es para un adulto.** Corta sobre la base, con varias pasadas ligeras y los dedos lejos de la cuchilla. Sigue el contorno grueso del lado del dorso, incluido el soporte. El arco fino de debajo del soporte no se corta.
 
 Pega cinta adhesiva sobre el agujero de suspensión, por los dos lados. Después, agrándalo hasta 5 mm con la punta del cúter, siempre desde el centro.
 
@@ -498,9 +495,9 @@ Pega cinta adhesiva sobre el agujero de suspensión, por los dos lados. Después
 - **A, película:** recorta por el círculo exterior. El lado correcto es aquel en el que se leen los nombres. (Fig. 3)
 - **B, cartulina:** con el cúter y la ayuda de un adulto, recorta primero las 11 aberturas marcadas con ×, y solo al final el círculo exterior. En los picos, corta de la punta a la base. La punta de cada pico es la estrella: no la redondees. Pólux es el fondo de una muesca, y Régulo es un punto impreso. (Fig. 4)
 
-**6. Recorta la regla y la alidada.** Recorta la regla. Recorta la alidada con margen y pégala en otro trozo de cartulina, con el dibujo hacia fuera. Recórtala por la línea solo después de pegarla. Las lecturas se hacen en el borde recto que pasa por el centro: córtalo con el cúter y la regla de metal, con la ayuda de una persona adulta. Los rectángulos finos de la alidada no se cortan.
+**6. Recorta la regla y la alidada.** Recorta la regla. Recorta la alidada con margen y pégala en otro trozo de cartulina (sirve la parte vacía de la página 6), con el dibujo hacia fuera. Recórtala por la línea solo después de pegarla. Las lecturas se hacen en el borde recto que pasa por el centro: córtalo con el cúter y la regla de metal, con la ayuda de una persona adulta. Los rectángulos finos de la alidada no se cortan.
 
-**7. Haz las miras** (Fig. 5)**.** Recorta las dos tiras, pero todavía no los rombos. Marca los pliegues con una punta sin tinta. Dobla cada tira por la mitad, con el dibujo hacia fuera. El rombo queda como un triángulo en el pliegue: córtalo con las tijeras, para hacer una muesca.
+**7. Haz las miras** (Fig. 5)**.** Recorta las dos tiras, pero todavía no los rombos. Marca los pliegues con un bolígrafo sin tinta. Dobla cada tira por la mitad, con el dibujo hacia fuera. En el pliegue, el rombo pasa a ser un triángulo: córtalo con las tijeras, para hacer una muesca.
 
 Abre la tira y pon pegamento solo entre los dos pliegues exteriores, en el reverso del dibujo. Vuelve a cerrarla: la parte pegada es la pared de la mira. Los extremos quedan sin pegamento. Dóblalos hacia fuera, como dos pies.
 
@@ -510,11 +507,11 @@ Pega los pies en los rectángulos de la alidada, una mira en cada punta. La pare
 
 **Nunca mires al Sol a través de las miras. Usa solo la sombra o la luz proyectada.**
 
-**8. Júntalo todo** (Fig. 6)**.** Con la aguja, perfora el centro de la regla, de la araña, del cuerpo y de la alidada. Agranda los agujeros poco a poco, siempre alrededor del centro, hasta que las patas del encuadernador pasen justas.
+**8. Júntalo todo** (Fig. 6)**.** Con la aguja, perfora el centro de la regla, de la araña, del cuerpo y de la alidada. Agranda los agujeros poco a poco, siempre alrededor del centro, hasta que las patas del encuadernador pasen justas. **En el cuerpo, usa la punta del cúter, con la ayuda de un adulto.**
 
 Con la cara delantera hacia ti, pasa por el encuadernador, en este orden: arandela, regla, araña, cuerpo, alidada, arandela. La regla y la araña quedan con el dibujo hacia ti. La alidada queda en el dorso, con las miras hacia fuera.
 
-Abre las patas a lo largo de la alidada, una a cada lado, bien aplastadas. La regla, la araña y la alidada tienen que girar con un dedo, pero no solas. Solo el cuerpo queda fijo. Si se atasca, separa un poco las patas del cartón. Para usar la cara delantera sobre la mesa, apoya el cuerpo en dos libros, para no aplastar las miras.
+Abre las patas a lo largo de la alidada, una a cada lado, bien aplastadas. La regla, la araña y la alidada tienen que girar con un dedo, pero no solas. Solo el cuerpo queda fijo. Si se atasca, levanta un poco las patas del encuadernador. Para usar la cara delantera sobre la mesa, apoya el cuerpo en dos libros, para no aplastar las miras.
 
 **9. Pon el hilo.** Pasa 25 cm de hilo por el agujero de suspensión y haz un nudo, para formar un lazo de unos 10 cm. Sujétalo siempre por el hilo, no por el soporte.
 
@@ -524,9 +521,9 @@ Abre las patas a lo largo de la alidada, una a cada lado, bien aplastadas. La re
 2. **¿Gira bien?** Da una vuelta completa a la araña. Su borde debe seguir siempre el círculo interior del anillo de las horas.
 3. **¿La regla está centrada?** Pon una punta del borde recto en las 12. La otra tiene que marcar 0. Pon el borde sobre la estrella Arturo («Arcturo»): la escala de la regla marca cerca de 19.
 4. **¿La alidada está centrada?** Con una punta del borde en el 0 del dorso, la otra también marca 0.
-5. **La prueba del día más largo.** (Fig. 7) En el dorso, el 21 de junio queda al principio de Cáncer. En la araña, busca la línea entre Géminis y Cáncer y el punto donde toca el borde graduado del círculo del zodiaco.
+5. **La prueba del día más largo.** (Fig. 7) En el dorso, el 21 de junio queda al principio de Cáncer. En la araña, busca la línea entre Géminis y Cáncer (los símbolos están en el dorso) y el punto donde toca el borde graduado del círculo del zodiaco.
    - Gira la araña hasta que ese punto quede en la línea vertical, entre el centro y la S. La altura leída en las curvas es de unos **{altura}°**.
-   - Gírala hasta que el punto toque la línea gruesa del horizonte, del lado E. Pon el borde de la regla sobre él: la punta de ese lado marca cerca de las **{nascer}**. Del lado O, marca cerca de las **{pôr}**.
+   - Gírala hasta que el punto toque la línea gruesa del horizonte, del lado E. Pon el borde de la regla sobre él: la punta de ese lado marca, más o menos, las **{nascer}**. Del lado O, marca, más o menos, las **{pôr}**.
 
 Son horas solares, no del reloj. Una diferencia de hasta 1° o 5 minutos es buena. Si es mayor, mira si los agujeros están en el centro. Si todo cuadra, enhorabuena: tu astrolabio está listo.
 
@@ -534,13 +531,15 @@ Son horas solares, no del reloj. Una diferencia de hasta 1° o 5 minutos es buen
 
 ### Notas debajo de los dibujos
 
-- **Página 2, cara delantera:** Imprime a tamaño real (100 %) y sin márgenes, y comprueba que la escala de 100 mm está bien. Recorta dejando 5 mm de margen y pega. El contorno exterior y el agujero de suspensión solo se cortan después (pasos 3 y 4, página 7).
-- **Página 3, dorso:** Imprime a tamaño real (100 %) y sin márgenes, y comprueba que la escala de 100 mm está bien. Recorta dejando 5 mm de margen y pega en el cartón rígido, antes que la cara delantera. El contorno solo se corta al final (pasos 2 a 4, página 7).
-- **Página 6, regla, alidada y miras:** Recorta por las líneas gruesas y dobla por las discontinuas, en el orden de los pasos 6 y 7. Pega la alidada en otra cartulina antes de recortarla. Corta los dos rombos solo después de doblar las tiras. Los rectángulos finos de la alidada son para pegar, no para cortar. Nunca mires al Sol a través de las miras. Usa solo la sombra o la luz proyectada.
+- **Página 2, cara delantera:** 1. Imprime al 100 %, sin márgenes, y comprueba los 100 mm. 2. Recorta dejando 5 mm y pega **solo después del dorso**. 3. El contorno exterior y el agujero de suspensión solo se cortan **al final** (pasos 3 y 4, página 7).
+- **Página 3, dorso:** 1. Como en la página 2. 2. Recorta dejando 5 mm y pega en el cartón rígido, antes que la cara delantera. 3. El contorno solo se corta al final (pasos 2 a 4, página 7).
+- **Página 4:** 1. Como en la página 2. 2. Usa película transparente adecuada para tu impresora. 3. Recorta por el círculo exterior.
+- **Página 5:** 1. Imprime al 100 %, sin márgenes, en cartulina, y comprueba los 100 mm. 2. Recorta primero las aberturas marcadas con ×. 3. Al final, recorta el círculo exterior.
+- **Página 6, piezas:** 1. Recorta por las líneas gruesas y dobla por las discontinuas, en el orden de los pasos 6 y 7. 2. Pega la alidada en otra cartulina antes de recortarla. Los rectángulos finos de la alidada son para pegar, no para cortar. 3. Corta los dos rombos solo después de doblar las tiras. Aparte, en un recuadro: nunca mires al Sol a través de las miras. Usa solo la sombra o la luz proyectada.
 
 ### Textos de las figuras
 
-Fig. 1: «100 mm: correcto», «Menos de 100 mm: incorrecto». Fig. 2: «cara delantera», «cartón rígido», «dorso», «alfiler». Fig. 3: «Corta aquí». Fig. 4: «estrella = punta», «sale» (se quita), «queda» (se conserva). Fig. 5: «dibujo hacia fuera», «pie», «agujero de 1 mm», «pegamento». Fig. 6: «arandela», «regla», «araña», «cuerpo», «alidada», «arandela», «patas abiertas», «cara delantera», «dorso». Fig. 8: «hilo», «muescas», «altura».
+Fig. 1: «100 mm: correcto», «No mide 100 mm: incorrecto». Fig. 2: «cara delantera», «cartón rígido», «dorso», «alfiler». Fig. 3: «Corta aquí». Fig. 4: «estrella = punta», «sale» (se quita), «queda» (se conserva). Fig. 5: «dibujo hacia fuera», «pie», «agujero de 1 mm», «pegamento». Fig. 6: «arandela», «regla», «araña», «cuerpo», «alidada», «arandela», «patas abiertas», «cara delantera», «dorso». Fig. 8: «hilo», «muescas», «altura».
 
 ### Tabla de las horas y primeros pasos
 
@@ -556,7 +555,7 @@ La tabla acierta con menos de 3 minutos de error. La lectura en el astrolabio es
 
 **Primeros pasos: la hora por una estrella**
 
-1. De noche, sujeta el astrolabio por el hilo. Gira la alidada hasta ver una estrella de la araña alineada con las dos muescas de las miras. (Fig. 8) Lee la altura en el dorso, en la punta de arriba del borde de la alidada, y anótala.
+1. De noche, sujeta el astrolabio por el hilo. Gira la alidada hasta ver una estrella de la araña **(no la Polar)** alineada con las dos muescas de las miras. (Fig. 8) Lee la altura en el dorso, en la punta de arriba del borde de la alidada, y anótala.
 2. Todavía en el dorso, pon el borde de la alidada en la fecha de hoy. Lee el signo y el grado: es el lugar del Sol.
 3. En la cara delantera, gira la araña hasta que la estrella quede en la curva de esa altura: del lado E si está subiendo, del lado O si está bajando.
 4. Sin mover la araña, pon el borde de la regla en el lugar del Sol, en el círculo del zodiaco. Esa punta de la regla marca la hora solar en el anillo.
@@ -573,17 +572,9 @@ The new wording of the notes, warnings, notice and file details. The Sun warning
 | --- | --- | --- | --- |
 | Sun warning: under the parts, on the back, at step 7 | Nunca olhe para o Sol através das miras. Use só a sombra ou a luz projetada. | Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada. | Nunca mires al Sol a través de las miras. Usa solo la sombra o la luz proyectada. |
 | Notice, on the web and on pages 1 and 9 | Projeto educativo e sem fins lucrativos. Este site foi construído com recurso a inteligência artificial (IA), pelo que pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não use este astrolábio para navegação nem para decisões de segurança. Nunca olhe diretamente para o Sol, nem através das miras. | Projeto educativo e sem fins lucrativos. Este site foi construído com a ajuda de inteligência artificial (IA), por isso pode conter erros. Os cálculos foram verificados, mas a precisão depende da impressão e da montagem. Não uses este astrolábio para navegação nem para decisões de segurança. Nunca olhes diretamente para o Sol, nem através das miras. | Proyecto educativo y sin ánimo de lucro. Este sitio se ha construido con la ayuda de inteligencia artificial (IA), así que puede contener errores. Los cálculos se han verificado, pero la precisión depende de la impresión y del montaje. No uses este astrolabio para navegar ni para tomar decisiones de seguridad. Nunca mires directamente al Sol, ni a través de las miras. |
-| Note, page 2, front | Imprima em tamanho real (100 %) e sem margens, e confirme que a escala de 100 mm está certa. Recorte com 5 mm de folga e cole. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página 7). | Imprime em tamanho real (100 %) e sem margens, e confirma que a escala de 100 mm está certa. Recorta com 5 mm de folga e cola. O contorno exterior e o furo de suspensão só se cortam depois (passos 3 e 4, página 7). | Imprime a tamaño real (100 %) y sin márgenes, y comprueba que la escala de 100 mm está bien. Recorta dejando 5 mm de margen y pega. El contorno exterior y el agujero de suspensión solo se cortan después (pasos 3 y 4, página 7). |
-| Note, page 3, back | Imprima em tamanho real (100 %) e sem margens, e confirme que a escala de 100 mm está certa. Recorte com 5 mm de folga e cole no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página 7). | Imprime em tamanho real (100 %) e sem margens, e confirma que a escala de 100 mm está certa. Recorta com 5 mm de folga e cola no cartão rígido, antes da frente. O contorno só se corta no fim (passos 2 a 4, página 7). | Imprime a tamaño real (100 %) y sin márgenes, y comprueba que la escala de 100 mm está bien. Recorta dejando 5 mm de margen y pega en el cartón rígido, antes que la cara delantera. El contorno solo se corta al final (pasos 2 a 4, página 7). |
-| Note, page 4, film rete | Imprima em tamanho real (100 %) e sem margens, em película transparente própria para a sua impressora. Recorte pelo círculo exterior. | Imprime em tamanho real (100 %) e sem margens, em película transparente própria para a tua impressora. Recorta pelo círculo exterior. | Imprime a tamaño real (100 %) y sin márgenes, en película transparente adecuada para tu impresora. Recorta por el círculo exterior. |
-| Note, page 5, paper rete | Imprima em tamanho real (100 %) e sem margens, em cartolina. Recorte primeiro as aberturas marcadas com × e, no fim, o círculo exterior. | Imprime em tamanho real (100 %) e sem margens, em cartolina. Recorta primeiro as aberturas marcadas com × e, no fim, o círculo exterior. | Imprime a tamaño real (100 %) y sin márgenes, en cartulina. Recorta primero las aberturas marcadas con × y, al final, el círculo exterior. |
-| Note, page 6. The Sun warning follows it | Recorte pelas linhas grossas e dobre pelas tracejadas, pela ordem dos passos 6 e 7. Cole a alidade noutra cartolina antes de a recortar. Corte os dois losangos só depois de dobrar as tiras. Os retângulos finos da alidade são para colar, não para cortar. | Recorta pelas linhas grossas e dobra pelas tracejadas, pela ordem dos passos 6 e 7. Cola a alidade noutra cartolina antes de a recortares. Corta os dois losangos só depois de dobrares as tiras. Os retângulos finos da alidade são para colar, não para cortar. | Recorta por las líneas gruesas y dobla por las discontinuas, en el orden de los pasos 6 y 7. Pega la alidada en otra cartulina antes de recortarla. Corta los dos rombos solo después de doblar las tiras. Los rectángulos finos de la alidada son para pegar, no para cortar. |
-| Page titles | Astrolábio ({lugar}): frente, verso, aranha em película, aranha de cartolina, régua, alidade e pínulas (miras) | No change | Astrolabio ({lugar}): cara delantera, dorso, araña de película, araña de cartulina, regla, alidada y pínulas (miras) |
 | File details, title | Astrolábio ({lugar}) | No change | Astrolabio ({lugar}) |
 | File details, subject | Astrolábio para imprimir e montar, concelho: {lugar} | No change | Astrolabio para imprimir y montar, municipio: {lugar} |
 | Names on the vanes | Orifício / Alvo | No change | Orificio / Blanco |
 | Author line, author's name and data credits | As in the plan | No change, word for word | — |
 
-In `instructions-text.ts`, `SHADOW_WARNING` becomes «Sol: nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.», as in section 6. The page title «Astrolábio ({lugar}): instruções de montagem» does not change.
-
-**Length.** Compared with the earlier wording over all 308 municipalities: pages 1 and 9 keep exactly the same free height. The free heights of pages 7 and 8 are in section 8. The notes under the parts, the notice and the warning on the back take the same number of lines.
+In `instructions-text.ts`, `SHADOW_WARNING` is «Sol: nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.», as in section 6. The labels, headings and notes around the parts are in section 3.

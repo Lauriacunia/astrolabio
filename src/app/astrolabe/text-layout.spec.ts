@@ -14,7 +14,7 @@ import { boxCrossesSegment, boxesOverlap } from './label-placement';
 import { buildDiscPage, buildPartsPage, type Page } from './page';
 import { flatten, type GroupPrimitive, type Primitive } from './primitives';
 import type { Point } from './projection';
-import { textBoxes } from './testing';
+import { realBoxes, textBoxes } from './testing';
 
 const catalogue = data as unknown as StarCatalogue;
 
@@ -39,10 +39,15 @@ function segments(element: Shape): [Point, Point][] {
 }
 
 /** Descriptions of the texts that collide with each other or with one of `lines`. */
-function collisions(drawing: GroupPrimitive, isLine: (e: Shape) => boolean): string[] {
+function collisions(
+  drawing: GroupPrimitive,
+  isLine: (e: Shape) => boolean,
+  /** On a whole page the words are set in running lines, which need the real widths. */
+  boxesOf = textBoxes,
+): string[] {
   const elements = flatten(drawing);
   const texts = elements.flatMap((e) =>
-    e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: textBoxes(e) }] : [],
+    e.kind === 'text' || e.kind === 'arc-text' ? [{ text: e.text, boxes: boxesOf(e) }] : [],
   );
   const lines = elements.filter(isLine).flatMap(segments);
   expect(texts.length).toBeGreaterThan(0);
@@ -129,9 +134,10 @@ describe('text', () => {
     // Both strips have room for their names.
     expect(names).toContain(VANE_NAMES.pinhole);
     expect(names).toContain(VANE_NAMES.target);
-    expect(collisions(asGroup(page), (e) => e.kind !== 'text' && e.kind !== 'arc-text')).toEqual(
-      [],
-    );
+    // The pale box of the warning and the dots of the notes lie under their own words.
+    const isLine = (e: Shape): boolean =>
+      e.kind !== 'text' && e.kind !== 'arc-text' && e.style !== 'tint' && e.style !== 'dot';
+    expect(collisions(asGroup(page), isLine, realBoxes)).toEqual([]);
   });
 
   it.each(['front', 'back', 'rete'] as const)('is clear below the %s on its page', (side) => {
@@ -139,6 +145,6 @@ describe('text', () => {
     const page = buildDiscPage({ drawing, text: pageTexts('Porto')[side] });
 
     // The disc ends 237 from the top, above the ruler: see page.spec.ts and the checks above.
-    expect(collisions(asGroup(page), (e) => e.kind === 'line')).toEqual([]);
+    expect(collisions(asGroup(page), (e) => e.kind === 'line', realBoxes)).toEqual([]);
   });
 });

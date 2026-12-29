@@ -40,7 +40,7 @@ describe('PdfDownload', () => {
     const title = pages
       .flatMap((page) => page.paints)
       .flatMap((paint) => (paint.kind === 'text' ? [paint] : []))
-      .find((paint) => paint.text === 'Astrolábio (Porto): frente')!;
+      .find((paint) => paint.text === 'Frente')!;
     expect(title.font.boundingBox).toEqual(readFont(semiBoldFile).boundingBox);
     expect(title.font.boundingBox).not.toEqual(readFont(regularFile).boundingBox);
   }, 30_000);

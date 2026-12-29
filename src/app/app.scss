@@ -41,8 +41,9 @@ header {
   }
 }
 
+/* The room below keeps the astrolabe off the line of the next section. */
 .hero {
-  padding: 1.5rem var(--gutter) 0;
+  padding: 1.5rem var(--gutter) 18px;
 }
 
 /* «astrolábio», the longest word, is 5.39em wide. The 16vw limit keeps it inside a 320px screen
@@ -148,7 +149,7 @@ h1 {
     display: grid;
     grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr);
     min-height: max(20rem, min(100svh - 4.5rem, 75vw));
-    padding-block: 1.75rem 0;
+    padding-block: 1.75rem 18px;
   }
 
   /* The word is as wide as the first column at about 5.4vw. */

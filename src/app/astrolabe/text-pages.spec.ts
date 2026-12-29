@@ -1,16 +1,20 @@
+import { MONTH_NAMES, SIGN_NAMES } from './data/names';
 import { pointOnCircle } from './clip';
 import { BRAND_NAME } from './brand-mark';
 import { paperReteCounts } from './counts';
 import municipalities from './data/municipalities.json';
-import { assemblySteps } from './data/instructions-text';
+import { assemblySteps, checksText, overviewText } from './data/instructions-text';
 import { DATA_CREDITS, NOTICE, pdfDetails, titlePlace } from './data/page-text';
 import data from './data/stars.json';
 import type { Municipality, StarCatalogue } from './data/types';
 import { textWidth } from './font-metrics';
 import { boxCrossesSegment } from './label-placement';
 import { loadRetes } from './load-retes';
+import { toRadians } from './constants';
+import { buildBack } from './back';
+import { buildFront } from './front';
 import type { Page } from './page';
-import { buildPages } from './pages';
+import { buildPages, frontLabels } from './pages';
 import { flatten, weightOf, type Primitive, type TextPrimitive } from './primitives';
 import type { Point } from './projection';
 import { buildInstructions, buildOverview, buildTimeTable } from './text-pages';
@@ -24,7 +28,9 @@ const read = (page: Page): string =>
     .join(' ')
     .replace(/\u00a0/g, ' ');
 
-const overview = buildOverview({ place: 'Porto', stars: 25, openings: 11 });
+const retes = await loadRetes();
+const overviewValues = { latitude: '41,15° N', stars: 25, openings: 11, retes };
+const overview = buildOverview({ place: 'Porto', ...overviewValues });
 const values = {
   place: 'Porto',
   openings: 11,
@@ -32,7 +38,12 @@ const values = {
   altitude: 72,
   sunrise: '4:31',
   sunset: '19:29',
-  paperRete: (await loadRetes()).paper,
+  paperRete: retes.paper,
+  front: buildFront({
+    latitude: toRadians(41.1485),
+    labels: frontLabels({ name: 'Porto', latitude: 41.1485 }),
+  }),
+  back: buildBack({ labels: { signs: SIGN_NAMES, months: MONTH_NAMES, sunWarning: '' } }),
 };
 const assembly = buildInstructions(values);
 const table = buildTimeTable({ place: 'Porto', longitude: -8.61, timeZone: 'Europe/Lisbon' });
@@ -47,19 +58,85 @@ describe('the pages of text', () => {
     });
   });
 
-  it('puts the print settings before the materials, in a thick frame and large', () => {
+  it('puts the print settings before the materials, in three boxes and very large', () => {
     const texts = textsOf(overview.page);
-    const at = (words: string) => texts.findIndex((t) => t.text.includes(words));
-    const settings = texts.slice(at('ANTES DE IMPRIMIR'), at('Índice'));
+    const at = (words: string) => texts.findIndex((t) => t.text.startsWith(words));
+    const largest = [...texts].sort((a, b) => b.size - a.size).slice(0, 4);
+    const boxes = overview.page.elements.filter((e) => e.kind === 'path' && e.style === 'box');
 
-    expect(at('ANTES DE IMPRIMIR')).toBeLessThan(at('Materiais'));
-    expect(settings.map((t) => t.size)).toEqual(settings.map(() => 4.4));
-    expect(Math.max(...texts.slice(1).map((t) => t.size))).toBe(4.4);
-    expect(
-      overview.page.elements.filter((e) => e.kind === 'path' && e.style === 'frame-thick'),
-    ).toHaveLength(1);
-    for (const words of ['100 %', 'nenhumas', 'ajustar à página', '100 mm']) {
+    expect(at('ANTES DE IMPRIMIR')).toBeLessThan(at('MATERIAIS'));
+    // Apart from «Índice», nothing is larger than the three settings.
+    expect(largest.map((t) => t.text.replace(/\u00a0/g, ' '))).toEqual(
+      expect.arrayContaining(['A4', '100 %', '0']),
+    );
+    // Three settings and two retes.
+    expect(boxes).toHaveLength(5);
+    for (const words of [
+      'só de um lado (sem frente e verso)',
+      'tamanho real',
+      'nunca «ajustar à página»',
+      'nenhumas',
+      '100 mm',
+      'confirma a escala em todas as páginas com peças',
+    ]) {
       expect(read(overview.page)).toContain(words);
+    }
+  });
+
+  it('keeps every material and every fact about the two retes on page 1', () => {
+    const text = overviewText({ place: 'Porto', stars: 25, openings: 11 });
+    const written = read(overview.page).replace(/[\s*]/g, '');
+    const wanted = [
+      text.intro,
+      ...text.materials.map((m) => m.what),
+      text.also,
+      text.tools,
+      text.difficulty,
+      ...text.retes.flatMap((r) => [r.name, r.page, r.stars, r.needs, r.work]),
+    ];
+
+    for (const value of wanted) expect(written).toContain(value.replace(/[\s*]/g, ''));
+  });
+
+  it('keeps every step, check and warning on the two pages of instructions', () => {
+    // Without the references to the figures, which the pages write out.
+    const bare = (words: string) => words.replace(/\{fig:\d\}|\(Fig\.\s?\d\)|[\s*]/g, '');
+    const written = bare(assembly.map((built) => read(built.page)).join(' '));
+    const checks = checksText(values);
+    const wanted = [
+      ...assemblySteps(11).flatMap((step) => [
+        step.heading,
+        step.warning ?? '',
+        ...step.paragraphs.map((p) => (typeof p === 'string' ? p : p.text)),
+      ]),
+      ...checks.checks,
+      ...checks.longestDay,
+      checks.tolerance,
+      checks.warning,
+    ];
+
+    // A paragraph that goes on into the next column is not split, so each is found whole.
+    for (const value of wanted) expect(written).toContain(bare(value));
+  });
+
+  it('gives the astronomy corrections of the steps', () => {
+    const written = [...assembly.map((built) => read(built.page)), read(table.page)].join(' ');
+
+    for (const words of [
+      'Pousa o cartão sobre cartão canelado, nunca na mão.',
+      'No corpo, usa a ponta do x-ato, com a ajuda de um adulto.',
+      'O corpo é a frente, o cartão e o verso, já colados.',
+      'serve a parte vazia da página 6',
+      'esferográfica sem tinta',
+      'levanta um pouco as pernas do atache',
+      '(os símbolos estão no verso)',
+      'marca, mais ou menos, as 4:31',
+      'marca, mais ou menos, as 19:29',
+      'Não mede 100 mm: errado',
+      '(não a Polar)',
+      'Sem mexeres na aranha',
+    ]) {
+      expect(written).toContain(words);
     }
   });
 
@@ -107,7 +184,7 @@ describe('the pages of text', () => {
     const steps = assemblySteps(11);
     const knife = steps.filter((step) => JSON.stringify(step.paragraphs).includes('x-ato'));
 
-    expect(knife).toHaveLength(3);
+    expect(knife).toHaveLength(4);
     for (const step of knife) expect(JSON.stringify(step.paragraphs)).toContain('um adulto');
     expect(JSON.stringify(steps[5].paragraphs)).toContain(
       'corta-a com o x-ato e a régua de metal, com a ajuda de um adulto.',
@@ -150,20 +227,19 @@ describe('the pages of text', () => {
     ]);
   });
 
-  it('keeps the signature clear of the title of every municipality, and smaller', () => {
+  it('keeps the title of every municipality clear of the latitude, and large', () => {
     const all = municipalities as Municipality[];
     for (const municipality of all) {
       const place = titlePlace(municipality, all);
-      const { page } = buildOverview({ place, stars: 25, openings: 11 });
-      const [title] = textsOf(page);
+      const { page } = buildOverview({ place, ...overviewValues });
+      const texts = textsOf(page);
+      const title = texts.find((t) => t.text === `Astrolábio (${place})`)!;
+      const latitude = texts.find((t) => t.text.includes('41,15'))!;
       const titleEnd = title.position.x + textWidth(title.text, title.size, true);
-      const signature = page.elements.find((e) => e.kind === 'group' && e.name === 'brand')!;
-      const points = flatten(signature).flatMap(chains).flat();
+      const start = latitude.position.x - textWidth(latitude.text, latitude.size);
 
-      expect(Math.min(...points.map((p) => p.x)) - titleEnd, place).toBeGreaterThan(5);
-      expect(Math.max(...points.map((p) => p.x)), place).toBeLessThan(90);
-      const height = Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y));
-      expect(height).toBeLessThan(title.size);
+      expect(start - titleEnd, place).toBeGreaterThan(1);
+      expect(title.size, place).toBeGreaterThanOrEqual(6.5);
     }
   });
 
@@ -171,45 +247,32 @@ describe('the pages of text', () => {
     const porto = (municipalities as Municipality[]).find((m) => m.name === 'Porto')!;
     const pages = Object.values(buildPages(porto, await loadRetes()));
     const texts = textsOf(pages[1]);
-    const from = texts.findIndex((t) => t.text === 'Na impressora') + 1;
-    const to = texts.findIndex((t) => t.text.startsWith('A capa não tem número'));
-    // Each row starts in the first column: its cells by their left edge, joined.
-    const cell = (row: number, left: number) =>
-      texts
-        .slice(from, to)
-        .filter((t) => Math.abs(t.position.y - row) < 0.01 && t.position.x === left)
-        .concat(
-          texts
-            .slice(from, to)
-            .filter((t) => Math.abs(t.position.y - row) < 0.01 && t.position.x > left)
-            .filter((t) => t.position.x < left + 19),
-        )
-        .map((t) => t.text)
-        .join(' ');
-    const [first, last] = [15 + 1 - 105, 15 + 20 + 78 + 56 + 1 - 105];
-    const rows = [...new Set(texts.slice(from, to).map((t) => t.position.y))];
-    const index = rows.map((row) => [cell(row, first), cell(row, last)]);
+    // The two columns of numbers, by where their texts are anchored.
+    const numbers = texts.filter((t) => t.style === 'accent' && t.size === 7);
+    const printer = texts.filter((t) => t.style === 'accent-strong' && t.anchor === 'end');
 
-    expect(index).toEqual([
+    expect(numbers.map((t, i) => [t.text, printer[i].text])).toEqual([
       ['1', '2'],
-      ['2 e 3', '3 e 4'],
-      ['4 ou 5', '5 ou 6'],
+      ['2–3', '3 e 4'],
+      ['4 / 5', '5 ou 6'],
       ['6', '7'],
-      ['7 e 8', '8 e 9'],
+      ['7–8', '8 e 9'],
       ['9', '10'],
     ]);
+    numbers.forEach((t, i) => expect(printer[i].position.y - t.position.y).toBeCloseTo(0.3, 9));
     // What the index says of each page is on that sheet of the file.
     const onSheet = (sheet: number) => read(pages[sheet - 1]);
     expect(onSheet(2)).toContain('ANTES DE IMPRIMIR');
-    expect(onSheet(3)).toContain(': frente');
-    expect(onSheet(4)).toContain(': verso');
-    expect(onSheet(5)).toContain('aranha em película');
-    expect(onSheet(6)).toContain('aranha de cartolina');
-    expect(onSheet(7)).toContain('régua, alidade');
-    expect(onSheet(8)).toContain('instruções de montagem');
+    expect(onSheet(3)).toContain('[ FRENTE ]');
+    expect(onSheet(4)).toContain('[ VERSO ]');
+    expect(onSheet(5)).toContain('ARANHA EM PELÍCULA');
+    expect(onSheet(6)).toContain('ARANHA DE CARTOLINA');
+    expect(onSheet(7)).toContain('RÉGUA, ALIDADE');
+    expect(onSheet(8)).toContain('Montagem');
     expect(onSheet(9)).toContain('Está tudo certo?');
     expect(onSheet(10)).toContain('Da hora solar à hora do relógio');
     expect(read(pages[1])).toContain('imprime só a página 2 (na impressora, escreve 3)');
+    expect(read(pages[7])).toContain('Continua na página 8');
   });
 
   it('refers to figure 7 in the heading of the last check, and to figure 8 in the first step', () => {
@@ -224,9 +287,9 @@ describe('the pages of text', () => {
   it('writes the promise of a longer guide as a paragraph, not as a step', () => {
     const texts = textsOf(table.page);
     const later = texts.find((t) => t.text.startsWith('Em breve'))!;
-    const numbers = texts.filter((t) => /^\d\.$/.test(t.text)).map((t) => t.text);
+    const numbers = texts.filter((t) => t.style === 'on-dot').map((t) => t.text);
 
-    expect(numbers).toEqual(['1.', '2.', '3.', '4.', '5.']);
+    expect(numbers).toEqual(['1', '2', '3', '4', '5']);
     expect(later.position.x).toBeCloseTo(15 - 105, 9);
   });
 
@@ -289,6 +352,8 @@ describe('the composed pages of the municipalities with the longest titles', () 
           .filter((e) => !(e.kind === 'group' && e.name === 'page-number'))
           .flatMap(flatten);
         const lines = elements
+          // Pale areas and filled dots are what words are written on, not lines.
+          .filter((e) => !(e.style === 'tint' || e.style === 'dot'))
           .flatMap(chains)
           .flatMap((chain) => chain.slice(1).map((to, i) => [chain[i], to] as const));
         const problems = lines
@@ -297,17 +362,21 @@ describe('the composed pages of the municipalities with the longest titles', () 
           )
           .map(() => 'a line is at the edge or in the author line');
         for (const element of elements) {
+          // A number on a dot lies on top of the path that leads through it.
           if (element.kind !== 'text' || element.link?.includes('github')) continue;
+          if (element.style === 'on-dot') continue;
           const { text, size, style, anchor, position } = element;
           const half = textWidth(text, size, weightOf(style) === 600) / 2;
+          const along = { start: half, middle: 0, end: -half }[anchor];
+          const { rotation } = element;
           const box = {
             centre: {
-              x: position.x + { start: half, middle: 0, end: -half }[anchor],
-              y: position.y,
+              x: position.x + along * Math.cos(rotation),
+              y: position.y + along * Math.sin(rotation),
             },
             halfWidth: half,
             halfHeight: size * 0.343,
-            rotation: 0,
+            rotation,
           };
           if (lines.some((line) => boxCrossesSegment(box, [...line]))) {
             problems.push(`a line crosses «${text}»`);

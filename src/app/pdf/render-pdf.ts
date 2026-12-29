@@ -39,8 +39,6 @@ export interface PdfOptions {
   details: PdfDetails;
   /** For all pages; a page may add its own. */
   colours?: Colours;
-  /** Pages at the start that have no page number, such as a cover. */
-  unnumberedPages?: number;
 }
 
 const FONT = 'Archivo';
@@ -75,7 +73,7 @@ function turned(point: Point, angle: number): Point {
 }
 
 function createDocument(width: number, height: number, options: PdfOptions): jsPDF {
-  const { fonts, details, unnumberedPages } = options;
+  const { fonts, details } = options;
   const doc = new jsPDF({
     unit: 'mm',
     format: [width, height],
@@ -97,10 +95,6 @@ function createDocument(width: number, height: number, options: PdfOptions): jsP
   const internal = doc.internal as typeof doc.internal & { write: (text: string) => void };
   internal.events.subscribe('putCatalog', () => {
     internal.write(`/Lang (${language})`);
-    if (unnumberedPages) {
-      // Viewers then call the pages by the numbers printed on them: none, then 1 onwards.
-      internal.write(`/PageLabels << /Nums [0 << >> ${unnumberedPages} << /S /D >>] >>`);
-    }
   });
   return doc;
 }

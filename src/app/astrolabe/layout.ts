@@ -1,10 +1,10 @@
-// Lays out running text, lists, frames and tables on a page, by the real widths of Archivo.
+// Lays out running text and tables on a page, by the real widths of Archivo.
 // Lengths are millimetres. A block is given its width, knows its height, and is drawn from the
 // left and from the top of the paper.
 
 import type { Figure } from './figure-kit';
 import { textWidth } from './font-metrics';
-import { fromCorner, translate } from './page';
+import { fromCorner, translate } from './paper';
 import type { Primitive, StyleName, TextPrimitive } from './primitives';
 import { group } from './shapes';
 
@@ -33,6 +33,8 @@ export interface TextOptions {
   lineHeight?: number;
   bold?: boolean;
   align?: 'left' | 'center';
+  /** The styles of the plain and of the bold words. */
+  styles?: readonly [StyleName, StyleName];
 }
 
 const toRuns = (content: Rich): readonly Run[] =>
@@ -115,6 +117,7 @@ function wrap(runs: readonly Run[], width: number, size: number): Segment[][] {
 /** Left-aligned or centred running text, wrapped to `width`. */
 export function paragraph(content: Rich, options: TextOptions): Block {
   const { width, size = BODY_SIZE, bold = false, align = 'left' } = options;
+  const [plain, strong] = options.styles ?? ['label', 'strong'];
   const lineHeight = options.lineHeight ?? size * LINE_HEIGHT;
   const runs = toRuns(content).map((run) => ({ ...run, bold: bold || run.bold }));
   const lines = wrap(runs, width, size);
@@ -134,7 +137,7 @@ export function paragraph(content: Rich, options: TextOptions): Block {
           const text = segment.text.replace(/^ +| +$/g, '');
           if (!text) return [];
           const before = segment.text.length - segment.text.replace(/^ +/, '').length;
-          const style: StyleName = segment.bold ? 'strong' : 'label';
+          const style = segment.bold ? strong : plain;
           const x = left + start + textWidth(' '.repeat(before), size, segment.bold);
           return [
             {
@@ -181,63 +184,11 @@ export function columns(first: Block, second: Block, gap: number): Block {
   };
 }
 
-export interface ListOptions extends TextOptions {
-  /** Numbered from 1; bulleted if false. */
-  numbered?: boolean;
-  /** Room for the marker: the lines of an item hang this far in. */
-  indent?: number;
-  gap?: number;
-}
-
-/** A bulleted or numbered list with hanging indents. */
-export function list(items: readonly Rich[], options: ListOptions): Block {
-  const { numbered = false, indent = 5, gap = 0, width, size } = options;
-  return stack(
-    items.map((item, i) => {
-      const marker = paragraph(numbered ? `**${i + 1}.**` : '•', { width: indent, size });
-      const text = paragraph(item, { ...options, width: width - indent });
-      return columns(marker, text, 0);
-    }),
-    gap,
-  );
-}
-
 const rule = (
   [x1, y1]: readonly [number, number],
   [x2, y2]: readonly [number, number],
   style: StyleName,
 ): Primitive => ({ kind: 'line', from: fromCorner(x1, y1), to: fromCorner(x2, y2), style });
-
-export interface FrameOptions {
-  width: number;
-  thick?: boolean;
-  padding?: number;
-}
-
-/** A border around the block that `content` makes for the width left inside. */
-export function frame(content: (width: number) => Block, options: FrameOptions): Block {
-  const { width, thick = false, padding = 3 } = options;
-  const inner = content(width - 2 * padding);
-  const height = inner.height + 2 * padding;
-  return {
-    width,
-    height,
-    draw: (left, top) => [
-      {
-        kind: 'path',
-        style: thick ? 'frame-thick' : 'frame',
-        commands: [
-          { type: 'move', to: fromCorner(left, top) },
-          { type: 'line', to: fromCorner(left + width, top) },
-          { type: 'line', to: fromCorner(left + width, top + height) },
-          { type: 'line', to: fromCorner(left, top + height) },
-          { type: 'close' },
-        ],
-      },
-      ...inner.draw(left + padding, top + padding),
-    ],
-  };
-}
 
 export interface TableOptions {
   widths: readonly number[];
@@ -318,6 +269,8 @@ export interface Flowed {
   elements: Primitive[][];
   /** Height left at the foot of each column. */
   free: number[];
+  /** Where each block went. */
+  places: { column: number; top: number }[];
 }
 
 /**
@@ -327,6 +280,7 @@ export interface Flowed {
 export function flow(blocks: readonly Block[], places: readonly Column[], gap: number): Flowed {
   const elements: Primitive[][] = places.map(() => []);
   const free = places.map(({ top, bottom }) => bottom - top);
+  const put: Flowed['places'] = [];
   let column = 0;
   let y = places[0].top;
   blocks.forEach((block, i) => {
@@ -339,9 +293,10 @@ export function flow(blocks: readonly Block[], places: readonly Column[], gap: n
       y = places[column].top;
     }
     elements[column].push(...block.draw(places[column].left, y));
+    put.push({ column, top: y });
     y += block.height;
     free[column] = places[column].bottom - y;
     y += gap;
   });
-  return { elements, free };
+  return { elements, free, places: put };
 }

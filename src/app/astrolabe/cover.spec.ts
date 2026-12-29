@@ -36,10 +36,12 @@ describe('the front cover', () => {
 
     expect(words(page).map((t) => t.text)).toEqual([
       'Astrolab',
+      '[\u00a041,15° N\u00a0]',
+      '[\u00a01:1 · A4\u00a0]',
       'Astrolábio',
       'Porto',
-      'Latitude 41,15° N',
-      'Para imprimir, montar e explorar o céu.',
+      'Para imprimir, montar',
+      'e explorar o céu.',
       expect.stringContaining('Laura Acuña'),
     ]);
   });
@@ -54,10 +56,10 @@ describe('the front cover', () => {
     expect(engraved).toContain('41,15°');
   });
 
-  it('is white paper: it fills nothing outside the astrolabe and the mark', async () => {
+  it('is white paper: it fills nothing outside the astrolabe, the mark and the fine dots', async () => {
     const page = buildPages(porto, await loadRetes()).cover;
     const filled = page.elements
-      .filter((e) => !(e.kind === 'group' && (e.name === 'model' || e.name === 'brand')))
+      .filter((e) => !(e.kind === 'group' && ['model', 'brand', 'grid'].includes(e.name)))
       .flatMap(flatten)
       .filter((e) => e.kind === 'path' && e.filled);
 
@@ -72,11 +74,14 @@ describe('the front cover', () => {
       const page = buildPages(municipality, retes, title).cover;
 
       const texts = words(page);
-      if (!texts.some((t) => t.text === title)) problems.push(`${title}: name split or missing`);
+      // Whole on one line, or on two for a long name.
+      const written = texts.map((t) => t.text).join(' ');
+      if (!written.includes(title)) problems.push(`${title}: name missing`);
       for (const { text, size, style } of texts.slice(0, -1)) {
-        if (textWidth(text, size, weightOf(style) === 600) > 176) {
+        if (textWidth(text, size, weightOf(style) === 600) > 180) {
           problems.push(`${title}: «${text}» is too wide`);
         }
+        if (title.includes(text) && size < 7) problems.push(`${title}: «${text}» is too small`);
       }
       // From the left and from the top of the paper.
       const drawn = model(page).flatMap(points);
