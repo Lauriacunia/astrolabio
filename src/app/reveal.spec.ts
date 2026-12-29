@@ -74,6 +74,18 @@ describe('Reveal', () => {
     expect(unobserve).toHaveBeenLastCalledWith(one);
   });
 
+  it('stops watching the elements that go away', async () => {
+    stubObserver();
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    expect(unobserve).not.toHaveBeenCalled();
+
+    fixture.destroy();
+
+    expect(unobserve.mock.calls.map(([element]) => element)).toEqual(observed);
+    expect(observed).toHaveLength(2);
+  });
+
   it('leaves everything in sight without an observer', async () => {
     const elements = await open();
 

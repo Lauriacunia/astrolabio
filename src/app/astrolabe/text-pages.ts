@@ -187,13 +187,13 @@ export function buildOverview(values: OverviewValues): TextPage {
     elements.push(segment([x - 3, middle], [x, middle], 'box'), disc(x, middle, 0.9));
   }
   const under = boxes.top + boxes.height;
+
+  const test = text(content.test, { width: width - 10, size: 3.2, lineHeight: 4.4 });
   elements.push(
+    rounded(left, INDEX_PAGE.test, width, test.height + 5, 'tint', { filled: true }),
     segment([116, under], [116, INDEX_PAGE.test], 'box'),
     disc(116, INDEX_PAGE.test, 0.9),
   );
-
-  const test = text(content.test, { width: width - 10, size: 3.2, lineHeight: 4.4 });
-  elements.push(rounded(left, INDEX_PAGE.test, width, test.height + 5, 'tint', { filled: true }));
   let y = draw(test, INDEX_PAGE.test + 2.5, left + 5) + 6.5;
 
   const { number, title, paper } = INDEX_PAGE.columns;

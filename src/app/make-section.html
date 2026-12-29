@@ -10,7 +10,8 @@
     <p class="sun">{{ warning }}</p>
 
     <h3>Materiais</h3>
-    <ul class="materials" appReveal>
+    <!-- The role is for Safari, which drops it from a list without markers. -->
+    <ul class="materials" role="list" appReveal>
       @for (material of materials; track material.name; let i = $index) {
         <li class="rise" [style.--delay]="i * 0.08 + 's'">
           <p>
@@ -69,7 +70,7 @@
 
     <h3>Nove passos</h3>
     <div class="path">
-      <ol>
+      <ol role="list">
         @for (step of path(); track step.title; let i = $index) {
           <li appReveal [style.--delay]="(i % 3) * 0.25 + 's'">
             <div class="art rise">

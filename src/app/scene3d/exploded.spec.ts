@@ -201,7 +201,7 @@ describe('exploded viewer', () => {
     run();
     viewer.separate();
 
-    // Half the time, 51 frames at 60 a second, is half the way: 115 mm for each step.
+    // Half the time, 51 frames at 60 a second, is half the way: 80 mm for each step.
     run(51);
     expect(viewer.content.layers.rule.position.z).toBeCloseTo(40, 6);
     const rest = run();
