@@ -11,6 +11,7 @@ import { LessonStore } from './lesson-store';
 export class LessonSteps {
   private readonly store = inject(LessonStore);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+  private readonly how = viewChild<ElementRef<HTMLElement>>('how');
 
   protected readonly lesson = this.store.lesson;
   protected readonly number = this.store.number;
@@ -24,5 +25,13 @@ export class LessonSteps {
   /** To the text of the step in hand, which a screen reader then reads. */
   focus(): void {
     this.heading()?.nativeElement.focus();
+  }
+
+  /** Opens the parts of the step in hand and takes the focus to them. */
+  showParts(): void {
+    const summary = this.how()?.nativeElement;
+    if (!summary) return;
+    summary.closest('details')!.open = true;
+    summary.focus();
   }
 }

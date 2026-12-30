@@ -49,3 +49,15 @@ button {
   padding-left: 1rem;
   border-left: 3px solid var(--color-violet-blue);
 }
+
+.meanwhile {
+  margin: -1rem 0 1.5rem;
+  text-align: center;
+
+  a {
+    display: inline-block;
+    padding-block: 0.625rem;
+    color: var(--color-violet-blue);
+    text-underline-offset: 0.25em;
+  }
+}

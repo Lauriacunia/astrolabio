@@ -116,7 +116,7 @@ describe('App', () => {
         'astrolábio',
       ]);
       expect(text(get('.hero .intro'))).toBe(
-        'Que horas são? Pergunta às estrelas. Um astrolábio é um mapa do céu que roda e te dá as horas, de dia e de noite. Imprime o teu.',
+        'Que horas são? Pergunta às estrelas. Um astrolábio é um mapa do céu que roda e te dá as horas, de dia e de noite. Imprime o teu, grátis.',
       );
       expect(text(get('.hero .country'))).toBe('Portugal');
       expect(page.querySelector('.hero app-hero-visual img')).not.toBeNull();
@@ -397,6 +397,40 @@ describe('App', () => {
       await click(button());
 
       expect(warning()).toBeNull();
+    });
+  });
+
+  describe('links between the pages', () => {
+    it('leads from the introduction to where the astrolabe is made, with the concelho', async () => {
+      await open('/?place=porto');
+      const link = get<HTMLAnchorElement>('.intro a');
+
+      expect(text(link)).toBe('Imprime o teu, grátis.');
+      expect(link.getAttribute('href')).toBe('?place=porto#create');
+      expect(get('#create').getAttribute('tabindex')).toBe('-1');
+    });
+
+    it('offers lesson 1 once the PDF is saved, outside the message', async () => {
+      await open('/?place=porto');
+      expect(page.querySelector('.meanwhile')).toBeNull();
+
+      await click(button());
+
+      const link = get<HTMLAnchorElement>('.meanwhile a');
+      expect(text(link)).toBe('Enquanto imprimes, conhece o teu astrolábio');
+      expect(link.getAttribute('href')).toBe('/aprender?place=porto&lesson=1');
+      expect(link.closest('[role="status"], [aria-live]')).toBeNull();
+      expect(status()).toBe(ready('porto'));
+    });
+
+    it('offers no lesson when the PDF failed', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      pdf.create.mockRejectedValue(new Error('offline'));
+      await open('/?place=porto');
+
+      await click(button());
+
+      expect(page.querySelector('.meanwhile')).toBeNull();
     });
   });
 

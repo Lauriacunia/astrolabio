@@ -446,3 +446,29 @@ The practice of lesson 1 allows 2° in questions 3 and 4, and only 90 for the ze
 | Two fields, wrong | Ainda não. Vê outra vez o campo «{campo}». · Ainda não. Vê outra vez os campos «{campo}» e «{campo}». | Todavía no. Revisa el campo «…». · Revisa los campos «…» y «…». | new |
 | Zodiac, one missing | Escolhe o signo. · Escreve o grau. | Elige el signo. · Escribe el grado. | new |
 | Zodiac, wrong sign (replaces the earlier sentence) | O signo não está certo. Vê outra vez a data e lê na mesma ponta da alidade. | El signo no es correcto. Mira otra vez la fecha y lee en la misma punta de la alidada. | first sentence new |
+
+## 14. «Aprende», batch 1 of the design review (2026-12-30)
+
+| Where | Text | Spanish | Note |
+| --- | --- | --- | --- |
+| Button beside «Frente / Verso» | Ampliar · Ver tudo | Ampliar · Ver todo | new |
+| Buttons beside each slider (names for screen readers) | {Aranha, Régua, Alidade, Data}: um pouco para trás · um pouco para a frente | {Araña, Regla, Alidada, Fecha}: un poco hacia atrás · un poco hacia delante | new |
+| What they show | − · + | − · + | |
+| Text alternative of the astrolabe, when magnified | Está ampliado. | Está ampliado. | new |
+| Legend of the back | Luz do Sol · Mira «Orifício» · Mira «Alvo» | Luz del Sol · Mira «Orificio» · Mira «Diana» | names of the sights of the method |
+| Fold before step 1 of lesson 3 | Quando medir? | ¿Cuándo medir? | the question of the paragraph, now its summary |
+| Last step of lesson 3, main button | Agora lá fora | Ahora fuera | the title of the section it leads to |
+
+## 15. Batch 2 of the design review (2026-12-30)
+
+| Where | Text | Spanish | Note |
+| --- | --- | --- | --- |
+| Link at the end of the introduction (was «Imprime o teu.») | Imprime o teu, grátis. | Imprime el tuyo, gratis. | |
+| Lesson 3, step 1 | É no verso que se mede. | Se mide en el dorso. | «Lá fora, faz assim:» is gone |
+| Fold of the six parts, and the button in «Agora lá fora» | Como se faz lá fora | Cómo se hace fuera | |
+| «Agora lá fora», link to the first page | Ainda não tens um? Cria o teu astrolábio grátis | ¿Todavía no tienes uno? Crea tu astrolabio gratis | the second sentence is the link and the title it leads to |
+| Under the message that the PDF is ready | Enquanto imprimes, conhece o teu astrolábio | Mientras imprimes, conoce tu astrolabio | |
+
+No share image yet: `docs/images/cover.png` is in English. One in Portuguese is needed, with its `alt`.
+
+**Share image** (`public/share.png`, 1200 × 630, drawn from the same model as the README cover): «Constrói um astrolábio para o teu concelho.» · «Imprime · Monta · Lê o céu». Spanish: Construye un astrolabio para tu municipio · Imprime · Monta · Lee el cielo. Text alternative: «Desenho de um astrolábio, com o nome Astrolab».

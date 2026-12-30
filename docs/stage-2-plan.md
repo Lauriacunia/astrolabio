@@ -118,6 +118,10 @@ Still not built: lessons 2, 4, 5 and 6, the choice of rete on screen, and the dr
 
 On 2026-12-30, the expert's corrections were applied to both lessons: texts, the hours not to measure on the nights the clocks change, 2° of tolerance in questions 3 and 4 of lesson 1, the zodiac lit with the calendar, and the light drawn where the sights stand. The first page and page 9 of the PDF now send the reader to «Aprende» instead of saying that a guide is coming.
 
+Batch 1 of the design review of «Aprende», 2026-12-30: the question, the step buttons and the readings sit in one panel beside the drawing (under it on a phone); the lesson title starts its section; what comes before a lesson is said in step 1 only, with «Quando medir?» folded; − and + beside each slider; «Ampliar» magnifies the drawing on the tip or scale being read; lesson 3 ends with a button to «Agora lá fora»; the back no longer shows the ring with a dot, which means the Sun's place on the front. Lessons 2 and 4 and the stars for tonight come next; the paused files are in `tmp/pausa/`.
+
+Batch 2, the same day: the six parts of lesson 3 are folded and can be opened from «Agora lá fora»; the step is `?step=` in the address, from 1, replacing the history entry; links lead from the introduction to the download, from «Agora lá fora» to the first page and, after a download, to lesson 1; on a phone the drawings of the parts are two to a row, the drawings of the steps are smaller and each reading is one line. Still to do: a share image (`og:image`) in Portuguese.
+
 For lesson 4 (stars): say that after midnight the date is the one on which the night began, in the alidade and in the table, also on the night the clocks change. It is left out of lesson 3 on purpose.
 
 For the expert: the practice example is always 11 August 2027 at 15:20 solar, so the hours to avoid that are shown for today can differ from the hour of the example. The sentences to check are marked «mine» in section 12 of `web-copy.md`.

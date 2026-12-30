@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { titlePlace } from './astrolabe/data/page-text';
 import type { Municipality } from './astrolabe/data/types';
@@ -25,7 +26,7 @@ interface Result {
 /** The list of municipalities, the download button and what they have to say. */
 @Component({
   selector: 'app-download-panel',
-  imports: [PlaceSelect, PlaceWarning],
+  imports: [PlaceSelect, PlaceWarning, RouterLink],
   templateUrl: './download-panel.html',
   styleUrl: './download-panel.scss',
 })
@@ -39,6 +40,7 @@ export class DownloadPanel {
   protected readonly municipalities = this.place.municipalities;
   private readonly all = this.place.all;
   protected readonly selected = this.place.selected;
+  protected readonly slug = this.place.slug;
 
   /** The download was asked for without a municipality. Choosing one clears the warning. */
   protected readonly missing = linkedSignal({ source: this.selected, computation: () => false });
@@ -63,6 +65,7 @@ export class DownloadPanel {
     const result = this.result();
     return result?.failed ? titlePlace(result.municipality, this.all()) : undefined;
   });
+  protected readonly done = computed(() => this.result()?.failed === false);
   protected readonly status = computed(() => {
     if (this.generating()) return 'O teu PDF está a ser criado. Espera um bocadinho.';
     if (this.tooSoon()) return 'Os concelhos ainda estão a carregar. Espera só um momento.';

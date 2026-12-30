@@ -53,6 +53,18 @@ ul {
   grid-column: 1 / -1;
 }
 
+/* A phone: two to a row, so that the page is shorter. */
+@media (width < 40rem) {
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  ul figure {
+    padding: 0.75rem;
+  }
+}
+
 /* Each drawing in a thin frame, as the boxes of the rest of the page. */
 figure {
   box-sizing: border-box;

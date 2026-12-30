@@ -1,5 +1,4 @@
 <div
-  #frame
   class="frame"
   role="img"
   [attr.aria-label]="label()"
@@ -8,106 +7,107 @@
   (pointercancel)="release($event)"
   (lostpointercapture)="release($event)"
 >
-  @if (side() === 'front') {
-    <img class="layer plate" [src]="layers().plate" alt="" draggable="false" />
-    <svg class="layer lit" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
-      <clipPath id="plate-edge"><circle [attr.r]="plateRadius" /></clipPath>
-      @if (circle(); as curve) {
-        <circle
-          class="curve"
-          clip-path="url(#plate-edge)"
-          [attr.cy]="curve.y"
-          [attr.r]="curve.radius"
-        />
-      }
-      @if (lit().has('horizon')) {
-        <circle
-          class="horizon"
-          clip-path="url(#plate-edge)"
-          [attr.cy]="horizon().y"
-          [attr.r]="horizon().radius"
-        />
-      }
-      @if (lit().has('curves')) {
-        @for (each of curves(); track $index) {
+  <div #view class="view" [class.zoomed]="at()" [style.--x]="at()?.x" [style.--y]="at()?.y">
+    @if (side() === 'front') {
+      <img class="layer plate" [src]="layers().plate" alt="" draggable="false" />
+      <svg class="layer lit" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
+        <clipPath id="plate-edge"><circle [attr.r]="plateRadius" /></clipPath>
+        @if (circle(); as curve) {
           <circle
-            class="every"
+            class="curve"
             clip-path="url(#plate-edge)"
-            [attr.cy]="each.y"
-            [attr.r]="each.radius"
+            [attr.cy]="curve.y"
+            [attr.r]="curve.radius"
           />
         }
-      }
-      @if (lit().has('zenith')) {
-        <circle class="dot" [attr.cy]="zenithY()" r="2" />
-        <circle class="ring" [attr.cy]="zenithY()" r="6" />
-      }
-      @if (lit().has('noon')) {
-        @for (radius of tropics; track $index) {
-          <circle class="every" [attr.r]="radius" />
-          <circle class="dot" [attr.cy]="-radius" r="2.4" />
+        @if (lit().has('horizon')) {
+          <circle
+            class="horizon"
+            clip-path="url(#plate-edge)"
+            [attr.cy]="horizon().y"
+            [attr.r]="horizon().radius"
+          />
         }
-        <path class="meridian" [attr.d]="'M0 0V' + -plateRadius" />
-      }
-      @if (lit().has('hours')) {
-        <circle class="band" r="90" />
-      }
-    </svg>
-    @if (!plateOnly()) {
-      <div class="hit disc" (pointerdown)="grab($event, 'rete')"></div>
-      <img
-        class="layer turning rete"
-        [src]="layers().rete"
-        [style.rotate]="reteTurn()"
-        alt=""
-        draggable="false"
-      />
-      <img
-        class="layer turning rule"
-        [src]="layers().rule"
-        [style.rotate]="ruleTurn()"
-        alt=""
-        draggable="false"
-      />
-      <div class="layer turning" [style.rotate]="ruleTurn()">
-        <div class="hit bar" (pointerdown)="grab($event, 'rule')"></div>
-      </div>
-      @if (marker(); as at) {
-        <div class="layer turning marker" [style.rotate]="reteTurn()">
-          <span class="sun" [style.left.%]="at.x" [style.top.%]="at.y"></span>
+        @if (lit().has('curves')) {
+          @for (each of curves(); track $index) {
+            <circle
+              class="every"
+              clip-path="url(#plate-edge)"
+              [attr.cy]="each.y"
+              [attr.r]="each.radius"
+            />
+          }
+        }
+        @if (lit().has('zenith')) {
+          <circle class="dot" [attr.cy]="zenithY()" r="2" />
+          <circle class="ring" [attr.cy]="zenithY()" r="6" />
+        }
+        @if (lit().has('noon')) {
+          @for (radius of tropics; track $index) {
+            <circle class="every" [attr.r]="radius" />
+            <circle class="dot" [attr.cy]="-radius" r="2.4" />
+          }
+          <path class="meridian" [attr.d]="'M0 0V' + -plateRadius" />
+        }
+        @if (lit().has('hours')) {
+          <circle class="band" r="90" />
+        }
+      </svg>
+      @if (!plateOnly()) {
+        <div class="hit disc" (pointerdown)="grab($event, 'rete')"></div>
+        <img
+          class="layer turning rete"
+          [src]="layers().rete"
+          [style.rotate]="reteTurn()"
+          alt=""
+          draggable="false"
+        />
+        <img
+          class="layer turning rule"
+          [src]="layers().rule"
+          [style.rotate]="ruleTurn()"
+          alt=""
+          draggable="false"
+        />
+        <div class="layer turning" [style.rotate]="ruleTurn()">
+          <div class="hit bar" (pointerdown)="grab($event, 'rule')"></div>
         </div>
+        @if (marker(); as at) {
+          <div class="layer turning marker" [style.rotate]="reteTurn()">
+            <span class="sun" [style.left.%]="at.x" [style.top.%]="at.y"></span>
+          </div>
+        }
+      }
+    } @else {
+      <img class="layer back" [src]="layers().back" alt="" draggable="false" />
+      @if (lit().has('calendar')) {
+        <svg class="layer lit" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
+          <circle class="band" r="68" />
+          <circle class="band" r="79.5" />
+        </svg>
+      }
+      <div class="hit disc" (pointerdown)="grab($event, 'alidade')"></div>
+      <img
+        class="layer turning alidade"
+        [src]="layers().alidade"
+        [style.rotate]="alidadeTurn()"
+        alt=""
+        draggable="false"
+      />
+      <div class="layer turning" [style.rotate]="alidadeTurn()">
+        <div class="hit bar" (pointerdown)="grab($event, 'alidade')"></div>
+      </div>
+      <!-- Light and what it falls on. There is never an eye behind the alidade. -->
+      @if (raysTurn() !== undefined) {
+        <svg class="layer rays" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
+          <g [attr.transform]="'rotate(' + raysTurn() + ')'">
+            <path class="side-ray" d="M112 -2H86M112 12H86" />
+            <path class="ray" d="M106 5H-60" />
+            <circle class="light" cx="-60" cy="5" r="3" />
+            <circle class="halo" cx="60" cy="5" r="5" />
+          </g>
+        </svg>
       }
     }
-  } @else {
-    <img class="layer back" [src]="layers().back" alt="" draggable="false" />
-    @if (lit().has('calendar')) {
-      <svg class="layer lit" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
-        <circle class="band" r="68" />
-        <circle class="band" r="79.5" />
-      </svg>
-    }
-    <div class="hit disc" (pointerdown)="grab($event, 'alidade')"></div>
-    <img
-      class="layer turning alidade"
-      [src]="layers().alidade"
-      [style.rotate]="alidadeTurn()"
-      alt=""
-      draggable="false"
-    />
-    <div class="layer turning" [style.rotate]="alidadeTurn()">
-      <div class="hit bar" (pointerdown)="grab($event, 'alidade')"></div>
-    </div>
-    <!-- Light and what it falls on. There is never an eye behind the alidade. -->
-    @if (raysTurn() !== undefined) {
-      <svg class="layer rays" [attr.viewBox]="viewBox" aria-hidden="true" focusable="false">
-        <g [attr.transform]="'rotate(' + raysTurn() + ')'">
-          <path class="side-ray" d="M112 -2H86M112 12H86" />
-          <path class="ray" d="M106 5H-60" />
-          <circle class="light" cx="-60" cy="5" r="3" />
-          <circle class="halo" cx="60" cy="5" r="5" />
-          <circle class="light" cx="60" cy="5" r="2.2" />
-        </g>
-      </svg>
-    }
-  }
+  </div>
 </div>

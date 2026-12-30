@@ -73,15 +73,20 @@ export class AstrolabeControls {
     return `${formatDate(this.state.date())}, Sol em ${SIGN_NAMES[sign]} ${degree}°`;
   });
 
-  protected turnRete(value: string): void {
-    this.state.turn('rete', reteTurnFor(sunOfDay(this.state.day()), Number(value) * DEGREE));
+  protected turnRete(degrees: number): void {
+    this.state.turn('rete', reteTurnFor(sunOfDay(this.state.day()), degrees * DEGREE));
   }
 
-  protected turnRule(value: string): void {
-    this.state.turn('rule', ruleTurnFor(Number(value) / 60));
+  protected turnRule(minutes: number): void {
+    this.state.turn('rule', ruleTurnFor(minutes / 60));
   }
 
-  protected turnAlidade(value: string): void {
-    this.state.turn('alidade', Number(value) * DEGREE);
+  protected turnAlidade(degrees: number): void {
+    this.state.turn('alidade', degrees * DEGREE);
+  }
+
+  /** The date stops at the ends of the year, as its slider does. */
+  protected moveDay(by: number): void {
+    this.state.setDay(Math.min(364, Math.max(0, this.state.day() + by)));
   }
 }

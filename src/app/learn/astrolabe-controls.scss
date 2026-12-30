@@ -3,10 +3,45 @@
 }
 
 /* Two radio buttons drawn as one control. */
+.view-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.zoom,
+.less,
+.more {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-violet-blue);
+  background: #fff;
+  color: var(--color-violet-blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zoom {
+  min-width: 7rem;
+  padding: 0 1rem;
+  border-radius: 2rem;
+}
+
+.less,
+.more {
+  width: 2.75rem;
+  border-radius: 0.5rem;
+  font-size: 1.25rem;
+}
+
 .sides {
   display: flex;
   width: fit-content;
-  margin: 0 auto 0.75rem;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--color-violet-blue);
   border-radius: 2rem;
@@ -47,13 +82,35 @@
   }
 }
 
+/* The name above on a phone, and beside on a wider screen. */
 .slider {
   display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  grid-template-areas: 'name name name' 'less input more';
   align-items: center;
+  column-gap: 0.5rem;
+  margin-bottom: 0.25rem;
   font-weight: 600;
 
+  label {
+    grid-area: name;
+  }
+
+  .less {
+    grid-area: less;
+  }
+
+  .more {
+    grid-area: more;
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: 4.5rem 2.75rem minmax(0, 1fr) 2.75rem;
+    grid-template-areas: 'name less input more';
+  }
+
   input {
+    grid-area: input;
     width: 100%;
     height: 2.75rem;
     margin: 0;

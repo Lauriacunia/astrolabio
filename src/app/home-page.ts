@@ -35,6 +35,11 @@ export class HomePage {
     () => this.place.selected() ?? this.place.all().find(({ slug }) => slug === EXAMPLE),
   );
   protected readonly example = computed(() => !this.place.selected());
+  /** A plain link, as the router would ignore a second visit. It keeps `?place=`. */
+  protected readonly create = computed(() => {
+    const slug = this.place.slug();
+    return slug ? `?place=${slug}#create` : '#create';
+  });
 
   private readonly drawing = resource({
     params: () => this.shown(),

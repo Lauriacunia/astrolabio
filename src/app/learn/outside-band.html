@@ -1,17 +1,24 @@
 <section aria-labelledby="outside">
   <div>
-    <h2 class="display" id="outside">Agora lá fora</h2>
+    <h2 class="display" id="outside" tabindex="-1">Agora lá fora</h2>
     @if (lesson() === 3) {
       <p>
         Leva o teu astrolábio de papel para um sítio com sol e repete os cinco passos. Depois,
         compara com o relógio.
       </p>
+      <button type="button" (click)="how.emit()">Como se faz lá fora</button>
     } @else {
       <p>
         Pega no teu astrolábio de papel e procura nele o que viste aqui: o horizonte, o zénite, o
         anel das horas e o calendário.
       </p>
     }
+    <p class="soft">
+      Ainda não tens um?
+      <a routerLink="/" [queryParams]="{ place: municipality()?.slug ?? null }" fragment="create">
+        Cria o teu astrolábio grátis
+      </a>
+    </p>
   </div>
 
   <div class="with">

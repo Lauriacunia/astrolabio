@@ -671,10 +671,99 @@ describe('LearnPage', () => {
     });
   });
 
+  describe('step in the address', () => {
+    it('is written from 1, replacing the entry, and kept with another concelho', async () => {
+      await open('/aprender?lesson=3&place=faro');
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigate');
+
+      await click(button('Passo seguinte'));
+      expect(url()).toBe('/aprender?lesson=3&place=faro&step=2');
+      expect(navigate.mock.lastCall![1]).toMatchObject({ replaceUrl: true, scroll: 'manual' });
+
+      await choose('porto');
+      expect(url()).toBe('/aprender?lesson=3&place=porto&step=2');
+      expect(counter()).toBe('Lição 3 · passo 2 de 5');
+    });
+
+    it('opens the step of the address, without taking the focus', async () => {
+      await open('/aprender?lesson=3&step=4');
+
+      expect(counter()).toBe('Lição 3 · passo 4 de 5');
+      expect(document.activeElement).toBe(document.body);
+      expect(get('app-lesson-path a[href*="lesson=3"]').getAttribute('href')).toContain('step=4');
+    });
+
+    for (const step of ['0', '6', '-1', '2.5', 'two', '']) {
+      it(`starts at step 1 with «step=${step}»`, async () => {
+        await open(`/aprender?lesson=3&step=${step}`);
+
+        expect(counter()).toBe('Lição 3 · passo 1 de 5');
+      });
+    }
+
+    it('starts another lesson at 1, and comes back to the step with «back»', async () => {
+      await open('/aprender?lesson=3&step=3');
+      const router = TestBed.inject(Router);
+      router.setUpLocationChangeListener();
+
+      await click(get('app-lesson-path a[href*="lesson=1"]'));
+      expect(url()).toBe('/aprender?lesson=1');
+      expect(counter()).toBe('Lição 1 · passo 1 de 6');
+
+      TestBed.inject(Location).back();
+      await settle();
+      await settle();
+      expect(counter()).toBe('Lição 3 · passo 3 de 5');
+    });
+  });
+
+  describe('the six parts outdoors', () => {
+    const details = () => get<HTMLDetailsElement>('.detail details');
+
+    it('are folded in step 1 of lesson 3, after the warning about the Sun', async () => {
+      await open('/aprender?lesson=3');
+
+      expect(details().open).toBe(false);
+      expect(text(details().querySelector('summary')!)).toBe('Como se faz lá fora');
+      expect(details().querySelectorAll('li')).toHaveLength(6);
+      expect(text(get('.detail > p'))).toBe('É no verso que se mede.');
+      expect(
+        get('.instruction .sun-warning').compareDocumentPosition(details()) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('are opened from the work outdoors, on step 1, and only written once', async () => {
+      await open('/aprender?lesson=3&step=4');
+
+      await click(button('Como se faz lá fora'));
+
+      expect(counter()).toBe('Lição 3 · passo 1 de 5');
+      expect(details().open).toBe(true);
+      expect(document.activeElement).toBe(details().querySelector('summary'));
+      expect(page.querySelectorAll('.parts')).toHaveLength(1);
+    });
+  });
+
+  describe('to the first page', () => {
+    it('leads to where the astrolabe is made, with the concelho, and focuses it', async () => {
+      await open('/aprender?place=faro');
+      const link = get<HTMLAnchorElement>('app-outside-band a');
+      expect(text(link)).toBe('Cria o teu astrolábio grátis');
+      expect(link.getAttribute('href')).toBe('/?place=faro#create');
+
+      await click(link);
+
+      expect(url()).toBe('/?place=faro#create');
+      expect(document.activeElement).toBe(get('#create'));
+    });
+  });
+
   describe('dragging', () => {
     /** A frame of 192 by 222 pixels, one for each millimetre, so that the pin is at (96, 126). */
     function measure(): void {
-      vi.spyOn(get('app-astrolabe-stage .frame'), 'getBoundingClientRect').mockReturnValue(
+      vi.spyOn(get('app-astrolabe-stage .view'), 'getBoundingClientRect').mockReturnValue(
         new DOMRect(0, 0, 192, 222),
       );
     }
@@ -782,6 +871,193 @@ describe('LearnPage', () => {
       await moved();
 
       expect(rule()).toBe(12 * 60);
+    });
+  });
+
+  describe('layout of a lesson', () => {
+    it('has the question, the buttons and the readings in one panel after the drawing', async () => {
+      await open('/aprender?lesson=3');
+
+      const order = [
+        ...page.querySelectorAll(
+          '.board > .instruction, .board > .instrument, .board > .controls, .board > .panel',
+        ),
+      ].map((each) => each.className.split(' ')[0]);
+      expect(order).toEqual(['instruction', 'instrument', 'controls', 'panel']);
+      expect([...get('.panel').children].map((each) => each.className || each.localName)).toEqual([
+        'app-practice-box',
+        'next',
+        'reading',
+      ]);
+    });
+
+    it('starts the side title at the top of the section', async () => {
+      await open();
+
+      expect(get('.sheet > .side').classList).toContain('start');
+    });
+
+    it('goes to the start of the lesson when another is chosen', async () => {
+      await open();
+      const scroll = vi.fn();
+      get('section.sheet').scrollIntoView = scroll;
+
+      await click(get('app-lesson-path a[href*="lesson=3"]'));
+
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      expect(document.activeElement).toBe(get('#lesson-title'));
+    });
+
+    it('says what comes before the lesson in step 1 only, with the hours folded', async () => {
+      await open('/aprender?lesson=3');
+
+      const hours = get<HTMLDetailsElement>('.before details');
+      expect(hours.open).toBe(false);
+      expect(text(hours.querySelector('summary')!)).toBe('Quando medir?');
+      expect(text(hours)).toContain('De novembro a janeiro, deixa duas horas e meia.');
+      const card = [...page.querySelectorAll('.before > p')].map(text).join(' ');
+      expect(card).toContain('Tens a aranha de cartolina?');
+
+      await step(2);
+      expect(page.querySelector('.before')).toBeNull();
+      expect(text(get('.instruction .sun-warning'))).toContain(SUN_WARNING);
+    });
+
+    it('gives the hint of the current step only', async () => {
+      await open('/aprender?lesson=3');
+      await step(2);
+
+      expect(texts('app-lesson-steps .short')).toEqual([
+        'No verso, põe a alidade na data de hoje.',
+      ]);
+    });
+
+    it('has no button of the steps while the list of concelhos loads', async () => {
+      await TestBed.inject(Router).navigateByUrl('/aprender');
+      fixture = TestBed.createComponent(App);
+      page = fixture.nativeElement;
+      TestBed.tick();
+
+      expect(page.querySelector('app-lesson-steps ol')).toBeNull();
+      expect(page.querySelector('.next .primary')).toBeNull();
+    });
+
+    it('leads from the last step of lesson 3 to the work outdoors', async () => {
+      await open('/aprender?lesson=3&place=faro');
+      await step(5);
+
+      const link = get<HTMLAnchorElement>('.next a.primary');
+      expect(text(link)).toBe('Agora lá fora');
+      expect(link.getAttribute('href')).toBe('/aprender?place=faro&lesson=3&step=5#outside');
+      expect(get('#outside').getAttribute('tabindex')).toBe('-1');
+
+      await click(link);
+      expect(url()).toBe('/aprender?place=faro&lesson=3&step=5#outside');
+      expect(text(get('.detail .count'))).toBe('Lição 3 · passo 5 de 5');
+    });
+
+    it('names the two sights in the legend, and keeps the dot for the Sun and the light', async () => {
+      await open('/aprender?lesson=3');
+
+      expect(texts('.legend .key')).toEqual(['Luz do Sol', 'Mira «Orifício»', 'Mira «Alvo»']);
+      // The ring of the hole has nothing in it: the ring with a dot is the Sun's place.
+      expect(page.querySelectorAll('.rays circle.light')).toHaveLength(1);
+      expect(get('.rays .halo').getAttribute('cx')).toBe('60');
+    });
+  });
+
+  describe('buttons beside the sliders', () => {
+    const press = (name: string) => click(get(`button[aria-label="${name}"]`));
+
+    it('moves the rule by one minute, both ways', async () => {
+      await open('/aprender?lesson=3');
+      await step(5);
+      const before = Number(slider('rule').value);
+
+      await press('Régua: um pouco para a frente');
+      expect(Number(slider('rule').value)).toBe(before + 1);
+      await press('Régua: um pouco para trás');
+      await press('Régua: um pouco para trás');
+      expect(Number(slider('rule').value)).toBe(before - 1);
+    });
+
+    it('moves the rete by half a degree', async () => {
+      await open('/aprender?lesson=3');
+      await step(3);
+      await slide('rete', 20);
+      const before = Number(slider('rete').value);
+
+      await press('Aranha: um pouco para a frente');
+
+      expect(Number(slider('rete').value) - before).toBeCloseTo(0.5, 6);
+    });
+
+    it('moves the alidade by half a degree and the date by a day', async () => {
+      await open('/aprender?lesson=3');
+
+      await press('Alidade: um pouco para trás');
+      expect(slider('alidade').value).toBe('359.5');
+      await press('Alidade: um pouco para a frente');
+      expect(slider('alidade').value).toBe('0');
+
+      const day = Number(slider('day').value);
+      await press('Data: um pouco para a frente');
+      expect(Number(slider('day').value)).toBe(day + 1);
+    });
+  });
+
+  describe('magnifying', () => {
+    const view = () => get('app-astrolabe-stage .view');
+    const zoomButton = () => get<HTMLButtonElement>('button.zoom');
+
+    it('magnifies on the tip that is read, and shows all again', async () => {
+      await open('/aprender?lesson=3');
+      expect(text(zoomButton())).toBe('Ampliar');
+
+      await click(zoomButton());
+      expect(view().classList).toContain('zoomed');
+      expect(text(zoomButton())).toBe('Ver tudo');
+      const before = view().style.getPropertyValue('--y');
+
+      // The view follows the tip as the alidade turns.
+      await slide('alidade', 60);
+      expect(view().style.getPropertyValue('--y')).not.toBe(before);
+
+      await click(zoomButton());
+      expect(view().classList).not.toContain('zoomed');
+    });
+
+    it('turns by the right angle when magnified, and holds the view while dragging', async () => {
+      await open('/aprender?lesson=3');
+      await step(4);
+      await click(zoomButton());
+      // Twice the size, moved: the pin is at (-8, 152).
+      vi.spyOn(view(), 'getBoundingClientRect').mockReturnValue(new DOMRect(-200, -100, 384, 444));
+      await slide('rule', 12 * 60);
+      const held = view().style.getPropertyValue('--x');
+      const bar = get('.hit.bar');
+      const pointer = (type: string, clientX: number, clientY: number) =>
+        bar.dispatchEvent(
+          new PointerEvent(type, {
+            bubbles: true,
+            button: 0,
+            clientX,
+            clientY,
+            pointerId: 7,
+            isPrimary: true,
+          }),
+        );
+
+      pointer('pointerdown', 92, 152);
+      pointer('pointermove', -8, 52);
+      await fixture.whenStable();
+
+      expect(slider('rule').value).toBe(String(6 * 60));
+      expect(view().style.getPropertyValue('--x')).toBe(held);
+
+      pointer('pointerup', -8, 52);
+      await fixture.whenStable();
+      expect(view().style.getPropertyValue('--x')).not.toBe(held);
     });
   });
 });

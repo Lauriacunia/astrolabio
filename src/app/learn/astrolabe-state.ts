@@ -58,6 +58,8 @@ export class AstrolabeState {
   readonly live = this.liveState.asReadonly();
 
   readonly side = linkedSignal<Side>(() => this.scene().side);
+  /** Whether the drawing is magnified. Each step starts showing all of it. */
+  readonly zoomed = linkedSignal({ source: this.scene, computation: () => false });
   private readonly dayState = linkedSignal(() => this.scene().day);
   readonly day = this.dayState.asReadonly();
   readonly date = computed(() => calendarDay(this.day()));

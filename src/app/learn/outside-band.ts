@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type { Municipality } from '../astrolabe/data/types';
 import { formatTime } from '../astrolabe/time-table';
@@ -9,7 +10,7 @@ import type { LessonNumber } from './lessons';
 /** What to do with the paper astrolabe, under the open sky. */
 @Component({
   selector: 'app-outside-band',
-  imports: [PlaceWarning],
+  imports: [PlaceWarning, RouterLink],
   templateUrl: './outside-band.html',
   styleUrl: './outside-band.scss',
 })
@@ -22,6 +23,8 @@ export class OutsideBand {
 
   /** «Escolher o concelho» was asked for. */
   readonly choose = output();
+  /** «Como se faz lá fora» was asked for. */
+  readonly how = output();
 
   protected readonly hours = computed(() => {
     const municipality = this.municipality();

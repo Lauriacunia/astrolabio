@@ -10,7 +10,9 @@
           <span class="number" aria-hidden="true">{{ i + 1 }}</span>
           <span class="name">
             <strong>{{ each.title }}</strong>
-            <span class="short">{{ each.short }}</span>
+            @if (i === index()) {
+              <span class="short">{{ each.short }}</span>
+            }
           </span>
         </button>
       </li>
@@ -29,13 +31,16 @@
         <p>{{ paragraph }}</p>
       }
       @if (now.parts; as parts) {
-        <ol class="parts">
-          @for (part of parts; track part.title) {
-            <li>
-              <strong>{{ part.title }}</strong> {{ part.text }}
-            </li>
-          }
-        </ol>
+        <details>
+          <summary #how>Como se faz lá fora</summary>
+          <ol class="parts">
+            @for (part of parts; track part.title) {
+              <li>
+                <strong>{{ part.title }}</strong> {{ part.text }}
+              </li>
+            }
+          </ol>
+        </details>
       }
     </div>
   }

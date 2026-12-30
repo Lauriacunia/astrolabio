@@ -16,7 +16,12 @@ import { LESSONS } from './lessons';
             @if (lesson.ready) {
               <a
                 routerLink="/aprender"
-                [queryParams]="{ place: place(), lesson: lesson.number }"
+                [queryParams]="{
+                  place: place(),
+                  lesson: lesson.number,
+                  step:
+                    lesson.number === store.number() && store.index() ? store.index() + 1 : null,
+                }"
                 scroll="manual"
                 [attr.aria-current]="lesson.number === store.number() ? 'page' : null"
               >

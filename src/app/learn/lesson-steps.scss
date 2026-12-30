@@ -87,6 +87,13 @@ p {
   margin: 0 0 0.75rem;
 }
 
+summary {
+  padding-block: 0.625rem;
+  color: var(--color-violet-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .parts {
   margin: 0 0 0.75rem;
   padding-left: 1.25rem;

@@ -24,7 +24,7 @@
   align-self: center;
 }
 
-.example {
+p.example {
   margin-top: 0.75rem;
   color: var(--color-muted-ink);
 }
@@ -37,7 +37,7 @@ p.chosen {
 .board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'instruction' 'instrument' 'controls' 'reading' 'next';
+  grid-template-areas: 'instruction' 'instrument' 'controls' 'panel';
   gap: 2rem;
   align-content: start;
 }
@@ -99,6 +99,17 @@ p.chosen {
   background: var(--color-violet-blue);
 }
 
+.key.hole::before {
+  box-sizing: border-box;
+  border: 2px solid var(--color-violet-blue);
+  border-radius: 50%;
+}
+
+.key.target::before {
+  border-radius: 50%;
+  background: var(--color-violet-blue);
+}
+
 .key.rays::before {
   height: 0;
   vertical-align: 0.3em;
@@ -147,12 +158,15 @@ p.chosen {
   }
 }
 
-.reading {
-  grid-area: reading;
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
 }
 
 .next {
-  grid-area: next;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -196,29 +210,26 @@ p.chosen {
   }
 }
 
-/* The astrolabe and what it reads, side by side. */
+/* The astrolabe, and beside it the question and what it reads. */
 @media (min-width: 48rem) {
   .board {
-    grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
-    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       'instruction instruction'
-      'instrument reading'
-      'controls reading'
-      'controls next'
-      '. next';
+      'instrument panel'
+      'controls panel';
     align-items: start;
   }
 }
 
 @media (min-width: 80rem) {
   .board {
-    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr) minmax(12rem, 0.9fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr) minmax(15rem, 1fr);
+    grid-template-rows: auto 1fr;
     grid-template-areas:
-      'instruction instrument reading'
-      'instruction controls reading'
-      'instruction controls next';
+      'instruction instrument panel'
+      'instruction controls panel';
   }
 }
 

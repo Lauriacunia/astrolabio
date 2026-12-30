@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
 
 import { CAPRICORN_RADIUS, DEGREE, OBLIQUITY, toDegrees } from '../astrolabe/constants';
 import {
@@ -60,11 +60,20 @@ export class AstrolabeStage {
   /** Without the rete and the rule. */
   readonly plateOnly = input(false);
   readonly lights = input<readonly Light[]>([]);
+  /** The point, in fractions of the frame, to magnify the drawing on. */
+  readonly zoom = input<{ x: number; y: number }>();
 
   readonly turned = output<{ part: Part; turn: number }>();
 
-  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
+  /** What is turned, which is larger than the frame when magnified. */
+  private readonly view = viewChild.required<ElementRef<HTMLElement>>('view');
   private drag?: Drag;
+  /** While a part is dragged, the view stays still under the finger. */
+  private readonly held = signal<{ x: number; y: number } | undefined>(undefined);
+  protected readonly at = computed(() => {
+    const at = this.zoom() && (this.held() ?? this.zoom());
+    return at && { x: `${at.x * 100}%`, y: `${at.y * 100}%` };
+  });
 
   protected readonly viewBox = `${-PIN.x} ${-PIN.y} ${DISC.width} ${DISC.height}`;
   protected readonly plateRadius = CAPRICORN_RADIUS;
@@ -128,10 +137,11 @@ export class AstrolabeStage {
       turn: this[part](),
       moving: false,
     };
+    this.held.set(this.zoom());
   }
 
   protected landed(event: PointerEvent): void {
-    if (event.pointerId !== this.drag?.pointer) this.drag = undefined;
+    if (event.pointerId !== this.drag?.pointer) this.letGo();
   }
 
   protected move(event: PointerEvent): void {
@@ -145,12 +155,17 @@ export class AstrolabeStage {
   }
 
   protected release(event: PointerEvent): void {
-    if (this.drag?.pointer === event.pointerId) this.drag = undefined;
+    if (this.drag?.pointer === event.pointerId) this.letGo();
+  }
+
+  private letGo(): void {
+    this.drag = undefined;
+    this.held.set(undefined);
   }
 
   /** The direction of the pointer from the pin, anticlockwise. */
   private angleOf({ clientX, clientY }: PointerEvent): number {
-    const { left, top, width, height } = this.frame().nativeElement.getBoundingClientRect();
+    const { left, top, width, height } = this.view().nativeElement.getBoundingClientRect();
     return Math.atan2(top + (height * PIN.y) / DISC.height - clientY, clientX - (left + width / 2));
   }
 }

@@ -354,7 +354,7 @@ function sunLesson(municipality: Municipality): Lesson {
       {
         title: 'Mede a altura do Sol',
         short: 'Pela sombra, sem olhares para o Sol.',
-        text: ['É no verso que se mede. Lá fora, faz assim:'],
+        text: ['É no verso que se mede.'],
         parts: [
           {
             title: 'Pendura-o.',

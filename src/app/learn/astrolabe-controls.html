@@ -1,22 +1,35 @@
-<fieldset class="sides">
-  <legend class="visually-hidden">Lado do astrolábio</legend>
-  @for (option of sides; track option.value) {
-    <label>
-      <input
-        type="radio"
-        name="side"
-        [value]="option.value"
-        [checked]="state.side() === option.value"
-        (change)="state.side.set(option.value)"
-      />
-      <span>{{ option.name }}</span>
-    </label>
-  }
-</fieldset>
+<div class="view-choice">
+  <fieldset class="sides">
+    <legend class="visually-hidden">Lado do astrolábio</legend>
+    @for (option of sides; track option.value) {
+      <label>
+        <input
+          type="radio"
+          name="side"
+          [value]="option.value"
+          [checked]="state.side() === option.value"
+          (change)="state.side.set(option.value)"
+        />
+        <span>{{ option.name }}</span>
+      </label>
+    }
+  </fieldset>
+  <button type="button" class="zoom" (click)="state.zoomed.set(!state.zoomed())">
+    {{ state.zoomed() ? 'Ver tudo' : 'Ampliar' }}
+  </button>
+</div>
 
 @if (state.side() === 'front' && !state.plateOnly()) {
   <div class="slider">
     <label for="rete">Aranha</label>
+    <button
+      type="button"
+      class="less"
+      aria-label="Aranha: um pouco para trás"
+      (click)="turnRete(reteValue() - 0.5)"
+    >
+      −
+    </button>
     <input
       #rete
       id="rete"
@@ -26,11 +39,27 @@
       step="0.25"
       [value]="reteValue()"
       [attr.aria-valuetext]="reteText()"
-      (input)="turnRete(rete.value)"
+      (input)="turnRete(+rete.value)"
     />
+    <button
+      type="button"
+      class="more"
+      aria-label="Aranha: um pouco para a frente"
+      (click)="turnRete(reteValue() + 0.5)"
+    >
+      +
+    </button>
   </div>
   <div class="slider">
     <label for="rule">Régua</label>
+    <button
+      type="button"
+      class="less"
+      aria-label="Régua: um pouco para trás"
+      (click)="turnRule(ruleValue() - 1)"
+    >
+      −
+    </button>
     <input
       #rule
       id="rule"
@@ -40,12 +69,28 @@
       step="1"
       [value]="ruleValue()"
       [attr.aria-valuetext]="ruleText()"
-      (input)="turnRule(rule.value)"
+      (input)="turnRule(+rule.value)"
     />
+    <button
+      type="button"
+      class="more"
+      aria-label="Régua: um pouco para a frente"
+      (click)="turnRule(ruleValue() + 1)"
+    >
+      +
+    </button>
   </div>
 } @else if (state.side() === 'back') {
   <div class="slider">
     <label for="alidade">Alidade</label>
+    <button
+      type="button"
+      class="less"
+      aria-label="Alidade: um pouco para trás"
+      (click)="turnAlidade(alidadeValue() - 0.5)"
+    >
+      −
+    </button>
     <input
       #alidade
       id="alidade"
@@ -55,11 +100,22 @@
       step="0.5"
       [value]="alidadeValue()"
       [attr.aria-valuetext]="alidadeText()"
-      (input)="turnAlidade(alidade.value)"
+      (input)="turnAlidade(+alidade.value)"
     />
+    <button
+      type="button"
+      class="more"
+      aria-label="Alidade: um pouco para a frente"
+      (click)="turnAlidade(alidadeValue() + 0.5)"
+    >
+      +
+    </button>
   </div>
   <div class="slider">
     <label for="day">Data</label>
+    <button type="button" class="less" aria-label="Data: um pouco para trás" (click)="moveDay(-1)">
+      −
+    </button>
     <input
       #day
       id="day"
@@ -71,5 +127,13 @@
       [attr.aria-valuetext]="dayText()"
       (input)="state.setDay(+day.value)"
     />
+    <button
+      type="button"
+      class="more"
+      aria-label="Data: um pouco para a frente"
+      (click)="moveDay(1)"
+    >
+      +
+    </button>
   </div>
 }

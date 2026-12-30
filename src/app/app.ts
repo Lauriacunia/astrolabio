@@ -57,7 +57,8 @@ export class App {
   constructor() {
     const injector = inject(Injector);
     let shown = this.router.navigated ? pathOf(this.router.url) : undefined;
-    // On moving to another page, the focus goes to its title, which a screen reader then says.
+    // On moving to another page, the focus goes to its title, or to the heading linked to, which a
+    // screen reader then says.
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -67,10 +68,17 @@ export class App {
         const before = shown;
         shown = pathOf(urlAfterRedirects);
         if (before === undefined || before === shown) return;
-        afterNextRender(
-          () => this.main().nativeElement.querySelector('h1')?.focus({ preventScroll: true }),
-          { injector },
-        );
+        const { fragment } = this.router.parseUrl(urlAfterRedirects);
+        afterNextRender(() => this.titleOf(fragment)?.focus({ preventScroll: true }), { injector });
       });
+  }
+
+  /** The heading that the address points to, or else the title of the page. */
+  private titleOf(fragment: string | null): HTMLElement | null {
+    const headings = [...this.main().nativeElement.querySelectorAll<HTMLElement>('[tabindex]')];
+    return (
+      headings.find(({ id }) => id === fragment) ??
+      this.main().nativeElement.querySelector<HTMLElement>('h1')
+    );
   }
 }

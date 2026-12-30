@@ -15,8 +15,9 @@ import { SIGN_NAMES } from '../astrolabe/data/names';
 import { CARD_RETE_SUN_LIMIT } from '../astrolabe/data/page-text';
 import { formatLatitude } from '../astrolabe/format';
 import { sunOfDay } from '../astrolabe/readings';
+import { retePoint } from '../astrolabe/projection';
 import { formatTime } from '../astrolabe/time-table';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { PlaceSelect } from '../place-select';
 import { PlaceStore } from '../place-store';
@@ -34,6 +35,7 @@ import { OutsideBand } from './outside-band';
 import { PracticeBox } from './practice-box';
 import { formatDate, formatDegrees } from './reading-format';
 import { ReadingsChain, type Reading } from './readings-chain';
+import { zoomFocus } from './zoom';
 
 const LIT: Readonly<Record<Light, string>> = {
   horizon: 'o horizonte',
@@ -67,6 +69,8 @@ export class LearnPage {
   private readonly place = inject(PlaceStore);
   private readonly drawings = inject(LearnDrawings);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly section = viewChild.required<ElementRef<HTMLElement>>('section');
   private readonly select = viewChild.required(PlaceSelect);
   private readonly steps = viewChild.required(LessonSteps);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('lessonTitle');
@@ -85,10 +89,19 @@ export class LearnPage {
     effect(() => {
       const number = this.lessons.number();
       if (shown !== undefined && shown !== number) {
-        afterNextRender(() => this.title().nativeElement.focus(), { injector: this.injector });
+        afterNextRender(() => this.showLesson(), { injector: this.injector });
       }
       shown = number;
     });
+  }
+
+  private showLesson(): void {
+    this.title().nativeElement.focus({ preventScroll: true });
+    // Back and forward return to where the reader was, which the router sees to.
+    const navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+    if (navigation?.trigger !== 'popstate') {
+      this.section().nativeElement.scrollIntoView?.({ block: 'start' });
+    }
   }
 
   protected go(index: number): void {
@@ -205,11 +218,34 @@ export class LearnPage {
     const side = this.state.side() === 'front' ? 'a frente' : 'o verso';
     const example = this.selected() ? '' : 'exemplo: ';
     const lit = this.state.lights().map((light) => ` Está aceso: ${LIT[light]}.`);
-    return `Astrolábio virtual (${example}${name}): ${side}.${lit.join('')}`;
+    const zoomed = this.state.zoomed() ? ' Está ampliado.' : '';
+    return `Astrolábio virtual (${example}${name}): ${side}.${lit.join('')}${zoomed}`;
   });
   protected readonly markedSun = computed(() =>
     this.state.sunMarked() ? sunOfDay(this.state.day()) : undefined,
   );
+
+  protected readonly zoomAt = computed(() => {
+    if (!this.state.zoomed()) return undefined;
+    const { x, y } = retePoint(sunOfDay(this.state.day()));
+    const turn = this.state.rete();
+    return zoomFocus({
+      side: this.state.side(),
+      plateOnly: this.state.plateOnly(),
+      lights: this.state.lights(),
+      latitude: this.state.latitude(),
+      rule: this.state.rule(),
+      alidade: this.state.alidade(),
+      sunHourAngle: this.state.sun().hourAngle,
+      curve: this.state.curve(),
+      sunAt: this.state.sunMarked()
+        ? {
+            x: x * Math.cos(turn) - y * Math.sin(turn),
+            y: x * Math.sin(turn) + y * Math.cos(turn),
+          }
+        : undefined,
+    });
+  });
 
   /** «Agora» was asked for without a municipality. Choosing one clears the warning. */
   protected readonly missing = linkedSignal({ source: this.selected, computation: () => false });
@@ -221,6 +257,12 @@ export class LearnPage {
   protected backToLesson(): void {
     this.state.leaveLive();
     afterNextRender(() => this.steps().focus(), { injector: this.injector });
+  }
+
+  /** The work outdoors, part by part, which step 1 of lesson 3 keeps folded. */
+  protected showHow(): void {
+    this.lessons.go(0);
+    afterNextRender(() => this.steps().showParts(), { injector: this.injector });
   }
 
   protected chooseMunicipality(): void {

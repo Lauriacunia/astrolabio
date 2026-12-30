@@ -10,6 +10,29 @@
   user-select: none;
 }
 
+/* Magnified, the drawing keeps the point that is read in the middle, without leaving a gap. */
+.view {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+
+  &.zoomed {
+    --zoom: 2.5;
+    scale: var(--zoom);
+    translate: clamp(100% - var(--zoom) * 100%, 50% - var(--zoom) * var(--x), 0%)
+      clamp(100% - var(--zoom) * 100%, 50% - var(--zoom) * var(--y), 0%);
+
+    /* Drawn anew at the larger size, rather than stretched. */
+    .turning {
+      will-change: auto;
+    }
+
+    @media (min-width: 48rem) {
+      --zoom: 2;
+    }
+  }
+}
+
 .layer {
   position: absolute;
   inset: 0;

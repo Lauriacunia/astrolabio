@@ -17,6 +17,14 @@
   {{ generating() ? 'A criar o PDF…' : 'Descarregar o PDF' }}
 </button>
 <p class="hint" role="status">{{ status() }}</p>
+<!-- Outside the status, so that it is not read out with the message. -->
+@if (done()) {
+  <p class="meanwhile">
+    <a routerLink="/aprender" [queryParams]="{ place: slug(), lesson: 1 }">
+      Enquanto imprimes, conhece o teu astrolábio
+    </a>
+  </p>
+}
 
 @if (failedPlace(); as place) {
   <div class="error" role="alert">

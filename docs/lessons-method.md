@@ -92,7 +92,7 @@ This agrees with page 9 of the PDF. It adds the rule for the date and how to cho
 
 > **As horas por uma estrela**
 >
-> **As miras com os entalhes são só para a noite. Nunca as uses para olhar para o Sol.**
+> **Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Esta lição é para a noite: espera que o Sol se ponha.**
 >
 > **1. Escolhe uma estrela.** Tem de estar na aranha, e não pode ser a Polar. Procura-a a meia altura no céu, a leste ou a oeste, longe da direção sul.
 >
@@ -154,6 +154,187 @@ This is a choice, not a full list. The app can list every star that passes, for 
 | "Grande Carro", three fists for 30° | "Grande Carro" is in Star Walk. The fists are general knowledge |
 
 **In 2027, Júpiter and Marte are within 14° of Régulo from February to June.** Júpiter reaches magnitude −2.6, brighter than Sírio. A beginner may take it for Régulo, so don't suggest Régulo in those months, although it is in the table.
+
+### For the screen
+
+Written on 2026-12-30, in the shape of `lessons.ts`. Braces are values that the app calculates. `|` separates Portuguese from Spanish.
+
+**The example, the same for every concelho:** 11 August 2027, 21:00 solar time, Arcturo in the west. It is the date of lesson 3, so the reader meets the same zodiac place and table value.
+
+- Arcturo (HIP 69673, magnitude −0.05) comes from `stars.json`: right ascension 214.2576°, declination 19.0274°, epoch and equinox J2030.0, Hipparcos. It is on both retes.
+- On the card rete it is the tip of a pointer, so the plate can be read beside it. The Sun's place is only used with the rule. **Lesson 4 therefore works all year with both retes.**
+- Checked for all 308 concelhos:
+
+| Check | Range over the 308 |
+| --- | --- |
+| Altitude, read to 0.5° | 33° or 33.5° |
+| Minutes for 1° of altitude | 4.8 to 5.4: class Good everywhere, also with the app's own `hourQuality` |
+| Solar time after rounding the altitude | 20:59 to 21:01 |
+| Table value, clock time | 1:30 to 2:14, 22:31 to 23:15: never past midnight |
+| Sun | 19° to 26° below the horizon: dark |
+| Planets, from Porto | Only Marte is up, at 3° |
+
+| Concelho | Altitude read | astronomy-engine | Zodiac | Solar | Table | Clock | Real clock at 21:00 solar |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Porto | 33° | 33.16° | Leão 19° | 21:01 | 1:40 | 22:41 | 22:40 |
+| Faro | 33,5° | 33.29° | Leão 19° | 20:59 | 1:37 | 22:36 | 22:37 |
+| Funchal | 33° | 33.18° | Leão 19° | 21:01 | 2:13 | 23:14 | 23:13 |
+| Ponta Delgada | 33,5° | 33.24° | Leão 19° | 20:59 | 1:48 | 22:47 | 22:48 |
+
+**Calculation.** With `α`, `δ` the star, `λ` and `α(λ)` from the calendar scale:
+
+```text
+H = α(λ) + 135° − α                       hour angle of the star at 21:00
+altitude = altitude of (δ, H), rounded to 0.5°
+H' = +hourAngleAtAltitude(δ, φ, altitude)       west
+solar = 12 h + (α + H' − α(λ)) / 15, rounded to 1 min
+clock = solar + table
+```
+
+**Warning.** In place of the general one, before the first step, and again at the top of «Agora lá fora»:
+
+> **Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Esta lição é para a noite: espera que o Sol se ponha.** | Nunca mires al Sol, ni a través de las miras ni a lo largo de la alidada. Esta lección es para la noche: espera a que se ponga el Sol.
+
+**Before step 1:**
+
+> Precisas do astrolábio, da tabela das horas (página 9), de um lápis e de uma luz fraca. Podes fazer esta lição todo o ano, com qualquer das duas aranhas. | Necesitas el astrolabio, la tabla de las horas (página 9), un lápiz y una luz débil. Puedes hacer esta lección todo el año, con cualquiera de las dos arañas.
+>
+> Aqui no ecrã treinas com um exemplo: é a noite de 11 de agosto e a estrela é Arcturo. | Aquí en la pantalla practicas con un ejemplo: es la noche del 11 de agosto y la estrella es Arturo.
+
+#### Step 1
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Escolhe uma estrela | Elige una estrella |
+| Hint | A meia altura, a leste ou a oeste. | A media altura, al este o al oeste. |
+| Text | Tem de estar na aranha, e não pode ser a Polar. Vira-te para sul: à tua esquerda fica o leste, à tua direita o oeste. | Tiene que estar en la araña, y no puede ser la Polar. Ponte mirando al sur: a tu izquierda queda el este, a tu derecha el oeste. |
+| Question | No exemplo, Arcturo está a oeste. Está a subir ou a descer? | En el ejemplo, Arturo está al oeste. ¿Está subiendo o bajando? |
+| Options | A subir · A descer | Subiendo · Bajando |
+| Answer | A descer. | Bajando. |
+| Wrong | As estrelas sobem a leste e descem a oeste, como o Sol. | Las estrellas suben por el este y bajan por el oeste, como el Sol. |
+
+- **Drawing:** front, rete at the example, rule at 12. Mark the star with a ring and its name, because the screen rete has no names. The Sun's place is not marked yet.
+
+#### Step 2
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Mede a altura da estrela | Mide la altura de la estrella |
+| Hint | Como na lição 2, com os dois entalhes. | Como en la lección 2, con las dos muescas. |
+| Text | Segura o astrolábio pelo fio. Põe o olho junto à mira de baixo e roda a alidade até veres a estrela nos dois entalhes. Lê a altura na ponta de cima e anota-a. | Sujeta el astrolabio por el hilo. Pon el ojo junto a la mira de abajo y gira la alidada hasta ver la estrella en las dos muescas. Lee la altura en la punta de arriba y anótala. |
+| Question | A linha vai do teu olho à estrela. Roda a alidade até essa linha passar pelos retângulos das duas pontas. Que altura marca a ponta de cima? | La línea va de tu ojo a la estrella. Gira la alidada hasta que esa línea pase por los rectángulos de las dos puntas. ¿Qué altura marca la punta de arriba? |
+| Answer | {altura} | {altura} |
+
+- **Drawing:** back, alidade at 0, target "star" at `{altura}`, drawn as in [section 11](#11-lesson-2-measure-an-altitude).
+- **Tolerance:** ±1°, one tick of 1.48 mm. **Mistakes:** those of lesson 2, step 5.
+
+#### Step 3
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Procura o lugar do Sol | Busca el lugar del Sol |
+| Hint | De noite também precisas dele. | De noche también lo necesitas. |
+| Text | No verso, põe a borda reta da alidade na data. Na mesma ponta, lê o signo e o grau. | En el dorso, pon el borde recto de la alidada en la fecha. En la misma punta, lee el signo y el grado. |
+| Question | Põe a alidade em 11 de agosto. Em que signo e grau está o Sol? | Pon la alidada en el 11 de agosto. ¿En qué signo y grado está el Sol? |
+| Answer | Leão, 19°. | Leo, 19°. |
+
+- **Drawing, tolerance and feedback:** as step 2 of lesson 3.
+
+#### Step 4
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Roda a aranha | Gira la araña |
+| Hint | A estrela toca a curva da altura. | La estrella toca la curva de la altura. |
+| Text | Na frente, roda a aranha até a estrela tocar a curva da altura que mediste. Se está a subir, usa o lado E, à esquerda. Se está a descer, usa o lado O, à direita. | En la cara delantera, gira la araña hasta que la estrella toque la curva de la altura que mediste. Si está subiendo, usa el lado E, a la izquierda. Si está bajando, el lado O, a la derecha. |
+| Question | Arcturo está a {altura} e a descer. Roda a aranha até a estrela tocar essa curva, do lado certo. | Arturo está a {altura} y bajando. Gira la araña hasta que la estrella toque esa curva, del lado correcto. |
+| Answer | Arcturo fica na curva dos {altura}, do lado O. | Arturo queda en la curva de los {altura}, del lado O. |
+| Wrong side | Quase! Puseste a estrela do lado E, mas ela está a descer. Experimenta o lado O. | ¡Casi! Has puesto la estrella del lado E, pero está bajando. Prueba el lado O. |
+| Other | Ainda não. Leva a estrela até à curva acesa. | Todavía no. Lleva la estrella hasta la curva encendida. |
+
+- **Drawing:** front, the star on the vertical line (`H = 0`), its ring and name, and the curve `{altura}` lit.
+- **Check:** `onPlate(star, rete)`: side O and altitude within ±1°.
+
+#### Step 5
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Lê a hora solar | Lee la hora solar |
+| Hint | A régua vai ao lugar do Sol, não à estrela. | La regla va al lugar del Sol, no a la estrella. |
+| Text | Sem mexeres na aranha, põe a borda da régua sobre o lugar do Sol. A ponta desse lado marca a hora solar. É de noite, por isso o lugar do Sol está abaixo do horizonte. | Sin mover la araña, pon el borde de la regla sobre el lugar del Sol. La punta de ese lado marca la hora solar. Es de noche, por eso el lugar del Sol está debajo del horizonte. |
+| Question | Põe a régua no lugar do Sol. Que hora solar lês? | Pon la regla en el lugar del Sol. ¿Qué hora solar lees? |
+| Answer | {solar} | {solar} |
+
+- **Drawing:** front, rete at the answer of step 4, star ring, Sun's place marked, hour ring lit.
+- **Tolerance:** ±5 min, one tick. **Mistakes,** with the values for Porto. In every concelho they are over 15 minutes from the answer:
+
+| Mistake | Reading | Feedback |
+| --- | --- | --- |
+| Rule on the star: `12 h + H'/15` | 16:09 | Puseste a régua na estrela. Põe-na no lugar do Sol. (Has puesto la regla en la estrella. Ponla en el lugar del Sol.) |
+| Other end of the rule: `solar + 12 h` | 9:01 | The sentence of lesson 3 |
+| Star on the E side: `H' → −H'` | 12:42 | The sentence of step 4 |
+| Wrong curve: −5°, +5°, +10° | 21:27, 20:34, 20:07 | The sentence of lesson 3 |
+
+#### Step 6
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Passa para a hora do relógio | Pasa a la hora del reloj |
+| Hint | Soma o valor da tabela do PDF. | Suma el valor de la tabla del PDF. |
+| Text | Soma o valor da tabela para a data mais próxima. Se passar das 24:00, tira 24 horas. | Suma el valor de la tabla para la fecha más próxima. Si pasa de las 24:00, quita 24 horas. |
+| Question | Para 11 de agosto, a tabela diz {tabela}. Que hora marca o relógio? | Para el 11 de agosto, la tabla dice {tabla}. ¿Qué hora marca el reloj? |
+| Answer | {solar} + {tabela} = {relógio}. | {solar} + {tabla} = {reloj}. |
+
+- **Tolerance, mistakes and feedback:** as step 5 of lesson 3, plus the rule on the star (`16:09 + table`).
+- **After the last step,** where lesson 3 has «mede duas vezes»:
+
+> **Depois da meia-noite.** Usa a data em que a noite começou, na alidade e na tabela. Na noite em que a hora muda, faz o mesmo. Se medires já depois da mudança, junta 1 hora em março ou tira 1 hora em outubro. | **Después de medianoche.** Usa la fecha en la que empezó la noche, en la alidada y en la tabla. La noche en que cambia la hora, haz lo mismo. Si mides ya después del cambio, suma 1 hora en marzo o resta 1 hora en octubre.
+
+#### «Agora lá fora»
+
+> Espera que fique bem escuro, escolhe uma estrela e repete os seis passos. Depois, compara com o relógio. | Espera a que esté bien oscuro, elige una estrella y repite los seis pasos. Después, compara con el reloj.
+
+| Box | Português | Español |
+| --- | --- | --- |
+| 1 | Estrelas para hoje · {concelho}, às {hora} · a leste: {estrela}, a uns {n}° · a oeste: {estrela}, a uns {n}° | Estrellas para hoy · {municipio}, a las {hora} · al este: {estrella}, a unos {n}° · al oeste: {estrella}, a unos {n}° |
+| 2 | Leva contigo · a tabela da página 9 · um lápis e uma luz fraca | Llévate · la tabla de la página 9 · un lápiz y una luz débil |
+| 3 | Conta com · 15 a 30 minutos · de diferença, nas primeiras vezes | Cuenta con · 15 a 30 minutos · de diferencia, las primeras veces |
+
+**Erros comuns:**
+
+- Pôr a régua na estrela, em vez de a pôr no lugar do Sol. | Poner la regla en la estrella, en vez de en el lugar del Sol.
+- Usar o lado errado da placa: E a subir, O a descer. | Usar el lado equivocado de la placa: E subiendo, O bajando.
+- Confundir uma estrela com um planeta. Os planetas não estão na aranha. | Confundir una estrella con un planeta. Los planetas no están en la araña.
+- Mudar de data à meia-noite. | Cambiar de fecha a medianoche.
+
+### Stars for tonight
+
+**Recommendation: include it in this release.** Finding a suitable star is the hardest part for a beginner, and without help the lesson stops at the first step outdoors. The app already has the geometry, and no new data is needed.
+
+**The rule:**
+
+1. **When.** Now, if the Sun is 12° or more below the horizon. If not, the next half hour at which it is. Always show the hour.
+2. **Which stars.** Those with `paper` in `stars.json`, so that they are on both retes. Leave out Aldebarã, Pólux, Régulo and Espiga: they are within 7° of the Sun's path, where the planets move.
+3. **Suitable.** Altitude from 15° to 65°, and class Good of [section 3](#rule-for-the-app) with the star's declination. Use the altitude without rounding.
+4. **Side.** Hour angle negative is E, positive is O.
+5. **Show** the brightest one on each side, by magnitude. Give the altitude to the nearest 10°, so that the reader still has to measure it.
+
+There was always at least one star on each side: checked for the 308 concelhos, every 9 days of 2027, every hour of darkness (121,486 cases, never fewer than 4 stars in all). In 6 % of them, none was brighter than magnitude 1.3.
+
+**Expected results.** Altitudes from the J2030 catalogue, ±0.3°. astronomy-engine, with the true place of the date, differs by up to 0.2°.
+
+| Concelho, clock time | East, brightest two | West, brightest two | Suitable |
+| --- | --- | --- | --- |
+| Porto, 15 Jan 2027, 20:00 | Rigel 32.2°, Procyon 19.2° | Deneb 24.6°, Diphda 22.7° | 8 |
+| Funchal, 15 Apr 2027, 22:00 | Arcturo 24.7°, Alkaid 39.7° | Sírio 27.3°, Capela 41.4° | 9 |
+| Faro, 14 May 2027, 22:30 | Arcturo 60.1°, Vega 20.5° | Capela 15.6°, Procyon 17.6° | 7 |
+| Porto, 11 Aug 2027, 22:40 | Altair 52.6°, Alpheratz 21.6° | Arcturo 33.1°, Alkaid 42.2° | 8 |
+| Ponta Delgada, 30 Oct 2027, 22:00 | Capela 22.3°, Mirfak 41.0° | Vega 41.0°, Altair 40.2° | 8 |
+| Ponta Delgada, 1 Dec 2027, 19:00 | Capela 23.2°, Mirfak 42.0° | Vega 39.8°, Altair 39.1° | 7 |
+
+First dark half hour in Porto: 19:00 on 15 January, 20:00 on 20 March, 22:30 on 21 June, 21:00 on 22 September, 18:30 on 21 December.
+
+The limits of 12°, 15° and 65° are estimates for the test outdoors. If the list waits for a later release, box 1 becomes: «Escolhe · uma estrela brilhante · a meia altura, a leste ou a oeste».
 
 ## 3. When not to measure
 
@@ -461,3 +642,159 @@ The time table, the calendar scale, the checks and the first steps are otherwise
 
 - *Aranha* and *régua* as names of parts in a museum or academic source, as already noted in [parts-spec.md](parts-spec.md).
 - The method for Arcturo in a Portuguese academic source: only a commercial guide was opened.
+
+## 11. Lesson 2: measure an altitude
+
+Written on 2026-12-30, in the shape of `lessons.ts`. `|` separates Portuguese from Spanish. No number depends on the concelho.
+
+### Safety
+
+This is the only lesson in which someone may look along the sights by day.
+
+- **Targets:** rooftops and street lamps, at mid height or lower. Never the Sun, and nothing beside it.
+- **Direction:** the reader's own shadow must point to the target. The Sun is then behind. With the shadow within 45° of the target, and the target at 45° or lower, the Sun is always at least 51° from the line of sight, even at its highest in Portugal (81°).
+- **No shadow, because of clouds:** wait until the Sun has set.
+- **Best moment:** after sunset, while there is still light. The lesson recommends it first.
+- **Second reading:** only the astrolabe turns. The reader stays put and keeps facing the same target.
+
+[parts-spec.md](parts-spec.md) says the notches are for the night only. Lesson 2 by day goes beyond that, so the owner should approve it. The stricter choice is to allow the lesson only after sunset.
+
+**Which sights.** `rule-alidade.ts` cuts the same V notch in the middle fold of both vanes, so both have one at the top of the wall, 14 mm above the alidade. The line through the two is parallel to the edge that is read. Either end can be up. The hole can't be used for sighting, because the other vane has none.
+
+### Warning
+
+In place of the general one, before the first step. Its first sentence is the same. Repeat it at the top of «Agora lá fora».
+
+> **Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Nesta lição, aponta só a telhados e candeeiros, com o Sol nas tuas costas. Se o Sol estiver perto do alvo, escolhe outro.** | Nunca mires al Sol, ni a través de las miras ni a lo largo de la alidada. En esta lección, apunta solo a tejados y farolas, con el Sol a tu espalda. Si el Sol está cerca del objetivo, elige otro.
+
+**Before step 1:**
+
+> O melhor é ao fim do dia, com o Sol já posto e ainda com luz. | Lo mejor es al final del día, con el Sol ya puesto y todavía con luz.
+>
+> Aqui no ecrã treinas com um telhado. | Aquí en la pantalla practicas con un tejado.
+
+### The drawing
+
+- New in a scene: a target, `roof` or `star`, with its altitude. It is never set together with the Sun's rays.
+- One **solid** ink line, from the lower end of the alidade to the target, along the centre of the body (`y = −5`), as the rays are. The Sun's light in lesson 3 is dashed and violet, with two side rays and round spots: use none of that here.
+- The target is a small picture outside the disc, on the right: a roof, or a star with its name. A small eye at the lower end is allowed, because the target is not the Sun. No Sun appears in the drawing.
+- Legend: «Linha de visão» | «Línea de visión».
+- New light: the altitude scale, the upper half of the ring from radius 85 to 93.
+- The roof is at **32°**.
+
+### Step 1
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | O que é uma altura | Qué es una altura |
+| Hint | Um ângulo, não metros. | Un ángulo, no metros. |
+| Text | Aqui, a altura diz quanto tens de levantar os olhos. Mede-se em graus. | Aquí, la altura dice cuánto tienes que levantar la vista. Se mide en grados. |
+| Question | Procura a escala de fora do verso. Que altura tem o horizonte? E o ponto por cima da tua cabeça? | Busca la escala de fuera del dorso. ¿Qué altura tiene el horizonte? ¿Y el punto sobre tu cabeza? |
+| Fields | Horizonte, em graus · Por cima da cabeça, em graus | Horizonte, en grados · Sobre la cabeza, en grados |
+| Answer | 0° no horizonte e 90° por cima da cabeça. | 0° en el horizonte y 90° sobre la cabeza. |
+
+- **Drawing:** back, alidade at 0, altitude scale lit.
+- **Tolerance:** none: both are printed numbers. **Mistake:** the two swapped. «Trocaste os dois. Olha em frente, para o horizonte: é aí o 0.» | «Has cambiado los dos. Mira al frente, al horizonte: ahí está el 0.»
+
+### Step 2
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Escolhe um alvo seguro | Elige un objetivo seguro |
+| Hint | A tua sombra aponta para ele. | Tu sombra apunta hacia él. |
+| Text | Escolhe um telhado ou um candeeiro, a meia altura ou mais baixo. De dia, vê a tua sombra: tem de apontar para o alvo. Assim, o Sol fica atrás de ti. | Elige un tejado o una farola, a media altura o más bajo. De día, mira tu sombra: tiene que apuntar hacia el objetivo. Así, el Sol queda detrás de ti. |
+| Text | Há nuvens e não vês a tua sombra? Espera que o Sol se ponha. | ¿Hay nubes y no ves tu sombra? Espera a que se ponga el Sol. |
+| Question | Queres medir um telhado, mas o Sol está perto dele. O que fazes? | Quieres medir un tejado, pero el Sol está cerca. ¿Qué haces? |
+| Options | Meço depressa · Fecho um olho e meço · Escolho outro alvo | Mido rápido · Cierro un ojo y mido · Elijo otro objetivo |
+| Answer | Escolho outro alvo, com o Sol nas minhas costas. | Elijo otro objetivo, con el Sol a mi espalda. |
+| Wrong | Não, nem por um instante: o Sol pode ferir-te os olhos. Escolhe outro alvo. | No, ni un instante: el Sol puede dañarte los ojos. Elige otro objetivo. |
+
+- **Drawing:** back, alidade at 0, the roof without the line of sight.
+
+### Step 3
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Segura pelo fio | Sujétalo por el hilo |
+| Hint | Deixa-o cair direito. | Deja que cuelgue recto. |
+| Text | Segura o astrolábio só pelo fio, em frente dos olhos, e deixa-o parar. Põe-no de perfil para o alvo, como uma porta aberta. | Sujeta el astrolabio solo por el hilo, delante de los ojos, y deja que se pare. Ponlo de perfil hacia el objetivo, como una puerta abierta. |
+| Question | Porque é que o seguras só pelo fio? | ¿Por qué lo sujetas solo por el hilo? |
+| Options | Para ficar direito · Para rodar mais depressa · Para não o sujar | Para que quede recto · Para girar más rápido · Para no ensuciarlo |
+| Answer | Para ficar direito: assim, o 0 fica ao nível do horizonte. | Para que quede recto: así, el 0 queda al nivel del horizonte. |
+| Wrong | Pensa no 0 da escala: tem de ficar ao nível do horizonte. | Piensa en el 0 de la escala: tiene que quedar al nivel del horizonte. |
+
+- **Drawing:** back, alidade at 0, altitude scale lit.
+
+### Step 4
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Alinha os dois entalhes | Alinea las dos muescas |
+| Hint | O olho em baixo, o alvo em cima. | El ojo abajo, el objetivo arriba. |
+| Text | Põe o olho junto à mira de baixo. Roda a alidade até veres o alvo nos dois entalhes, os cortes em V no topo das miras. | Pon el ojo junto a la mira de abajo. Gira la alidada hasta ver el objetivo en las dos muescas, los cortes en V de arriba de las miras. |
+| Question | A linha vai do teu olho ao telhado. Roda a alidade até essa linha passar pelos retângulos das duas pontas, onde ficam as miras. | La línea va de tu ojo al tejado. Gira la alidada hasta que esa línea pase por los rectángulos de las dos puntas, donde van las miras. |
+| Answer | A alidade aponta para o telhado. | La alidada apunta al tejado. |
+| Wrong slope | A alidade está inclinada para o outro lado. A ponta de cima tem de ficar do lado do telhado. | La alidada está inclinada hacia el otro lado. La punta de arriba tiene que quedar del lado del tejado. |
+| Other | Ainda não. Leva a alidade até à linha. | Todavía no. Lleva la alidada hasta la línea. |
+
+- **Drawing:** back, alidade at 0, roof and line at 32°.
+- **Check:** no field. The alidade at 32° or 212°, ±1°: either end can be up. At 148° or 328° ±1° (same reading, other slope), give the first message.
+
+### Step 5
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Lê a altura | Lee la altura |
+| Hint | Na ponta de cima, na borda reta. | En la punta de arriba, en el borde recto. |
+| Text | Lê a escala de fora na ponta de cima da alidade, na borda que passa pelo centro. Cada traço vale 1°. | Lee la escala de fuera en la punta de arriba de la alidada, en el borde que pasa por el centro. Cada raya vale 1°. |
+| Question | Que altura tem o telhado? | ¿Qué altura tiene el tejado? |
+| Answer | 32°. | 32°. |
+
+- **Drawing:** back, alidade at 32°, roof and line, altitude scale lit.
+- **Tolerance:** ±1°, one tick of 1.48 mm. **Mistakes,** each ±1°, for an altitude `a`:
+
+| Mistake | Reading | Feedback |
+| --- | --- | --- |
+| Counted from 90: `90 − a` | 58 | Conta a partir do 0, que está ao lado. O 90 está em cima. (Cuenta desde el 0, que está al lado. El 90 está arriba.) |
+| Counted back from the next ten: `ten + (10 − units)` | 38 | Os números sobem do 0 para o 90. Conta outra vez os traços. (Los números suben del 0 al 90. Cuenta otra vez las rayas.) |
+| The other edge: `a − 7` | 25 | Lê na borda reta, a que passa pelo centro. (Lee en el borde recto, el que pasa por el centro.) |
+
+The other edge is 7.2° off at its corner, by `atan(10 / 79.5)`. For lesson 4, step 2, the values are 57, 37 and 26 at 33°. At 33,5° they are 56,5, 36,5 and 26,5.
+
+### Step 6
+
+| | Português | Español |
+| --- | --- | --- |
+| Title | Vira-o e mede outra vez | Dale la vuelta y mide otra vez |
+| Hint | A média acerta melhor. | La media acierta más. |
+| Text | Fica no mesmo sítio, virado para o mesmo alvo. Roda só o astrolábio, para o verso ficar do outro lado, e mede de novo. Soma as duas alturas e divide por dois. | Quédate en el mismo sitio, mirando al mismo objetivo. Gira solo el astrolabio, para que el dorso quede del otro lado, y mide de nuevo. Suma las dos alturas y divide entre dos. |
+| Question | Primeiro leste 32° e, depois de o virares, 30°. Qual é a altura do telhado? | Primero has leído 32° y, después de darle la vuelta, 30°. ¿Cuál es la altura del tejado? |
+| Answer | (32 + 30) ÷ 2 = 31°. | (32 + 30) ÷ 2 = 31°. |
+
+- **Drawing:** back, alidade at 150°, roof and line on the left at 30°.
+- **Tolerance:** none, it is a sum. **Mistake:** 62. «Falta dividir por dois.» | «Falta dividir entre dos.»
+- The average cancels the tilt of the disc and the error of the glued vanes, as in lesson 3. A difference of 2° is what [section 4](#the-paper-instrument-estimated) estimates for both together.
+
+### «Agora lá fora»
+
+> Mede um telhado e um candeeiro, duas vezes cada um. Depois, aproxima-te um pouco do telhado e mede de novo: a altura cresce! | Mide un tejado y una farola, dos veces cada uno. Después, acércate un poco al tejado y mide de nuevo: ¡la altura crece!
+
+| Box | Português | Español |
+| --- | --- | --- |
+| 1 | Quando medir · ao fim do dia · com o Sol já posto | Cuándo medir · al final del día · con el Sol ya puesto |
+| 2 | Antes de olhares · vê a tua sombra · tem de apontar para o alvo | Antes de mirar · mira tu sombra · tiene que apuntar hacia el objetivo |
+| 3 | Conta com · 1 ou 2 graus · de diferença entre as duas medidas | Cuenta con · 1 o 2 grados · de diferencia entre las dos medidas |
+
+**Erros comuns:**
+
+- Segurar pelo suporte, em vez do fio. | Sujetarlo por el soporte, en vez de por el hilo.
+- Ler antes de o astrolábio parar. | Leer antes de que el astrolabio se pare.
+- Ler na borda que não passa pelo centro. | Leer en el borde que no pasa por el centro.
+- Mudar de sítio entre as duas medidas. | Cambiar de sitio entre las dos medidas.
+
+### What only a test outdoors can answer
+
+- Can the near notch, a few centimetres from the eye, and the target be seen well enough at once?
+- Is the disc steady enough while the alidade is turned with the other hand?
+- Do two readings really agree within 2°? That figure is an estimate.
+- Do children understand and use the rule of the shadow?

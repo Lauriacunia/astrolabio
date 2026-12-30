@@ -29,8 +29,8 @@
 
 <app-lesson-path [place]="slug()" />
 
-<section class="sheet" aria-labelledby="lesson-title">
-  <div class="side">
+<section #section class="sheet" aria-labelledby="lesson-title">
+  <div class="side start">
     <h2 class="side-title" id="lesson-title" #lessonTitle tabindex="-1">{{ name() }}</h2>
   </div>
 
@@ -42,18 +42,21 @@
         e para a mancha de luz. Fica sempre com o Sol nas tuas costas ou de lado.
       </p>
 
-      @if (lessons.lesson(); as lesson) {
+      @if (lessons.index() === 0 && lessons.lesson(); as lesson) {
         <div class="before">
           @for (paragraph of lesson.before; track paragraph) {
             <p>{{ paragraph }}</p>
           }
           @if (lessons.number() === 3) {
-            <p>
-              <strong>Quando medir?</strong> O meio-dia solar é às 12:00 mais o valor da tabela. Não
-              meças nas duas horas antes nem nas duas horas depois. De novembro a janeiro, deixa
-              duas horas e meia. Perto do meio-dia, a altura do Sol quase não muda, e um erro
-              pequeno na altura dá um erro grande na hora.
-            </p>
+            <details>
+              <summary>Quando medir?</summary>
+              <p>
+                O meio-dia solar é às 12:00 mais o valor da tabela. Não meças nas duas horas antes
+                nem nas duas horas depois. De novembro a janeiro, deixa duas horas e meia. Perto do
+                meio-dia, a altura do Sol quase não muda, e um erro pequeno na altura dá um erro
+                grande na hora.
+              </p>
+            </details>
             <p>
               <strong>Tens a aranha de cartolina?</strong> {{ cardReteLimit }} A cartolina tapa as
               curvas no lugar do Sol. Nesses dias, faz esta lição no ecrã e, lá fora, experimenta as
@@ -64,7 +67,6 @@
       }
 
       <app-lesson-steps (chosen)="go($event)" />
-      <app-practice-box />
     </div>
 
     <div class="instrument dots">
@@ -82,6 +84,7 @@
           [plateOnly]="state.plateOnly()"
           [lights]="state.lights()"
           [light]="state.rays()"
+          [zoom]="zoomAt()"
           (turned)="state.turn($event.part, $event.turn)"
         />
         <p class="legend">
@@ -94,6 +97,8 @@
             }
           } @else if (state.rays() !== undefined) {
             <span class="key rays">Luz do Sol</span>
+            <span class="key hole">Mira «Orifício»</span>
+            <span class="key target">Mira «Alvo»</span>
           }
         </p>
       } @else if (failed()) {
@@ -111,42 +116,58 @@
       }
     </div>
 
-    <div class="reading">
-      @if (readings().length) {
-        <app-readings-chain [readings]="readings()" />
-      }
-    </div>
+    <!-- What is done with the drawing, beside it: the question, the buttons and what was read. -->
+    <div class="panel">
+      <app-practice-box />
 
-    <div class="next">
-      @if (lessons.index() < last()) {
-        <button type="button" class="primary" (click)="go(lessons.index() + 1)">
-          Passo seguinte
-        </button>
-      } @else if (lessons.number() === 1) {
-        <a
-          class="primary"
-          routerLink="/aprender"
-          [queryParams]="{ place: slug(), lesson: 3 }"
-          scroll="manual"
-        >
-          Lição 3: As horas pelo Sol
-        </a>
-      }
-      @if (lessons.index() > 0) {
-        <button type="button" (click)="go(lessons.index() - 1)">Passo anterior</button>
-      }
-      @if (state.live()) {
-        <button type="button" (click)="backToLesson()">Voltar ao passo</button>
-      }
-      <button type="button" (click)="showNow()">Agora</button>
-      <p class="about">
-        @if (selected(); as municipality) {
-          Põe o céu deste momento ({{ municipality.name }}).
-        } @else {
-          «Agora» mostra o céu deste momento. Precisa do teu concelho.
+      <div class="next">
+        @if (lessons.lesson()) {
+          @if (lessons.index() < last()) {
+            <button type="button" class="primary" (click)="go(lessons.index() + 1)">
+              Passo seguinte
+            </button>
+          } @else if (lessons.number() === 1) {
+            <a
+              class="primary"
+              routerLink="/aprender"
+              [queryParams]="{ place: slug(), lesson: 3 }"
+              scroll="manual"
+            >
+              Lição 3: As horas pelo Sol
+            </a>
+          } @else {
+            <a
+              class="primary"
+              routerLink="/aprender"
+              [queryParams]="{ place: slug(), lesson: 3, step: lessons.index() + 1 }"
+              fragment="outside"
+            >
+              Agora lá fora
+            </a>
+          }
+          @if (lessons.index() > 0) {
+            <button type="button" (click)="go(lessons.index() - 1)">Passo anterior</button>
+          }
         }
-      </p>
-      <p class="found" role="status">{{ now() }}</p>
+        @if (state.live()) {
+          <button type="button" (click)="backToLesson()">Voltar ao passo</button>
+        }
+        <button type="button" (click)="showNow()">Agora</button>
+        <p class="about">
+          @if (selected(); as municipality) {
+            Põe o céu deste momento ({{ municipality.name }}).
+          } @else {
+            «Agora» mostra o céu deste momento. Precisa do teu concelho.
+          }
+        </p>
+        <p class="found" role="status">{{ now() }}</p>
+      </div>
+
+      <div class="reading">
+        @if (readings().length) {
+          <app-readings-chain [readings]="readings()" />
+        }
+      </div>
     </div>
   </div>
 </section>
@@ -156,4 +177,5 @@
   [municipality]="selected()"
   [today]="today"
   (choose)="chooseMunicipality()"
+  (how)="showHow()"
 />
