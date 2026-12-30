@@ -1,0 +1,75 @@
+<fieldset class="sides">
+  <legend class="visually-hidden">Lado do astrolábio</legend>
+  @for (option of sides; track option.value) {
+    <label>
+      <input
+        type="radio"
+        name="side"
+        [value]="option.value"
+        [checked]="state.side() === option.value"
+        (change)="state.side.set(option.value)"
+      />
+      <span>{{ option.name }}</span>
+    </label>
+  }
+</fieldset>
+
+@if (state.side() === 'front' && !state.plateOnly()) {
+  <div class="slider">
+    <label for="rete">Aranha</label>
+    <input
+      #rete
+      id="rete"
+      type="range"
+      min="-180"
+      max="180"
+      step="0.25"
+      [value]="reteValue()"
+      [attr.aria-valuetext]="reteText()"
+      (input)="turnRete(rete.value)"
+    />
+  </div>
+  <div class="slider">
+    <label for="rule">Régua</label>
+    <input
+      #rule
+      id="rule"
+      type="range"
+      min="0"
+      max="1439"
+      step="1"
+      [value]="ruleValue()"
+      [attr.aria-valuetext]="ruleText()"
+      (input)="turnRule(rule.value)"
+    />
+  </div>
+} @else if (state.side() === 'back') {
+  <div class="slider">
+    <label for="alidade">Alidade</label>
+    <input
+      #alidade
+      id="alidade"
+      type="range"
+      min="0"
+      max="359.5"
+      step="0.5"
+      [value]="alidadeValue()"
+      [attr.aria-valuetext]="alidadeText()"
+      (input)="turnAlidade(alidade.value)"
+    />
+  </div>
+  <div class="slider">
+    <label for="day">Data</label>
+    <input
+      #day
+      id="day"
+      type="range"
+      min="0"
+      max="364"
+      step="1"
+      [value]="state.day()"
+      [attr.aria-valuetext]="dayText()"
+      (input)="state.setDay(+day.value)"
+    />
+  </div>
+}

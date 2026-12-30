@@ -1,0 +1,91 @@
+<section aria-labelledby="outside">
+  <div>
+    <h2 class="display" id="outside">Agora lá fora</h2>
+    @if (lesson() === 3) {
+      <p>
+        Leva o teu astrolábio de papel para um sítio com sol e repete os cinco passos. Depois,
+        compara com o relógio.
+      </p>
+    } @else {
+      <p>
+        Pega no teu astrolábio de papel e procura nele o que viste aqui: o horizonte, o zénite, o
+        anel das horas e o calendário.
+      </p>
+    }
+  </div>
+
+  <div class="with">
+    @if (lesson() === 3) {
+      <p class="sun-warning">
+        Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Olha só para a sombra
+        e para a mancha de luz. Fica sempre com o Sol nas tuas costas ou de lado.
+      </p>
+      <p class="low">
+        Também não meças com o Sol quase no horizonte: a mancha de luz fica fraca, e há casas e
+        árvores à frente.
+      </p>
+    }
+
+    @if (municipality(); as chosen) {
+      <ul class="boxes" role="list">
+        @if (lesson() === 3) {
+          <li>
+            <span class="label">Quando medir</span>
+            <strong>de manhã ou à tarde</strong>
+            @if (hours(); as not) {
+              <span
+                >Hoje ({{ chosen.name }}), não meças entre as {{ not.from }} e as
+                {{ not.to }}.</span
+              >
+            }
+          </li>
+          <li>
+            <span class="label">Leva contigo</span>
+            <strong>a tabela da página 9</strong>
+            <span>e um lápis</span>
+          </li>
+          <li>
+            <span class="label">Conta com</span>
+            <strong>15 a 30 minutos</strong>
+            <span>de diferença, nas primeiras vezes</span>
+          </li>
+        } @else {
+          <li>
+            <span class="label">Leva contigo</span>
+            <strong>o teu astrolábio</strong>
+            <span>feito para o teu concelho</span>
+          </li>
+          <li>
+            <span class="label">Procura primeiro</span>
+            <strong>o horizonte</strong>
+            <span>a linha mais grossa da placa</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-place-warning>
+        Falta o concelho. Escolhe um na lista para usares o teu céu.
+      </app-place-warning>
+      <button type="button" (click)="choose.emit()">Escolher o concelho</button>
+      <p class="soft">Podes continuar a lição com o exemplo do Porto.</p>
+    }
+
+    <h3>Erros comuns</h3>
+    <ul class="mistakes">
+      @if (lesson() === 3) {
+        <li>Usar o lado errado da placa: E de manhã, O de tarde.</li>
+        <li>Ler a curva errada: vão de 5 em 5 graus.</li>
+        <li>Ler a outra ponta da régua, ou a borda que não passa pelo centro.</li>
+        <li>Esquecer a tabela, ou somar outra vez a hora de verão.</li>
+        <li>
+          O lugar do Sol não chega à curva? Vê outra vez a data e a altura, ou mede mais longe do
+          meio-dia solar.
+        </li>
+      } @else {
+        <li>Ler na outra ponta da alidade.</li>
+        <li>Enganar-se no mês do calendário.</li>
+        <li>Ler o número do dia como se fosse o grau do signo.</li>
+      }
+    </ul>
+  </div>
+</section>

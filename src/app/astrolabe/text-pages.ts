@@ -123,7 +123,7 @@ const INDEX_PAGE = {
   boxes: { top: 49.5, height: 25.5, lefts: [41, 84, 151], widths: [40, 64, 44] },
   test: 79.5,
   columns: { number: 41, title: 64, paper: 128 },
-  rowHeight: 9.9,
+  rowHeight: 9.4,
 };
 
 /** Page 1: what to know before printing, the index, the two retes and the materials. */
@@ -238,20 +238,21 @@ export function buildOverview(values: OverviewValues): TextPage {
         text(rete.stars, { width: inner, size: 2.85, lineHeight: 3.4 }),
         text(rete.needs, { width: inner, size: 2.85, lineHeight: 3.4, styles: MUTED }),
         text(rete.work, { width: inner, size: 2.85, lineHeight: 3.4, styles: MUTED }),
+        ...(rete.limit ? [text(rete.limit, { width: inner, size: 2.85, lineHeight: 3.4 })] : []),
       ],
       0.3,
     ),
   );
-  const height = Math.max(...cards.map((c) => c.height)) + 4;
+  const height = Math.max(...cards.map((c) => c.height)) + 3;
   cards.forEach((block, i) => {
     const x = left + i * (card + 4);
     elements.push(
       rounded(x, y, card, height, 'box'),
       ...smallRete(i ? values.retes.paper : values.retes.film, x + 13, y + height / 2, 11.5),
-      ...block.draw(x + 25.5, y + 2),
+      ...block.draw(x + 25.5, y + 1.5),
     );
   });
-  y += height + 4.5;
+  y += height + 3.5;
 
   label(content.materialsHeading, y);
   y += 3;
@@ -270,7 +271,7 @@ export function buildOverview(values: OverviewValues): TextPage {
   for (let row = 0; row < materials.length; row += 3) {
     const shown = materials.slice(row, row + 3);
     shown.forEach((material, i) => elements.push(...material.draw(left + i * third, y)));
-    y += Math.max(...shown.map((m) => m.height)) + 1.5;
+    y += Math.max(...shown.map((m) => m.height)) + 1;
   }
   y = draw(
     stack(

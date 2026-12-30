@@ -7,6 +7,10 @@
 export const SUN_WARNING =
   'Nunca olhes para o Sol através das miras. Usa só a sombra ou a luz projetada.';
 
+/** The card hides the plate at the Sun's place (docs/lessons-method.md, "The card rete in winter"). */
+export const CARD_RETE_SUN_LIMIT =
+  'De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol.';
+
 export const AUTHOR_NAME = 'Laura Acuña';
 export const AUTHOR_URL = 'https://github.com/Lauriacunia';
 

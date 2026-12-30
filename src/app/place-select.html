@@ -1,0 +1,35 @@
+@if (municipalities.error()) {
+  <div class="error" role="alert">
+    <p>
+      Não deu para carregar a lista de concelhos. Tenta outra vez. Se continuar a falhar, recarrega
+      a página.
+    </p>
+    <button type="button" (click)="reload()">Tentar outra vez</button>
+  </div>
+}
+
+<div class="field">
+  <label class="label" for="place">O teu concelho</label>
+  <div class="select">
+    <select
+      #placeSelect
+      id="place"
+      [attr.aria-invalid]="invalid() || null"
+      [attr.aria-describedby]="describedBy()"
+      (change)="choose(placeSelect.value)"
+    >
+      <option value="" [selected]="!selected()">
+        {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolhe um concelho' }}
+      </option>
+      @for (municipality of all(); track municipality.slug) {
+        <option [value]="municipality.slug" [selected]="municipality === selected()">
+          {{ municipality.name }} ({{ municipality.districtOrIsland }})
+        </option>
+      }
+    </select>
+    <svg class="arrow" aria-hidden="true" focusable="false" viewBox="0 0 12 8">
+      <path fill="none" stroke="currentColor" stroke-width="1.75" d="m1 1.5 5 5 5-5" />
+    </svg>
+  </div>
+  <ng-content />
+</div>

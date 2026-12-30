@@ -13,7 +13,9 @@ import {
 import { titlePlace } from './astrolabe/data/page-text';
 import type { Municipality } from './astrolabe/data/types';
 import { PdfDownload } from './pdf-download';
+import { PlaceSelect } from './place-select';
 import { PlaceStore } from './place-store';
+import { PlaceWarning } from './place-warning';
 
 interface Result {
   municipality: Municipality;
@@ -23,6 +25,7 @@ interface Result {
 /** The list of municipalities, the download button and what they have to say. */
 @Component({
   selector: 'app-download-panel',
+  imports: [PlaceSelect, PlaceWarning],
   templateUrl: './download-panel.html',
   styleUrl: './download-panel.scss',
 })
@@ -31,10 +34,10 @@ export class DownloadPanel {
   private readonly pdf = inject(PdfDownload);
   private readonly injector = inject(Injector);
   private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('downloadButton');
-  private readonly select = viewChild.required<ElementRef<HTMLSelectElement>>('placeSelect');
+  private readonly select = viewChild.required(PlaceSelect);
 
   protected readonly municipalities = this.place.municipalities;
-  protected readonly all = this.place.all;
+  private readonly all = this.place.all;
   protected readonly selected = this.place.selected;
 
   /** The download was asked for without a municipality. Choosing one clears the warning. */
@@ -68,10 +71,6 @@ export class DownloadPanel {
     return `Já está! O teu PDF chama-se ${fileName(result.municipality.slug)}. Antes de o imprimires, vê as definições aqui em baixo.`;
   });
 
-  protected choose(slug: string): void {
-    this.place.choose(slug);
-  }
-
   protected download(): void {
     if (this.generating()) return;
     const municipality = this.selected();
@@ -79,12 +78,6 @@ export class DownloadPanel {
     else if (this.municipalities.isLoading()) this.tooSoon.set(true);
     // With no list to choose from, the page already says what is wrong.
     else if (this.municipalities.hasValue()) this.warn();
-  }
-
-  protected reload(): void {
-    // The retry button goes away, so the focus moves to the list first.
-    this.select().nativeElement.focus();
-    this.municipalities.reload();
   }
 
   protected retry(): void {
@@ -114,7 +107,7 @@ export class DownloadPanel {
   private warn(): void {
     this.missing.set(true);
     // After rendering, so that a screen reader finds the warning on the list it moves to.
-    afterNextRender(() => this.select().nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.select().focus(), { injector: this.injector });
   }
 }
 

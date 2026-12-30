@@ -3,6 +3,8 @@
 //
 // `\u00a0` is a non-breaking space: it keeps a number on the same line as its unit.
 
+import { CARD_RETE_SUN_LIMIT } from './astrolabe/data/page-text';
+
 export const INTRO =
   'Imprime, recorta, cola e junta tudo. Não precisas de saber astronomia para o montar. **Cortar o cartão com o x-ato é trabalho para um adulto.**';
 
@@ -68,6 +70,7 @@ export function retes(counts?: { stars: number; openings: number }) {
       letter: 'A',
       name: 'Película',
       page: 'página\u00a04',
+      note: undefined,
       rows: rows(
         'Película própria para a tua impressora, ou uma loja de cópias',
         'Muitas, com as linhas das constelações',
@@ -79,6 +82,7 @@ export function retes(counts?: { stars: number; openings: number }) {
       letter: 'B',
       name: 'Cartolina',
       page: 'página\u00a05',
+      note: CARD_RETE_SUN_LIMIT,
       rows: rows(
         'Cartolina e x-ato',
         counts ? `${counts.stars} estrelas brilhantes, quase todas na ponta de um bico` : '—',

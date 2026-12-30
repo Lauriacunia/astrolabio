@@ -1,80 +1,76 @@
-import { Component, computed, inject, linkedSignal, resource } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { BrandMark } from './brand-mark';
-import { DownloadPanel } from './download-panel';
-import { HeroVisual } from './hero-visual';
-import { MakeSection } from './make-section';
-import { PartsSection } from './parts-section';
 import { PlaceStore } from './place-store';
-import { PreviewBuilder } from './preview/preview-builder';
-import type { Parts, Preview } from './preview/preview.types';
-import { PrintSettings } from './print-settings';
-import { Reveal } from './reveal';
 import { SiteFooter } from './site-footer';
-import { YourAstrolabe } from './your-astrolabe';
 
-/** Shown, and named as an example, until a municipality is chosen. */
-const EXAMPLE = 'porto';
+const pathOf = (url: string): string => url.split(/[?#]/)[0];
 
+/** What the pages share: the header, the footer and the chosen municipality. */
 @Component({
   selector: 'app-root',
-  imports: [
-    BrandMark,
-    DownloadPanel,
-    HeroVisual,
-    MakeSection,
-    PartsSection,
-    PrintSettings,
-    Reveal,
-    SiteFooter,
-    YourAstrolabe,
-  ],
+  imports: [BrandMark, RouterLink, RouterOutlet, SiteFooter],
   providers: [PlaceStore],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
+  private readonly router = inject(Router);
   private readonly place = inject(PlaceStore);
-  private readonly builder = inject(PreviewBuilder);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
-  /** The municipality to draw. The example is not a choice: it stays out of the address. */
-  private readonly shown = computed(
-    () => this.place.selected() ?? this.place.all().find(({ slug }) => slug === EXAMPLE),
+  private readonly path = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => pathOf(event.urlAfterRedirects)),
+    ),
+    { initialValue: pathOf(this.router.url) },
   );
-  protected readonly example = computed(() => !this.place.selected());
+  protected readonly onHome = computed(() => this.path() === '/');
+  protected readonly onLearn = computed(() => this.path().startsWith('/aprender'));
+  /** The code of the lessons is on its way. */
+  protected readonly opening = computed(
+    () =>
+      !this.onLearn() &&
+      !!this.router.currentNavigation()?.extractedUrl.toString().startsWith('/aprender'),
+  );
 
-  /** The top of this page. The base address is `/`, so a bare `#top` would drop `?place=`. */
+  /** `?place=`, carried from one page to the other. */
+  protected readonly query = computed(() => ({ place: this.place.slug() }));
+  /** The top of the first page. The base address is `/`, so a bare `#top` would drop `?place=`. */
   protected readonly top = computed(() => {
-    const slug = this.place.selected()?.slug;
+    const slug = this.place.slug();
     return slug ? `?place=${slug}#top` : '#top';
   });
 
-  private readonly drawing = resource({
-    params: () => this.shown(),
-    loader: ({ params, abortSignal }) => this.builder.build(params, abortSignal),
-  });
-  protected readonly failed = computed(() => !!this.drawing.error());
-  /** No drawing is coming: it failed, or the list it is chosen from did. */
-  protected readonly unavailable = computed(
-    () => this.failed() || !!this.place.municipalities.error(),
-  );
-
-  /** The last drawing stays while the next one is made. It names its own municipality. */
-  protected readonly preview = linkedSignal<
-    { value: Preview | undefined; failed: boolean },
-    Preview | undefined
-  >({
-    source: () => ({
-      value: this.drawing.hasValue() ? this.drawing.value() : undefined,
-      failed: this.failed(),
-    }),
-    computation: ({ value, failed }, previous) => (failed ? undefined : (value ?? previous?.value)),
-  });
-  protected readonly updating = computed(() => this.drawing.isLoading());
-
-  /** The retes do not change with the municipality, so a later failure does not lose them. */
-  protected readonly parts = linkedSignal<Preview | undefined, Parts | undefined>({
-    source: this.preview,
-    computation: (preview, previous) => preview?.parts ?? previous?.value,
-  });
+  constructor() {
+    const injector = inject(Injector);
+    let shown = this.router.navigated ? pathOf(this.router.url) : undefined;
+    // On moving to another page, the focus goes to its title, which a screen reader then says.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(({ urlAfterRedirects }) => {
+        const before = shown;
+        shown = pathOf(urlAfterRedirects);
+        if (before === undefined || before === shown) return;
+        afterNextRender(
+          () => this.main().nativeElement.querySelector('h1')?.focus({ preventScroll: true }),
+          { injector },
+        );
+      });
+  }
 }

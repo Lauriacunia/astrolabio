@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  background-color: var(--color-night);
+  background-image: radial-gradient(circle, var(--color-night-dot) 1px, transparent 1.6px);
+  background-size: 24px 24px;
+  color: var(--color-starlight);
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem 3rem;
+  padding: 3rem var(--gutter);
+}
+
+.display {
+  color: var(--color-starlight);
+  font-size: min(clamp(2rem, 6vw, 4.5rem), 11vw);
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.sun-warning {
+  padding: 1rem 1.125rem;
+  border: 3px solid var(--color-lavender);
+  border-radius: 0.75rem;
+  font-weight: 600;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--color-lavender);
+    border-radius: 0.875rem;
+    background: var(--color-night);
+  }
+
+  .label {
+    color: var(--color-lavender);
+    font-size: 0.75rem;
+  }
+
+  span:last-child {
+    color: var(--color-lavender);
+    font-size: 0.875rem;
+  }
+}
+
+app-place-warning {
+  margin-bottom: 1rem;
+}
+
+button {
+  display: block;
+  min-height: 2.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--color-lavender);
+  background: none;
+  color: var(--color-starlight);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline-color: var(--color-lavender);
+}
+
+.soft {
+  color: var(--color-lavender);
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+}
+
+.mistakes {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+@media (min-width: 60rem) {
+  section {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

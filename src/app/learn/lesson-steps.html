@@ -1,0 +1,51 @@
+@if (lesson(); as open) {
+  <ol role="list" aria-label="Passos da lição">
+    @for (each of open.steps; track each.title; let i = $index) {
+      <li [class.done]="i < index()">
+        <button
+          type="button"
+          [attr.aria-current]="i === index() ? 'step' : null"
+          (click)="chosen.emit(i)"
+        >
+          <span class="number" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="name">
+            <strong>{{ each.title }}</strong>
+            <span class="short">{{ each.short }}</span>
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  @if (step(); as now) {
+    <div class="detail">
+      <h3 #heading tabindex="-1">
+        <span class="label count">
+          Lição {{ number() }} · passo {{ index() + 1 }} de {{ open.steps.length }}
+        </span>
+        {{ now.title }}
+      </h3>
+      @for (paragraph of now.text; track paragraph) {
+        <p>{{ paragraph }}</p>
+      }
+      @if (now.parts; as parts) {
+        <ol class="parts">
+          @for (part of parts; track part.title) {
+            <li>
+              <strong>{{ part.title }}</strong> {{ part.text }}
+            </li>
+          }
+        </ol>
+      }
+    </div>
+  }
+
+  @if (last()) {
+    @if (open.improve; as better) {
+      <div class="improve">
+        <h3>{{ better.title }}</h3>
+        <p>{{ better.text }}</p>
+      </div>
+    }
+  }
+}

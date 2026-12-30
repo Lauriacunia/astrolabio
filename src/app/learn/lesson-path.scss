@@ -1,0 +1,110 @@
+:host {
+  display: block;
+  padding: 2rem var(--gutter);
+  border-top: 1px solid var(--color-line);
+}
+
+ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+
+  /* The dashed line to the next lesson. */
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 3rem;
+    bottom: 0;
+    left: calc(1.5rem - 0.5px);
+    border-left: 1px dashed var(--color-line);
+  }
+}
+
+a,
+.closed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 3rem;
+  padding-bottom: 0.75rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+a {
+  font-weight: 600;
+
+  &:hover .title {
+    text-decoration: underline;
+  }
+}
+
+.closed {
+  color: var(--color-muted-ink);
+}
+
+.number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--color-violet-blue);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-violet-blue);
+  font-weight: 600;
+}
+
+.closed .number {
+  border-color: var(--color-lavender);
+  color: var(--color-muted-ink);
+}
+
+.open .number {
+  background: var(--color-violet-blue);
+  color: #fff;
+}
+
+.title {
+  max-width: 11rem;
+}
+
+.when {
+  font-size: 0.6875rem;
+}
+
+@media (min-width: 48rem) {
+  ol {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  li:not(:last-child)::before {
+    top: 1.5rem;
+    bottom: auto;
+    left: calc(50% + 1.5rem);
+    width: calc(100% - 3rem);
+    border-left: 0;
+    border-top: 1px dashed var(--color-line);
+  }
+
+  a,
+  .closed {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
+    text-align: center;
+  }
+
+  .when {
+    margin-top: -0.25rem;
+  }
+}

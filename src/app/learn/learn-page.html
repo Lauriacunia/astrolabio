@@ -1,0 +1,159 @@
+<div class="top dots">
+  <div>
+    <h1 class="display" tabindex="-1">Aprende a usar o teu astrolábio</h1>
+    <p>Experimenta primeiro aqui. Depois, faz lá fora com o teu.</p>
+  </div>
+
+  <div class="where">
+    <app-place-select
+      [invalid]="missing()"
+      [describedBy]="missing() ? 'now-warning' : selected() ? null : 'example-note'"
+    >
+      @if (missing()) {
+        <app-place-warning id="now-warning">
+          Falta o concelho. Escolhe um na lista para usares o teu céu.
+        </app-place-warning>
+      }
+    </app-place-select>
+    @if (selected(); as municipality) {
+      <p class="label chosen">
+        <span class="bracket">{{ municipality.name }} · {{ latitude() }}</span>
+      </p>
+    } @else {
+      <p class="example" id="example-note">
+        Estás a ver o exemplo do Porto. Escolhe o teu concelho para aprenderes com o teu céu.
+      </p>
+    }
+  </div>
+</div>
+
+<app-lesson-path [place]="slug()" />
+
+<section class="sheet" aria-labelledby="lesson-title">
+  <div class="side">
+    <h2 class="side-title" id="lesson-title" #lessonTitle tabindex="-1">{{ name() }}</h2>
+  </div>
+
+  <div class="content board">
+    <div class="instruction">
+      <!-- Both lessons involve the Sun, so the warning comes before the first step of either. -->
+      <p class="sun-warning">
+        Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Olha só para a sombra
+        e para a mancha de luz. Fica sempre com o Sol nas tuas costas ou de lado.
+      </p>
+
+      @if (lessons.lesson(); as lesson) {
+        <div class="before">
+          @for (paragraph of lesson.before; track paragraph) {
+            <p>{{ paragraph }}</p>
+          }
+          @if (lessons.number() === 3) {
+            <p>
+              <strong>Quando medir?</strong> O meio-dia solar é às 12:00 mais o valor da tabela. Não
+              meças nas duas horas antes nem nas duas horas depois. De novembro a janeiro, deixa
+              duas horas e meia. Perto do meio-dia, a altura do Sol quase não muda, e um erro
+              pequeno na altura dá um erro grande na hora.
+            </p>
+            <p>
+              <strong>Tens a aranha de cartolina?</strong> {{ cardReteLimit }} A cartolina tapa as
+              curvas no lugar do Sol. Nesses dias, faz esta lição no ecrã e, lá fora, experimenta as
+              horas por uma estrela. Com a aranha A, de película, podes fazer a lição todo o ano.
+            </p>
+          }
+        </div>
+      }
+
+      <app-lesson-steps (chosen)="go($event)" />
+      <app-practice-box />
+    </div>
+
+    <div class="instrument dots">
+      @if (layers(); as drawn) {
+        <app-astrolabe-stage
+          [side]="state.side()"
+          [layers]="drawn"
+          [label]="label()"
+          [rete]="state.rete()"
+          [rule]="state.rule()"
+          [alidade]="state.alidade()"
+          [latitude]="state.latitude()"
+          [curve]="state.curve()"
+          [sun]="markedSun()"
+          [plateOnly]="state.plateOnly()"
+          [lights]="state.lights()"
+          [light]="state.rays()"
+          (turned)="state.turn($event.part, $event.turn)"
+        />
+        <p class="legend">
+          @if (state.side() === 'front') {
+            @if (state.sunMarked()) {
+              <span class="key sun">Lugar do Sol</span>
+            }
+            @if (state.curve() !== undefined) {
+              <span class="key curve">Curva da sua altura</span>
+            }
+          } @else if (state.rays() !== undefined) {
+            <span class="key rays">Luz do Sol</span>
+          }
+        </p>
+      } @else if (failed()) {
+        <p class="pending">Não deu para mostrar o desenho. Recarrega a página.</p>
+      } @else {
+        <p class="pending">A desenhar o astrolábio…</p>
+      }
+    </div>
+
+    <div class="controls">
+      <app-astrolabe-controls />
+      @if (!state.plateOnly()) {
+        <p class="label hint"><span class="bracket">Arrasta ou usa os controlos</span></p>
+        <p class="touch">Com o dedo, começa a arrastar para o lado.</p>
+      }
+    </div>
+
+    <div class="reading">
+      @if (readings().length) {
+        <app-readings-chain [readings]="readings()" />
+      }
+    </div>
+
+    <div class="next">
+      @if (lessons.index() < last()) {
+        <button type="button" class="primary" (click)="go(lessons.index() + 1)">
+          Passo seguinte
+        </button>
+      } @else if (lessons.number() === 1) {
+        <a
+          class="primary"
+          routerLink="/aprender"
+          [queryParams]="{ place: slug(), lesson: 3 }"
+          scroll="manual"
+        >
+          Lição 3: As horas pelo Sol
+        </a>
+      }
+      @if (lessons.index() > 0) {
+        <button type="button" (click)="go(lessons.index() - 1)">Passo anterior</button>
+      }
+      @if (state.live()) {
+        <button type="button" (click)="backToLesson()">Voltar ao passo</button>
+      }
+      <button type="button" (click)="showNow()">Agora</button>
+      <p class="about">
+        @if (selected(); as municipality) {
+          Põe o céu deste momento ({{ municipality.name }}).
+        } @else {
+          «Agora» mostra o céu deste momento. Precisa do teu concelho.
+        }
+      </p>
+      <p class="found" role="status">{{ now() }}</p>
+    </div>
+  </div>
+</section>
+
+<app-outside-band
+  [lesson]="lessons.number()"
+  [municipality]="selected()"
+  [today]="today"
+  (choose)="chooseMunicipality()"
+/>

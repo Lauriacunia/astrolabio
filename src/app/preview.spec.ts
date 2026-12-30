@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { App } from './app';
+import { routes } from './app.routes';
 import { SUN_WARNING } from './astrolabe/data/page-text';
 import type { Municipality } from './astrolabe/data/types';
 import { PdfDownload } from './pdf-download';
@@ -16,7 +17,7 @@ describe('preview', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: PdfDownload, useValue: pdf }],
+      providers: [provideRouter(routes), { provide: PdfDownload, useValue: pdf }],
     });
   });
 
@@ -349,8 +350,16 @@ describe('preview', () => {
       expect(make).toContain('Recorta o corpo (trabalho para um adulto)');
       expect(make).toContain('Recortar 11 aberturas');
       expect(make).toContain('E depois? O astrolábio dá a hora solar');
-      expect(make).toContain('O guia para usar o Sol vem em breve.');
+      expect(make).toContain('O guia para usar o Sol está em «Aprende».');
       expect(make).toContain('2 anilhas');
+    });
+
+    it('links the guide of the Sun to lesson 3, keeping the municipality', async () => {
+      await open('/?place=faro');
+
+      expect(get('app-make-section a[href*="aprender"]').getAttribute('href')).toBe(
+        '/aprender?place=faro&lesson=3',
+      );
     });
   });
 });

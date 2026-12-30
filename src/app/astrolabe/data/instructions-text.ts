@@ -5,7 +5,7 @@
 // `\u00a0` is a non-breaking space: it keeps a number on the same line as its unit.
 
 import { pageNumber, printerPage, type PageName } from '../page-order';
-import { SUN_WARNING } from './page-text';
+import { CARD_RETE_SUN_LIMIT, SUN_WARNING } from './page-text';
 
 /** The words of the front cover. */
 export const coverText = ({ place, latitude }: { place: string; latitude: string }) => ({
@@ -114,6 +114,7 @@ export const overviewText = ({
       stars: `${stars} estrelas brilhantes, quase todas na ponta de um bico`,
       needs: 'Precisas de cartolina e x-ato',
       work: `Recortar ${openings} aberturas · Média, com ajuda de um adulto`,
+      limit: CARD_RETE_SUN_LIMIT,
     },
   ],
   materialsHeading: 'MATERIAIS',
@@ -339,12 +340,12 @@ export const timeTableText = ({
   stepsHeading: 'Primeiros passos: as horas por uma estrela',
   steps: [
     'De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha **(não a Polar)** alinhada com os dois entalhes das miras.{fig:8} Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.',
-    'Ainda no verso, põe a borda da alidade na data de hoje. Lê o signo e o grau: é o lugar do Sol.',
+    'Ainda no verso, põe a borda da alidade na data de hoje. Depois da meia-noite, usa a data em que a noite começou. Lê o signo e o grau: é o lugar do Sol.',
     'Na frente, roda a aranha até a estrela ficar na curva dessa altura: do lado E se está a subir, do lado O se está a descer.',
     'Sem mexeres na aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.',
-    'Soma o valor da tabela. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.',
+    'Soma o valor da tabela, com a mesma data. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.',
   ],
-  later: 'Em breve haverá um guia mais completo, com o Sol e outras experiências.',
+  later: 'No site, em «Aprende», há um guia passo a passo para as horas pelo Sol.',
   missingHeading: 'Faltam estrelas?',
   missing:
     'Antares e Fomalhaut veem-se de Portugal, mas não estão na aranha. Ficam mais a sul do que o Trópico de Capricórnio, que é o limite deste astrolábio.',

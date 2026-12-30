@@ -314,3 +314,135 @@ The drawings of the steps and of the two retes are decoration: they have an empt
 | Já está! | Natural for «it's ready»? |
 | E depois? | Could it sound like «so what?» |
 | atache, x-ato, anilhas, película | Are these the everyday words in a stationery shop? |
+
+## 11. The page «Aprende» and two notices (2026-12-29)
+
+Where this section and an earlier one differ, this one holds: the header no longer names the municipality (first two rows of section 10).
+
+| Where | Text | Spanish |
+| --- | --- | --- |
+| Header link, in brackets, both pages | Aprende | Aprende |
+| `<title>` of `/aprender` | Aprende a usar o teu astrolábio · Astrolab | Aprende a usar tu astrolabio · Astrolab |
+| `description` of `/aprender` | Aprende a usar um astrolábio: experimenta no ecrã com o astrolábio do teu concelho, roda as peças e lê a altura, o lugar do Sol e as horas. | Aprende a usar un astrolabio: prueba en la pantalla con el astrolabio de tu municipio, gira las piezas y lee la altura, el lugar del Sol y la hora. |
+| Title | Aprende a usar o teu astrolábio | Aprende a usar tu astrolabio |
+| Line under it | Experimenta primeiro aqui. Depois, faz lá fora com o teu. | Prueba primero aquí. Después, hazlo fuera con el tuyo. |
+| Note, no municipality | Estás a ver o exemplo do Porto. Escolhe o teu concelho para aprenderes com o teu céu. | Estás viendo el ejemplo de Oporto. Elige tu municipio para aprender con tu cielo. |
+| Label, municipality chosen | {concelho} · {latitude} | {municipio} · {latitud} |
+| Side title | Experimenta | Prueba |
+| Sun warning | Nunca olhes para o Sol, nem através das miras nem ao longo da alidade. Olha só para a sombra e para a mancha de luz. Fica sempre com o Sol nas tuas costas ou de lado. | Nunca mires al Sol, ni a través de las miras ni a lo largo de la alidada. Mira solo la sombra y la mancha de luz. Quédate siempre con el Sol a tu espalda o de lado. |
+| Heading | Roda as peças | Gira las piezas |
+| Text | Na frente, roda a aranha, que é o mapa do céu: o lugar do Sol sobe e desce pelas curvas de altura. Põe a régua sobre ele para leres a hora solar. | En la cara delantera, gira la araña, que es el mapa del cielo: el lugar del Sol sube y baja por las curvas de altura. Pon la regla sobre él para leer la hora solar. |
+| Text | No verso, roda a alidade para leres uma altura. Muda a data para veres onde está o Sol no zodíaco. | En el dorso, gira la alidada para leer una altura. Cambia la fecha para ver dónde está el Sol en el zodiaco. |
+| Side control | Lado do astrolábio (for screen readers) · Frente · Verso | Lado del astrolabio · Cara delantera · Dorso |
+| Sliders | Aranha · Régua · Alidade · Data | Araña · Regla · Alidada · Fecha |
+| Slider values | Sol a {altura}° de altura, a leste (a oeste) · Sol abaixo do horizonte, a leste · Lugar do Sol a leste · Hora solar {h:mm} · Altura {altura}° · {dia} de {mês}, Sol em {signo} {grau}° | Sol a {altura}° de altura, al este (al oeste) · Sol bajo el horizonte, al este · Lugar del Sol al este · Hora solar · Altura · {día} de {mes}, Sol en {signo} {grado}° |
+| Hints | Arrasta ou usa os controlos · Com o dedo, começa a arrastar para o lado. | Arrastra o usa los controles · Con el dedo, empieza a arrastrar hacia un lado. |
+| Legend | Lugar do Sol · Curva da sua altura · Luz do Sol | Lugar del Sol · Curva de su altura · Luz del Sol |
+| Text alternative of the astrolabe | Astrolábio virtual (exemplo: {concelho}): a frente (o verso). | Astrolabio virtual (ejemplo: {municipio}): la cara delantera (el dorso). |
+| Drawing not ready | A desenhar o astrolábio… | Dibujando el astrolabio… |
+| Drawing failed | Não deu para mostrar o desenho. Recarrega a página. | No se pudo mostrar el dibujo. Recarga la página. |
+| Name of the list of readings | Leituras | Lecturas |
+| Box 1 | Altura do Sol · no lugar do Sol, na placa (na ponta de cima da alidade) · abaixo do horizonte | Altura del Sol · en el lugar del Sol, en la placa (en la punta de arriba de la alidada) · bajo el horizonte |
+| Box 2 | Lugar do Sol · {signo} · {dia} de {mês} | Lugar del Sol |
+| Box 3 | Hora solar · na ponta da régua | Hora solar · en la punta de la regla |
+| Box 4 | Hora do relógio · soma {h:mm} da tabela | Hora del reloj · suma {h:mm} de la tabla |
+| Hidden reading, for screen readers | por descobrir | por descubrir |
+| Button | Agora | Ahora |
+| Under the button | Põe o céu deste momento sobre {concelho}. · «Agora» mostra o céu deste momento. Precisa do teu concelho. | Pone el cielo de este momento sobre {municipio}. · «Ahora» muestra el cielo de este momento. Necesita tu municipio. |
+| Yellow warning | Falta o concelho. Escolhe um na lista para usares o teu céu. | Falta el municipio. Elige uno de la lista para usar tu cielo. |
+| Result of «Agora» | Céu de agora em {concelho}, às {hh:mm}. | Cielo de ahora en {municipio}, a las {hh:mm}. |
+| Added, Sun down | O Sol está abaixo do horizonte: não há sombra para medir. | El Sol está bajo el horizonte: no hay sombra que medir. |
+| Added, poor hour | Não é boa hora para medir o Sol: um erro pequeno na altura dá um erro grande na hora. | No es buena hora para medir el Sol: un error pequeño en la altura da un error grande en la hora. |
+| «Como fazer», box of rete B | De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol. | Del 17 de noviembre al 25 de enero no se puede leer la hora por el Sol. |
+| «E depois?», new sentence | Depois da meia-noite, usa a data em que a noite começou, na alidade e na tabela. | Después de medianoche, usa la fecha en la que empezó la noche, en la alidada y en la tabla. |
+
+The list, its loading and error texts are those of the first page.
+
+## 12. Lessons 1 and 3 on «Aprende» (2026-12-29)
+
+Where this section and section 11 differ, this one holds: the side title is now the name of the lesson, the two «Roda as peças» paragraphs are gone, and the box notes are those below.
+
+Braces stand for numbers and names that the app calculates. «mine» in the last column marks a sentence that is not taken from `docs/lessons-method.md` or the mockups, for the expert to check.
+
+| Where | Text | Spanish | Source |
+| --- | --- | --- | --- |
+| Name of the path | Caminho das seis lições | Camino de las seis lecciones | mine |
+| Lessons | Conhece o teu astrolábio · Mede uma altura · As horas pelo Sol · As horas por uma estrela · Quando nasce e se põe o Sol · O céu desta noite | Conoce tu astrolabio · Mide una altura · La hora por el Sol · La hora por una estrella · Cuándo sale y se pone el Sol · El cielo de esta noche |  |
+| Lesson not ready | em breve | próximamente |  |
+| Step list name · counter | Passos da lição · Lição {n} · passo {k} de {total} | Pasos de la lección · Lección {n} · paso {k} de {total} |  |
+| L1, before | Começa pela placa. Tirámos a aranha e a régua, para a veres bem. | Empieza por la placa. Quitamos la araña y la regla para que la veas bien. | mine |
+| L1 step 1 | O horizonte · A linha mais grossa. · Acima desta linha está o céu que podes ver. Abaixo está o que fica escondido. Aqui o sul (S) fica em cima e o leste (E) à esquerda, ao contrário dos mapas. | El horizonte · La línea más gruesa. · Encima de esta línea está el cielo que puedes ver. Debajo queda lo escondido. Aquí el sur (S) queda arriba y el este (E) a la izquierda, al revés que en los mapas. | mine |
+| L1 question 1 | Encontra o horizonte, a linha mais grossa. De que lado nasce o Sol? · Lado · E, à esquerda · O, à direita | Encuentra el horizonte, la línea más gruesa. ¿Por qué lado sale el Sol? |  |
+| L1 step 2 | O zénite · O ponto por cima da tua cabeça. · O ponto aceso é o zénite. | El cenit · El punto sobre tu cabeza. · El punto encendido es el cenit. | mine (last sentence) |
+| L1 question 2 | Procura o zénite, o ponto por cima da tua cabeça. A que altura está? | Busca el cenit, el punto sobre tu cabeza. ¿A qué altura está? |  |
+| L1 step 3 | As curvas de altura · Uma curva para cada altura. · Cada curva junta os pontos do céu que estão à mesma altura. | Las curvas de altura · Una curva para cada altura. · Cada curva une los puntos del cielo que están a la misma altura. | mine |
+| L1 question 3 | Que curva de altura passa pelo centro? É a altura da Estrela Polar, mais ou menos. | ¿Qué curva de altura pasa por el centro? Es la altura de la Polar, más o menos. |  |
+| L1 step 4 | O Sol ao meio-dia · No dia mais longo e no mais curto. · Os círculos acesos são os caminhos do Sol nesses dois dias: o pequeno é o do dia mais longo, o grande é o do mais curto. Ao meio-dia solar, o Sol está na linha vertical, para cima do centro. | El Sol al mediodía · El día más largo y el más corto. · Los círculos encendidos son los caminos del Sol esos dos días: el pequeño es el del día más largo y el grande, el del más corto. Al mediodía solar, el Sol está en la línea vertical, por encima del centro. | expert |
+| L1 question 4 | A que altura chega o Sol ao meio-dia solar, no dia mais longo? E no mais curto? | ¿A qué altura llega el Sol al mediodía solar el día más largo? ¿Y el más corto? |  |
+| L1 step 5 | O anel das horas · À volta de tudo. · O anel de fora mostra as horas solares. | El anillo de las horas · Alrededor de todo. · El anillo de fuera muestra las horas solares. | mine |
+| L1 question 5 | No anel das horas, que hora está em cima? Quanto vale cada traço pequeno? · Hora em cima · Minutos de cada traço | En el anillo de las horas, ¿qué hora está arriba? ¿Cuánto vale cada raya pequeña? |  |
+| L1 step 6 | O verso · O calendário e o zodíaco. · No verso, o calendário diz-te em que lugar do zodíaco está o Sol em cada dia. Põe a borda reta da alidade, a que passa pelo centro, numa data e lê o signo e o grau na mesma ponta. | El dorso · El calendario y el zodiaco. · En el dorso, el calendario te dice en qué lugar del zodiaco está el Sol cada día. Pon el borde recto de la alidada, el que pasa por el centro, en una fecha y lee el signo y el grado en la misma punta. | mine |
+| L1 question 6 | No verso, procura o dia 1 de maio. Em que signo e grau está o Sol? | En el dorso, busca el 1 de mayo. ¿En qué signo y grado está el Sol? |  |
+| L1, after each answer but 3 | No teu astrolábio de papel, faz o mesmo. | En tu astrolabio de papel, haz lo mismo. | mine |
+| L1 answers | Do lado E, à esquerda. · 90°. · {φ}°, mais ou menos. · {a}° no dia mais longo e {b}° no mais curto. · Em cima está o 12, o meio-dia. Cada traço pequeno vale 5 minutos. · {signo}, {grau}°. | Del lado E, a la izquierda. · … más o menos. · … el día más largo y … el más corto. · Arriba está el 12, el mediodía. Cada raya pequeña vale 5 minutos. | mine (wording) |
+| L1 last button | Lição 3: As horas pelo Sol | Lección 3: La hora por el Sol |  |
+| L3, before | Escolhe um sítio com sol e sem vento. Vê se a hora é boa: longe do meio-dia solar. Precisas do astrolábio, da tabela das horas (página 9) e de um lápis. | Elige un sitio con sol y sin viento. Mira si la hora es buena: lejos del mediodía solar. Necesitas el astrolabio, la tabla de horas (página 9) y un lápiz. |  |
+| L3, before | Aqui no ecrã treinas com um exemplo: é 11 de agosto e já é de tarde. | Aquí en la pantalla practicas con un ejemplo: es 11 de agosto y ya es por la tarde. | mine |
+| L3, when to measure | Quando medir? O meio-dia solar é às 12:00 mais o valor da tabela. Não meças nas duas horas antes nem nas duas horas depois. De novembro a janeiro, deixa duas horas e meia. Perto do meio-dia, a altura do Sol quase não muda, e um erro pequeno na altura dá um erro grande na hora. | ¿Cuándo medir? El mediodía solar es a las 12:00 más el valor de la tabla. No midas en las dos horas anteriores ni en las dos posteriores. De noviembre a enero, deja dos horas y media. Cerca del mediodía la altura del Sol casi no cambia, y un error pequeño en la altura da un error grande en la hora. |  |
+| L3, horizon | Também não meças com o Sol quase no horizonte: a mancha de luz fica fraca, e há casas e árvores à frente. (now in «Agora lá fora») | Tampoco midas con el Sol casi en el horizonte: la mancha de luz se ve débil y hay casas y árboles delante. |  |
+| L3, card rete | Tens a aranha de cartolina? De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol. A cartolina tapa as curvas no lugar do Sol. Nesses dias, faz esta lição no ecrã e, lá fora, experimenta as horas por uma estrela. Com a aranha A, de película, podes fazer a lição todo o ano. | ¿Tienes la araña de cartulina? Del 17 de noviembre al 25 de enero no se puede leer la hora por el Sol. La cartulina tapa las curvas en el lugar del Sol. Esos días, haz esta lección en la pantalla y, fuera, prueba la hora por una estrella. Con la araña A, de película, puedes hacerla todo el año. | mine (last sentence; second adapted) |
+| L3 step 1 | Mede a altura do Sol · Pela sombra, sem olhares para o Sol. · É no verso que se mede. Lá fora, faz assim: | Mide la altura del Sol · Por la sombra, sin mirar al Sol. · Se mide en el dorso. Fuera, hazlo así: | mine (last two sentences) |
+| L3 step 1, parts | Pendura-o. · Põe-no de perfil para o Sol. · Põe a mira «Orifício» em cima. · Segue a sombra. · Leva a luz ao alvo. · Lê a altura. (texts of section 1 of the method; the last ends «Anota a altura e a hora do teu relógio, para comparares no fim.») | Cuélgalo. · Ponlo de perfil al Sol. · Pon la mira «Orificio» arriba. · Sigue la sombra. · Lleva la luz a la diana. · Lee la altura. |  |
+| L3 question 1 | A linha tracejada do meio é a luz do Sol. Roda a alidade até essa luz passar pelos retângulos das duas pontas, onde ficam as miras. Que altura marca a ponta de cima? | La línea discontinua del medio es la luz del Sol. Gira la alidada hasta que esa luz pase por los rectángulos de las dos puntas, donde van las miras. ¿Qué altura marca la punta de arriba? | expert |
+| L3 step 2 | Procura o lugar do Sol · No verso, põe a alidade na data de hoje. · No verso, põe a borda da alidade na data de hoje. Na mesma ponta, lê o signo e o grau. | Busca el lugar del Sol · En el dorso, pon el borde de la alidada en la fecha de hoy. En la misma punta, lee el signo y el grado. |  |
+| L3 question 2 | Põe a alidade em 11 de agosto. Em que signo e grau está o Sol? · Signo · Grau · Escolhe | Pon la alidada en el 11 de agosto. ¿En qué signo y grado está el Sol? | mine (first sentence) |
+| L3 step 3 | Roda a aranha · O lugar do Sol toca a curva da altura. · Na frente, procura esse signo e esse grau na borda graduada do círculo do zodíaco. Roda a aranha até esse ponto tocar a curva da altura que mediste. De manhã, usa o lado E, à esquerda. De tarde, usa o lado O, à direita. As curvas vão de 5 em 5 graus: entre duas, calcula a olho. · É manhã ou tarde? … No exemplo, é por volta das {h}. Se tiveres dúvidas, espera dez minutos e mede de novo: se o Sol subiu, usa o lado E. | Gira la araña · … De mañana usa el lado E, a la izquierda; de tarde, el lado O, a la derecha. · ¿Es mañana o tarde? En el ejemplo, hacia las {h}. |  |
+| L3 question 3 | No exemplo, o Sol está a {altura} e é de tarde. Roda a aranha até o lugar do Sol tocar essa curva, do lado certo. | En el ejemplo, el Sol está a {altura} y es por la tarde. Gira la araña hasta que el lugar del Sol toque esa curva, del lado correcto. | mine |
+| L3 step 4 | Lê a hora solar · Põe a régua sobre o lugar do Sol. · Sem mexeres na aranha, põe a borda da régua sobre o lugar do Sol. A ponta desse lado marca a hora solar no anel. Cada traço pequeno vale 5 minutos. | Lee la hora solar · Sin mover la araña, pon el borde de la regla sobre el lugar del Sol. La punta de ese lado marca la hora solar. Cada raya pequeña vale 5 minutos. |  |
+| L3 question 4 | Põe a régua no lugar do Sol. Que hora solar lês? | Pon la regla en el lugar del Sol. ¿Qué hora solar lees? | mine |
+| L3 step 5 | Passa para a hora do relógio · Soma o valor da tabela do PDF. · Soma o valor da tabela para a data mais próxima. Já está! | Pasa a la hora del reloj · Suma el valor de la tabla para la fecha más próxima. ¡Listo! |  |
+| L3 question 5 | Para 11 de agosto, a tabela diz {tabela}. Que hora marca o relógio? | Para el 11 de agosto, la tabla dice {tabla}. ¿Qué hora marca el reloj? | mine |
+| L3, after step 5 | Para acertares melhor: mede duas vezes · Mede outra vez, ao contrário. Vira o astrolábio, para o Sol ficar do outro lado, e repete as partes 2 a 6 do passo 1, sem demora. Soma as duas alturas e divide por dois. | Para acertar mejor: mide dos veces · Mide otra vez, al revés. Gira el astrolabio para que el Sol quede del otro lado y repite las partes 2 a 6 del paso 1, sin demora. Suma las dos alturas y divide entre dos. | mine (heading) |
+| Practice box | Experimenta tu · Confirmar · Ver a resposta · Resposta: … | Prueba tú · Comprobar · Ver la respuesta · Respuesta |  |
+| Feedback, right and wrong | Certo! · Ainda não. Tenta outra vez. | ¡Correcto! · Todavía no. Inténtalo otra vez. | mine |
+| Feedback, unreadable | Escreve a resposta assim: {exemplo}. · Escolhe o signo e escreve o grau. | Escribe la respuesta así. · Elige el signo y escribe el grado. | mine |
+| Feedback, zodiac | O signo está certo. Conta outra vez os graus na escala do zodíaco. · Vê outra vez a data e lê na mesma ponta da alidade. | El signo está bien. Cuenta otra vez los grados. · Mira otra vez la fecha y lee en la misma punta. | mine |
+| Feedback, rete | Quase! Puseste o Sol do lado E, mas neste exemplo já é de tarde. Experimenta o lado O. · Ainda não. Leva o lugar do Sol até à curva acesa. | ¡Casi! Pusiste el Sol del lado E, pero en este ejemplo ya es tarde. · Lleva el lugar del Sol hasta la curva encendida. | adapted · mine |
+| Feedback, time | Essa é a hora solar. Falta somar o valor da tabela. · Leste a outra ponta da régua. Usa a que está em cima do lugar do Sol. · Vê outra vez a curva: as curvas vão de 5 em 5 graus. · A tabela já inclui a hora de verão. Não somes mais uma hora. · Não é bem essa. Revê o lado da placa e a ponta da régua. | Esa es la hora solar. Falta sumar la tabla. · Leíste la otra punta. · Mira otra vez la curva. · La tabla ya incluye el horario de verano. · No es esa. Revisa el lado y la punta. | first two from the method; rest mine |
+| Box notes | medida no verso · {signo} · 11 de agosto · na ponta da régua · soma {h:mm} da tabela · passo {n} · 1 de maio · do céu de agora | medida en el dorso · en la punta de la regla · suma de la tabla · paso · del cielo de ahora | mine (do céu de agora) |
+| Slider values, added | …, a luz cai no alvo · …, no lugar do Sol | …, la luz cae en la diana · …, en el lugar del Sol | mine |
+| Text alternative, added | Está aceso: o horizonte (o zénite · as curvas de altura · os caminhos do Sol no dia mais longo e no mais curto, e a linha do meio-dia · o anel das horas · o calendário e o zodíaco). | Está encendido: … | mine |
+| Buttons | Passo seguinte · Passo anterior · Voltar ao passo | Paso siguiente · Paso anterior · Volver al paso |  |
+| Outdoors, title and text (L3) | Agora lá fora · Leva o teu astrolábio de papel para um sítio com sol e repete os cinco passos. Depois, compara com o relógio. | Ahora fuera · Lleva tu astrolabio de papel a un sitio con sol y repite los cinco pasos. Después compara con el reloj. |  |
+| Outdoors, text (L1) | Pega no teu astrolábio de papel e procura nele o que viste aqui: o horizonte, o zénite, o anel das horas e o calendário. | Coge tu astrolabio de papel y busca en él lo que viste aquí. | mine |
+| Outdoors, boxes (L3) | Quando medir · de manhã ou à tarde · Hoje ({concelho}), não meças entre as {h1} e as {h2}. · Leva contigo · a tabela da página 9 · e um lápis · Conta com · 15 a 30 minutos · de diferença, nas primeiras vezes | Cuándo medir · por la mañana o por la tarde · Llévate · la tabla de la página 9 y un lápiz · Cuenta con · 15 a 30 minutos de diferencia las primeras veces |  |
+| Outdoors, boxes (L1) | Leva contigo · o teu astrolábio · feito para o teu concelho · Procura primeiro · o horizonte · a linha mais grossa da placa | Llévate tu astrolabio, hecho para tu municipio · Busca primero el horizonte | mine |
+| Outdoors, no municipality | Falta o concelho. Escolhe um na lista para usares o teu céu. · Escolher o concelho · Podes continuar a lição com o exemplo do Porto. | Falta el municipio. · Elegir el municipio · Puedes seguir la lección con el ejemplo de Oporto. |  |
+| Common mistakes, L3 | Erros comuns · Usar o lado errado da placa: E de manhã, O de tarde. · Ler a curva errada: vão de 5 em 5 graus. · Ler a outra ponta da régua, ou a borda que não passa pelo centro. · Esquecer a tabela, ou somar outra vez a hora de verão. · O lugar do Sol não chega à curva? Vê outra vez a data e a altura, ou mede mais longe do meio-dia solar. | Errores comunes · Usar el lado equivocado · Leer la curva equivocada · Leer la otra punta o el borde que no pasa por el centro · Olvidar la tabla o sumar otra vez el horario de verano. · ¿El lugar del Sol no llega a la curva? Mira otra vez la fecha y la altura, o mide más lejos del mediodía solar. | mine |
+| Common mistakes, L1 | Ler na outra ponta da alidade. · Enganar-se no mês do calendário. · Ler o número do dia como se fosse o grau do signo. | Leer en la otra punta · Equivocarse de mes en el calendario · Leer el día como si fuera el grado. | mine |
+
+Also changed on 2026-12-30, replacing the rows of section 11 and earlier:
+
+| Where | Text | Spanish |
+| --- | --- | --- |
+| Under «Agora» | Põe o céu deste momento ({concelho}). | Pone el cielo de este momento ({municipio}). |
+| Result of «Agora» | Céu de agora ({concelho}), às {hh:mm}. | Cielo de ahora ({municipio}), a las {hh:mm}. |
+| «E depois?», first page | O guia para usar o Sol está em «Aprende». («Aprende» is a link to lesson 3) | La guía para usar el Sol está en «Aprende». |
+| PDF, page 9 | No site, em «Aprende», há um guia passo a passo para as horas pelo Sol. | En el sitio, en «Aprende», hay una guía paso a paso para la hora por el Sol. |
+
+The practice of lesson 1 allows 2° in questions 3 and 4, and only 90 for the zenith.
+
+## 13. Fixes after the code review of «Aprende» (2026-12-30)
+
+| Where | Text | Spanish | Note |
+| --- | --- | --- | --- |
+| While the lessons load | A abrir… | Abriendo… | new |
+| Lessons that do not load, title | Não deu para abrir esta página | No se pudo abrir esta página | new |
+| Under it | Verifica a ligação à Internet e tenta outra vez. | Comprueba la conexión a Internet e inténtalo otra vez. | new |
+| Link | Tentar outra vez | Intentar otra vez | as for the list of concelhos |
+| «Confirmar» on the rete while «Agora» is shown | Aqui no ecrã treinas com um exemplo: é 11 de agosto e já é de tarde. | Aquí en la pantalla practicas con un ejemplo: es 11 de agosto y ya es por la tarde. | the sentence before lesson 3 |
+| Format hints (replace {exemplo} of section 12) | Escreve a resposta assim: 12,5. · Escreve a resposta assim: 8:05. | Escribe la respuesta así: … | neither is an answer in any concelho |
+| Two fields, one unreadable | No campo «{campo}», escreve a resposta assim: 12,5. | En el campo «{campo}», escribe la respuesta así: 12,5. | new |
+| Two fields, wrong | Ainda não. Vê outra vez o campo «{campo}». · Ainda não. Vê outra vez os campos «{campo}» e «{campo}». | Todavía no. Revisa el campo «…». · Revisa los campos «…» y «…». | new |
+| Zodiac, one missing | Escolhe o signo. · Escreve o grau. | Elige el signo. · Escribe el grado. | new |
+| Zodiac, wrong sign (replaces the earlier sentence) | O signo não está certo. Vê outra vez a data e lê na mesma ponta da alidade. | El signo no es correcto. Mira otra vez la fecha y lee en la misma punta de la alidada. | first sentence new |

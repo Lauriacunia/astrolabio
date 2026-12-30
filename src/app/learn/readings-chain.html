@@ -1,0 +1,17 @@
+<!-- The role is for Safari, which drops it from a list without markers. -->
+<ul role="list" aria-label="Leituras" appReveal>
+  @for (reading of readings(); track reading.label; let i = $index) {
+    <li class="rise" [style.--delay]="i * 0.08 + 's'">
+      <span class="label">{{ reading.label }}</span>
+      @if (reading.value; as value) {
+        <span class="value" [class.words]="value.length > 6">{{ value }}</span>
+      } @else {
+        <span class="value unknown">
+          <span aria-hidden="true">?</span>
+          <span class="visually-hidden">por descobrir</span>
+        </span>
+      }
+      <span class="note">{{ reading.note }}</span>
+    </li>
+  }
+</ul>

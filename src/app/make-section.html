@@ -62,6 +62,9 @@
                   <dd>{{ row.value }}</dd>
                 }
               </dl>
+              @if (rete.note) {
+                <p class="note">{{ rete.note }}</p>
+              }
             </div>
           </div>
         </div>
@@ -95,8 +98,10 @@
     <p>O PDF explica os passos um a um e traz desenhos para ajudar.</p>
     <p>
       <strong>E depois?</strong> O astrolábio dá a hora solar, que não é a do relógio. O PDF traz
-      uma tabela para passares de uma para a outra e os primeiros passos com uma estrela. O guia
-      para usar o Sol vem em breve. Não esperes acertar ao minuto: é um instrumento de papel.
+      uma tabela para passares de uma para a outra e os primeiros passos com uma estrela. Depois da
+      meia-noite, usa a data em que a noite começou, na alidade e na tabela. O guia para usar o Sol
+      está em «<a routerLink="/aprender" [queryParams]="{ place: place(), lesson: 3 }">Aprende</a>».
+      Não esperes acertar ao minuto: é um instrumento de papel.
     </p>
 
     <div class="printing">

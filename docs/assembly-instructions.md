@@ -94,6 +94,7 @@ Below the table:
 | Muitas estrelas, com as linhas das constelações | 25 estrelas brilhantes, quase todas na ponta de um bico |
 | Precisas de película própria para a tua impressora, ou uma loja de cópias | Precisas de cartolina e x-ato |
 | Recortar um círculo · Fácil | Recortar 11 aberturas · Média, com ajuda de um adulto |
+| | De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol. |
 
 **Print, materials, each with its number written large:**
 
@@ -322,15 +323,15 @@ The 15 to 30 minutes are the plan's guess. Replace them with the measured result
 
 > **1.** De noite, segura o astrolábio pelo fio. Roda a alidade até veres uma estrela da aranha **(não a Polar)** alinhada com os dois entalhes das miras. (Fig. 8) Lê a altura no verso, na ponta de cima da borda da alidade, e anota-a.
 >
-> **2.** Ainda no verso, põe a borda da alidade na data de hoje. Lê o signo e o grau: é o lugar do Sol.
+> **2.** Ainda no verso, põe a borda da alidade na data de hoje. Depois da meia-noite, usa a data em que a noite começou. Lê o signo e o grau: é o lugar do Sol.
 >
 > **3.** Na frente, roda a aranha até a estrela ficar na curva dessa altura: do lado E se está a subir, do lado O se está a descer.
 >
 > **4.** Sem mexeres na aranha, põe a borda da régua no lugar do Sol, no círculo do zodíaco. Essa ponta da régua marca a hora solar no anel.
 >
-> **5.** Soma o valor da tabela. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.
+> **5.** Soma o valor da tabela, com a mesma data. Se passar das 24:00, tira 24 horas. Já tens a hora do relógio.
 >
-> Em breve haverá um guia mais completo, com o Sol e outras experiências.
+> No site, em «Aprende», há um guia passo a passo para as horas pelo Sol.
 
 **Heading:** «Faltam estrelas?»
 
@@ -461,6 +462,7 @@ La portada no tiene número, pero la impresora la cuenta. Para imprimir solo alg
 | Muchas estrellas, con las líneas de las constelaciones | 25 estrellas brillantes, casi todas en la punta de un pico |
 | Necesitas película adecuada para tu impresora, o una copistería | Necesitas cartulina y cúter |
 | Recortar un círculo · Fácil | Recortar 11 aberturas · Media, con ayuda de un adulto |
+| | Del 17 de noviembre al 25 de enero no se puede leer la hora por el Sol. |
 
 **Materiales**
 
@@ -556,10 +558,10 @@ La tabla acierta con menos de 3 minutos de error. La lectura en el astrolabio es
 **Primeros pasos: la hora por una estrella**
 
 1. De noche, sujeta el astrolabio por el hilo. Gira la alidada hasta ver una estrella de la araña **(no la Polar)** alineada con las dos muescas de las miras. (Fig. 8) Lee la altura en el dorso, en la punta de arriba del borde de la alidada, y anótala.
-2. Todavía en el dorso, pon el borde de la alidada en la fecha de hoy. Lee el signo y el grado: es el lugar del Sol.
+2. Todavía en el dorso, pon el borde de la alidada en la fecha de hoy. Después de medianoche, usa la fecha en la que empezó la noche. Lee el signo y el grado: es el lugar del Sol.
 3. En la cara delantera, gira la araña hasta que la estrella quede en la curva de esa altura: del lado E si está subiendo, del lado O si está bajando.
 4. Sin mover la araña, pon el borde de la regla en el lugar del Sol, en el círculo del zodiaco. Esa punta de la regla marca la hora solar en el anillo.
-5. Suma el valor de la tabla. Si pasa de las 24:00, resta 24 horas. Ya tienes la hora del reloj.
+5. Suma el valor de la tabla, con la misma fecha. Si pasa de las 24:00, resta 24 horas. Ya tienes la hora del reloj.
 6. Pronto habrá una guía más completa, con el Sol y otros experimentos.
 
 **¿Faltan estrellas?** Antares y Fomalhaut se ven desde Portugal, pero no están en la araña. Quedan más al sur que el Trópico de Capricornio, que es el límite de este astrolabio.

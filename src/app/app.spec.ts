@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { App } from './app';
+import { routes } from './app.routes';
 import type { Municipality } from './astrolabe/data/types';
 import { PdfDownload } from './pdf-download';
 import { VIEWER_LOADER } from './viewer-loader';
@@ -22,7 +23,7 @@ describe('App', () => {
   beforeEach(() => {
     pdf = { create: vi.fn().mockResolvedValue(file), save: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: PdfDownload, useValue: pdf }],
+      providers: [provideRouter(routes), { provide: PdfDownload, useValue: pdf }],
     });
   });
 
@@ -60,7 +61,7 @@ describe('App', () => {
     it('names the project in one link to the top, beside a mark that is not read', async () => {
       await open();
 
-      const links = [...page.querySelectorAll<HTMLAnchorElement>('header a')];
+      const links = [...page.querySelectorAll<HTMLAnchorElement>('header a.brand')];
 
       expect(links).toHaveLength(1);
       expect(text(links[0])).toBe('Astrolab');
@@ -81,16 +82,25 @@ describe('App', () => {
       expect(text(get('footer .word'))).toBe('Astrolab');
     });
 
-    it('names the example municipality and its latitude in the header, and then the chosen one', async () => {
+    it('has the link to the lessons in the header, with no municipality', async () => {
       await open();
-      await new Promise((resolve) => setTimeout(resolve));
-      await fixture.whenStable();
-      expect(text(get('header .where'))).toBe('Exemplo: Porto · 41,15° N');
 
-      await choose('funchal');
-      await new Promise((resolve) => setTimeout(resolve));
-      await fixture.whenStable();
-      expect(text(get('header .where'))).toMatch(/^Funchal · 32,\d\d° N$/);
+      const links = [...page.querySelectorAll<HTMLAnchorElement>('header a')];
+
+      expect(links.map((link) => [text(link), link.getAttribute('href')])).toEqual([
+        ['Astrolab', '#top'],
+        ['Aprende', '/aprender'],
+      ]);
+      expect(get('header .learn').hasAttribute('aria-current')).toBe(false);
+    });
+
+    it('keeps the municipality in the link to the lessons', async () => {
+      await open('/?place=funchal');
+
+      expect(get('header .learn').getAttribute('href')).toBe('/aprender?place=funchal');
+
+      await choose('evora');
+      expect(get('header .learn').getAttribute('href')).toBe('/aprender?place=evora');
     });
   });
 
@@ -126,7 +136,7 @@ describe('App', () => {
       await open();
 
       expect(
-        [...get('main').children].map((child) => child.classList[0] ?? child.localName),
+        [...get('app-home-page').children].map((child) => child.classList[0] ?? child.localName),
       ).toEqual(['hero', 'create', 'app-your-astrolabe', 'app-parts-section', 'app-make-section']);
       expect(
         [
@@ -362,6 +372,7 @@ describe('App', () => {
     });
 
     it('says that the list is still loading, until it has loaded', async () => {
+      await TestBed.inject(Router).navigateByUrl('/');
       fixture = TestBed.createComponent(App);
       page = fixture.nativeElement;
       TestBed.tick();
@@ -576,6 +587,25 @@ describe('App', () => {
       ).toBeTruthy();
       // Below the heading of the create block in level.
       expect(short.querySelector('h3')).not.toBeNull();
+    });
+  });
+
+  describe('notices', () => {
+    it('says in the box of rete B, and only there, when the Sun cannot give the time', async () => {
+      await open();
+      const [film, paper] = [...page.querySelectorAll('app-make-section .rete')].map(text);
+      const sentence = 'De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol.';
+
+      expect(paper).toContain(sentence);
+      expect(film).not.toContain(sentence);
+    });
+
+    it('says after «E depois?» which date to use after midnight', async () => {
+      await open();
+
+      expect(text(get('app-make-section'))).toContain(
+        'Depois da meia-noite, usa a data em que a noite começou, na alidade e na tabela.',
+      );
     });
   });
 

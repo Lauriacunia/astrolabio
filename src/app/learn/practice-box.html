@@ -1,0 +1,55 @@
+@if (practice(); as now) {
+  <form novalidate aria-labelledby="practice-question" (submit)="check($event)">
+    <p class="label">Experimenta tu</p>
+    <p id="practice-question">{{ now.question }}</p>
+
+    <div class="fields">
+      @for (field of now.fields; track field.id) {
+        <label [for]="'answer-' + field.id">
+          <span>{{ field.label }}</span>
+          @if (field.options; as options) {
+            <select
+              [id]="'answer-' + field.id"
+              [attr.aria-invalid]="invalid(field.id) || null"
+              [attr.aria-describedby]="invalid(field.id) ? 'practice-feedback' : null"
+              (change)="write(field.id, $event)"
+            >
+              <option value="" [selected]="!value(field.id)">Escolhe</option>
+              @for (option of options; track option) {
+                <option [value]="option" [selected]="value(field.id) === option">
+                  {{ option }}
+                </option>
+              }
+            </select>
+          } @else {
+            <input
+              type="text"
+              autocomplete="off"
+              [id]="'answer-' + field.id"
+              [attr.inputmode]="field.inputmode ?? null"
+              [value]="value(field.id)"
+              [attr.aria-invalid]="invalid(field.id) || null"
+              [attr.aria-describedby]="invalid(field.id) ? 'practice-feedback' : null"
+              (input)="write(field.id, $event)"
+            />
+          }
+        </label>
+      }
+    </div>
+
+    <div class="buttons">
+      <button type="submit">Confirmar</button>
+      <button type="button" class="quiet" (click)="show()">Ver a resposta</button>
+    </div>
+
+    <!-- Always there, so that what appears in them is read out. -->
+    <p id="practice-feedback" class="feedback" role="status" [class.right]="feedback()?.right">
+      {{ feedback()?.message }}
+    </p>
+    <p class="answer" role="status">
+      @if (shown()) {
+        Resposta: {{ now.answer }}
+      }
+    </p>
+  </form>
+}

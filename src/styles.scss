@@ -38,6 +38,11 @@ body {
   outline-offset: 4px;
 }
 
+/* A page title takes the focus on arriving from another page. It is not a control. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* Small technical labels. */
 .label {
   font-family: var(--font-mono);
@@ -98,6 +103,16 @@ body {
 
 .bracket::after {
   content: '\00a0]' / '';
+}
+
+/* Read by a screen reader, not seen. */
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
 }
 
 /* A section with its title to one side: across on a narrow screen, upright on a wide one. */

@@ -202,12 +202,13 @@ Same axes, projection and star positions as the film rete. Right ascension 0h is
 | Part | Shape |
 | --- | --- |
 | Outer ring | Between radius 81 and 85, centred on the pin |
-| Ecliptic ring | Centre `(24.187, 0)`, between radius 54.413 and 60.813. The outer edge is the ecliptic circle and carries the graduation, so the plate can be read right beside it |
+| Ecliptic ring | Centre `(24.187, 0)`, between radius 54.413 and 60.813. The outer edge is the ecliptic circle and carries the graduation, so the plate can be read right beside it (see the correction below) |
 | Hub | Radius 8, with the 1.2 mm radius pin mark |
 | Long strips | 4 mm wide, centred on straight lines from the pin to the outer ring, in directions 21°, 68°, 187°, 282° and 344° |
 | Short strips | 4 mm wide, on the lines in directions 140° and 222°, from the ecliptic ring to the outer ring only |
 | Filler | The area between the ecliptic circle and radius 81, for directions from −38.06° to 38.06° |
 
+- **Correction, 2026-12-29:** the plate can't be read beside the graduated edge all year. The card covers it from 17 November to 25 January, so the time can't be read by the Sun with rete B then ([lessons-method.md](lessons-method.md#the-card-rete-in-winter)). PDF page 1 and the web page say so.
 - The strip directions were chosen to clear all 24 stars and to keep the pointers short.
 - The two rings touch at `(85, 0)`, the place of 270° (0° Capricorn). Beside it, the gap between them is too narrow to cut. The filler closes it wherever it is under 3 mm wide.
 - The graduation, signs and 30° lines are those of the film rete: a 6.4 mm band, with ticks starting on the outer edge. The signs are smaller, 3.6 mm, and centred 3.7 mm inside it, so that they stay at least 0.8 mm from every cut.

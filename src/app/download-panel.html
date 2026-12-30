@@ -1,49 +1,10 @@
-@if (municipalities.error()) {
-  <div class="error" role="alert">
-    <p>
-      Não deu para carregar a lista de concelhos. Tenta outra vez. Se continuar a falhar, recarrega
-      a página.
-    </p>
-    <button type="button" (click)="reload()">Tentar outra vez</button>
-  </div>
-}
-
-<div class="field">
-  <label class="label" for="place">O teu concelho</label>
-  <div class="select">
-    <select
-      #placeSelect
-      id="place"
-      [attr.aria-invalid]="missing() || null"
-      [attr.aria-describedby]="missing() ? 'place-warning' : null"
-      (change)="choose(placeSelect.value)"
-    >
-      <option value="" [selected]="!selected()">
-        {{ municipalities.isLoading() ? 'A carregar os concelhos…' : 'Escolhe um concelho' }}
-      </option>
-      @for (municipality of all(); track municipality.slug) {
-        <option [value]="municipality.slug" [selected]="municipality === selected()">
-          {{ municipality.name }} ({{ municipality.districtOrIsland }})
-        </option>
-      }
-    </select>
-    <svg class="arrow" aria-hidden="true" focusable="false" viewBox="0 0 12 8">
-      <path fill="none" stroke="currentColor" stroke-width="1.75" d="m1 1.5 5 5 5-5" />
-    </svg>
-  </div>
+<app-place-select [invalid]="missing()" [describedBy]="missing() ? 'place-warning' : null">
   @if (missing()) {
-    <p class="warning" id="place-warning">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16">
-        <path
-          fill="currentColor"
-          fill-rule="evenodd"
-          d="M8 1 15.5 14.5H.5ZM7.2 6v4h1.6V6Zm0 5.2v1.6h1.6v-1.6Z"
-        />
-      </svg>
+    <app-place-warning id="place-warning">
       Falta o concelho. Escolhe um na lista para criares o teu astrolábio.
-    </p>
+    </app-place-warning>
   }
-</div>
+</app-place-select>
 
 <button
   #downloadButton

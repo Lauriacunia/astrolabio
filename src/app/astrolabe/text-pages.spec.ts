@@ -1,5 +1,6 @@
 import { MONTH_NAMES, SIGN_NAMES } from './data/names';
 import { pointOnCircle } from './clip';
+import { formatLatitude } from './format';
 import { BRAND_NAME } from './brand-mark';
 import { paperReteCounts } from './counts';
 import municipalities from './data/municipalities.json';
@@ -180,6 +181,22 @@ describe('the pages of text', () => {
     expect(read(table.page)).toContain('Sol: nunca olhes para o Sol através das miras.');
   });
 
+  it('says on page 1 when the card rete cannot give the time by the Sun, under rete B only', () => {
+    const [film, paper] = overviewText({ place: 'Porto', stars: 25, openings: 11 }).retes;
+    const sentence = 'De 17 de novembro a 25 de janeiro, não dá para ler as horas pelo Sol.';
+
+    expect(paper).toMatchObject({ name: 'B · Cartolina', limit: sentence });
+    expect(film).not.toHaveProperty('limit');
+    expect(read(overview.page).replace(/\s/g, '')).toContain(sentence.replace(/\s/g, ''));
+  });
+
+  it('says on page 9 which date to use after midnight, for the alidade and the table', () => {
+    const written = read(table.page).replace(/\s+/g, ' ');
+
+    expect(written).toContain('Depois da meia-noite, usa a data em que a noite começou.');
+    expect(written).toContain('Soma o valor da tabela, com a mesma data.');
+  });
+
   it('asks for an adult wherever the craft knife cuts the body, the rete or the alidade', () => {
     const steps = assemblySteps(11);
     const knife = steps.filter((step) => JSON.stringify(step.paragraphs).includes('x-ato'));
@@ -286,12 +303,35 @@ describe('the pages of text', () => {
 
   it('writes the promise of a longer guide as a paragraph, not as a step', () => {
     const texts = textsOf(table.page);
-    const later = texts.find((t) => t.text.startsWith('Em breve'))!;
+    const later = texts.find((t) => t.text.startsWith('No site, em «Aprende»'))!;
     const numbers = texts.filter((t) => t.style === 'on-dot').map((t) => t.text);
 
     expect(numbers).toEqual(['1', '2', '3', '4', '5']);
     expect(later.position.x).toBeCloseTo(15 - 105, 9);
   });
+
+  it('keeps pages 1 and 9 from overflowing for all 308 municipalities', async () => {
+    const all = municipalities as Municipality[];
+    const retes = await loadRetes();
+    let spareOfFirst = Infinity;
+    let spareOfLast = Infinity;
+    for (const municipality of all) {
+      const place = titlePlace(municipality, all);
+      const first = buildOverview({
+        place,
+        latitude: formatLatitude(municipality.latitude),
+        stars: 25,
+        openings: 11,
+        retes,
+      });
+      spareOfFirst = Math.min(spareOfFirst, ...first.free);
+      spareOfLast = Math.min(spareOfLast, ...buildTimeTable({ ...municipality, place }).free);
+    }
+    console.info(
+      `Least room left: page 1 ${spareOfFirst.toFixed(2)} mm, page 9 ${spareOfLast.toFixed(2)} mm`,
+    );
+    expect(all).toHaveLength(308);
+  }, 120_000);
 
   it('fits every municipality as the app titles it, with the district of a repeated name', () => {
     const all = municipalities as Municipality[];

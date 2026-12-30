@@ -214,8 +214,8 @@ describe('the figures of the instructions', () => {
       page.elements.findIndex((e) => e.kind === 'text' && e.text.startsWith(words));
     const drawn = page.elements.findIndex((e) => e.kind === 'group' && e.name === 'figure-8');
 
-    expect(at('Em breve')).toBeGreaterThan(at('Some o valor'));
-    expect(drawn).toBeGreaterThan(at('Em breve'));
+    expect(at('No site, em «Aprende»')).toBeGreaterThan(at('Some o valor'));
+    expect(drawn).toBeGreaterThan(at('No site, em «Aprende»'));
     expect(at('Faltam estrelas?')).toBeGreaterThan(drawn);
   });
 

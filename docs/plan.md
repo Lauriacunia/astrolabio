@@ -142,7 +142,7 @@ The main image is a real-time 3D astrolabe, built from the project's own geometr
 
 ### Page outline
 
-1. **First screen, light:** the header with the mark and the name, a hairline, and at the right the municipality and latitude in brackets («Exemplo:» while none is chosen). Over a dot grid: the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
+1. **First screen, light:** the header with the mark and the name, a hairline, and at the right the link «[ Aprende ]» to `/aprender`, which keeps `?place=`. It replaced the label with the municipality and latitude on 2026-12-29 ([stage-2-plan.md](stage-2-plan.md)). Over a dot grid: the title in three lines, the short description, the label «Portugal» with its callout line, and the 3D astrolabe, which is the protagonist. About one window high. On a phone: title, astrolabe, description
 2. **Create, light, centred:** a short line ending in a dot leads to «Cria o teu astrolábio grátis», the municipality selector and the download button. Below, clearly apart, the print settings as four short facts: A4, 100 %, 0 and 100 mm
 3. **Your astrolabe, light:** side title. The plate on the dot grid with its named points, three large numbers in boxes joined in a chain (latitude, diameter, stars), and the other facts smaller
 4. **The parts, night:** one large 3D exploded view, a vertical stack seen from above at every width: the split pin at the top, then the rule, the openwork rete (solid and lilac), the body and the alidade, on a dashed axis. Names stand left and right by turns, all on the right on a narrow screen. The layers open once, when the section comes into view. A drag turns it all the way round the vertical of the screen (owner's request, 2026-12-28): half way round, the front is still at the top and the back of each part is seen. Under it, the flat drawing of each part in a thin frame. Without WebGL only the flat drawings remain
@@ -247,7 +247,7 @@ Longitude is in degrees, positive towards the east, so it is negative in Portuga
 - Load the PDF library, the fonts and the precalculated drawings only when they are needed, and show progress while the PDF is made.
 - Measure the total time and the download size, on the laptop and on a phone.
 
-The municipality is a query parameter with a unique slug, such as `/?place=porto`. Links can be shared and no extra routes are needed.
+The municipality is a query parameter with a unique slug, such as `/?place=porto`. Links can be shared and no extra routes are needed. `/aprender`, added for stage 2, is the only other route, and takes the same parameter.
 
 ## Work breakdown
 
@@ -309,8 +309,4 @@ An error of 15 to 30 minutes is a reasonable first expectation for a paper instr
 
 ## Stage 2: learn to use it
 
-To be planned with the notes from the physical test. Starting ideas:
-
-- A virtual astrolabe that turns, built on the stage 1 geometry
-- Short lessons: name the parts, measure an altitude, tell the time by day and by night, find sunrise
-- Challenges to try outdoors with the paper astrolabe
+Planned in [stage-2-plan.md](stage-2-plan.md), approved by the owner on 2026-12-29: a virtual astrolabe that turns, six short lessons, and challenges to try outdoors with the paper one.

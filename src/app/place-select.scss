@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+select,
+button {
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  font: inherit;
+}
+
+.field:focus-within label {
+  color: var(--color-violet-blue);
+}
+
+.field:has([aria-invalid='true']) label {
+  color: var(--color-warning-ink);
+}
+
+.select {
+  position: relative;
+}
+
+/* An outlined field: one border, which grows on focus. The padding gives back what the border
+   takes, so that the text does not move. */
+select {
+  --border: 1px;
+
+  display: block;
+  width: 100%;
+  padding: 0 calc(2.75rem - var(--border)) 0 calc(1rem - var(--border));
+  appearance: none;
+  border: var(--border) solid var(--color-muted-ink);
+  border-radius: 0.25rem;
+  background: var(--color-paper);
+  color: inherit;
+  font-size: 1.125rem;
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+
+  &:focus {
+    --border: 2px;
+
+    border-color: var(--color-violet-blue);
+    /* Not seen, except in high contrast mode. */
+    outline: 2px solid transparent;
+    outline-offset: 0;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-warning-border);
+  }
+}
+
+/* 14px from the outer edge: 13px from the border at rest, 12px when it is 2px. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 12px;
+  height: 8px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+button {
+  padding: 0 1.75rem;
+  border: 1px solid var(--color-violet-blue);
+  border-radius: 2rem;
+  background: var(--color-violet-blue);
+  color: var(--color-paper);
+  cursor: pointer;
+}
+
+.error {
+  margin-bottom: 1.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--color-violet-blue);
+}

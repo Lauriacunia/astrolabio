@@ -1,0 +1,131 @@
+:host {
+  display: block;
+}
+
+/* The frame of the drawings: 192 by 222 mm, with the pin 126 mm from the top. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 192 / 222;
+  user-select: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.turning {
+  transform-origin: 50% 56.757%;
+  will-change: rotate;
+}
+
+/* What can be taken hold of. A finger that starts downwards on the disc scrolls the page, and
+   one that starts sideways turns the part under it. */
+.hit {
+  position: absolute;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.disc {
+  left: 4.17%;
+  top: 17.12%;
+  width: 91.66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Along the rule or the alidade, whose body lies under its straight edge. */
+.bar {
+  left: 3%;
+  width: 94%;
+  height: 24px;
+  margin-top: -12px;
+  top: 59%;
+  pointer-events: auto;
+  touch-action: pinch-zoom;
+}
+
+.lit {
+  fill: none;
+  stroke: var(--color-violet-blue);
+}
+
+.curve,
+.horizon {
+  stroke-width: 1.6;
+}
+
+.every,
+.meridian {
+  stroke-width: 0.8;
+}
+
+.ring {
+  stroke-width: 1.2;
+}
+
+.dot {
+  fill: var(--color-violet-blue);
+  stroke: none;
+}
+
+/* A pale band over a whole scale, which stays readable through it. */
+.band {
+  stroke-width: 11;
+  stroke-opacity: 0.22;
+}
+
+.sun {
+  position: absolute;
+  box-sizing: border-box;
+  width: 4.2%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 0.15rem solid var(--color-violet-blue);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-violet-blue) 35%, #fff 45%);
+}
+
+.rays {
+  fill: none;
+  stroke: var(--color-violet-blue);
+
+  path {
+    stroke-dasharray: 4 3;
+  }
+
+  .ray {
+    stroke-width: 1.3;
+  }
+
+  .side-ray {
+    stroke-width: 0.8;
+  }
+
+  .light {
+    fill: var(--color-violet-blue);
+    stroke: none;
+  }
+
+  .halo {
+    fill: #fff;
+    stroke-width: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .frame {
+    forced-color-adjust: none;
+    background: var(--color-paper);
+  }
+}

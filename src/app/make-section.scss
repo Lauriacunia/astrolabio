@@ -30,6 +30,12 @@ h3 {
   font-size: 0.875rem;
 }
 
+.note {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 ul,
 ol,
 dl,
@@ -169,4 +175,8 @@ dd {
 .printing {
   max-width: 45rem;
   margin-top: 4rem;
+}
+
+a {
+  color: var(--color-violet-blue);
 }

@@ -1,0 +1,32 @@
+<div class="hero dots">
+  <h1 tabindex="-1"><span>Constrói</span> <span>o teu</span> <span>astrolábio</span></h1>
+
+  <app-hero-visual
+    [preview]="preview()"
+    [example]="example()"
+    [failed]="failed()"
+    [updating]="updating()"
+  />
+
+  <p class="intro">
+    <strong>Que horas são? Pergunta às estrelas.</strong> Um astrolábio é um mapa do céu que roda e
+    te dá as horas, de dia e de noite. Imprime o teu.
+  </p>
+</div>
+
+<section class="create" aria-labelledby="create">
+  <span class="stem" aria-hidden="true" appReveal><i></i></span>
+  <h2 class="display" id="create">Cria o teu astrolábio grátis</h2>
+  <p class="lead">
+    Escolhe o teu concelho e descarrega o PDF, com as peças e as instruções de montagem. Não
+    precisas de te registar.
+  </p>
+  <div class="start">
+    <app-download-panel />
+  </div>
+  <app-print-settings compact headingId="print-settings" />
+</section>
+
+<app-your-astrolabe [preview]="preview()" [example]="example()" [failed]="failed()" />
+<app-parts-section [preview]="preview()" [unavailable]="unavailable()" />
+<app-make-section [parts]="parts()" [steps]="preview()?.steps" />

@@ -8,21 +8,23 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 0.25rem 1rem;
-  padding: 1rem var(--gutter);
+  padding: 0.625rem var(--gutter);
   border-bottom: 1px solid var(--color-line);
 }
 
-.where {
-  min-height: 1.5em;
-  margin: 0;
+.learn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--color-violet-blue);
-  font-size: 0.75rem;
-}
+  font-size: 0.8125rem;
+  text-decoration: none;
 
-/* A line of its own, whether or not it is written yet. */
-@media (max-width: 40rem) {
-  .where {
-    flex-basis: 100%;
+  &:hover,
+  &.current {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.5em;
   }
 }
 
@@ -30,6 +32,7 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 2.75rem;
   color: var(--color-violet-blue);
   font-size: 1.25rem;
   font-stretch: 125%;
@@ -41,133 +44,21 @@ header {
   }
 }
 
-/* The room below keeps the astrolabe off the line of the next section. */
-.hero {
-  padding: 1.5rem var(--gutter) 18px;
+main {
+  display: block;
 }
 
-/* «astrolábio», the longest word, is 5.39em wide. The 16vw limit keeps it inside a 320px screen
-   with enlarged text too, and each line is kept whole. */
-h1 {
+/* In view wherever the reader is on the page. */
+.opening {
+  position: fixed;
+  z-index: 1;
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
   margin: 0;
-  color: var(--color-violet-blue);
-  font-size: min(clamp(2rem, 12vw, 4.5rem), 16vw);
-  font-stretch: 125%;
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.025em;
-  hyphens: none;
-
-  span {
-    display: block;
-    white-space: nowrap;
-  }
-}
-
-.intro {
-  margin: 1rem 0 0;
-  color: var(--color-muted-ink);
-  font-size: 1.0625rem;
-
-  strong {
-    color: var(--color-ink);
-  }
-}
-
-.create {
-  padding: 0 var(--gutter) var(--section-space);
-  border-top: 1px solid var(--color-line);
-  text-align: center;
-
-  /* A short line that ends in a dot, from the hero to the heading. */
-  .stem {
-    display: block;
-    width: 8px;
-    height: 4.5rem;
-    margin: 0 auto 2.5rem;
-
-    i {
-      display: block;
-      width: 2px;
-      height: 100%;
-      margin: auto;
-      background: var(--color-line);
-      transform-origin: top;
-    }
-
-    i::after {
-      content: '';
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      margin: calc(4.5rem - 5px) 0 0 -4px;
-      border-radius: 50%;
-      background: var(--color-line);
-    }
-  }
-
-  h2 {
-    max-width: 48rem;
-    margin-inline: auto;
-    text-wrap: balance;
-  }
-
-  .lead {
-    margin-inline: auto;
-    margin-bottom: 2.5rem;
-  }
-}
-
-.start {
-  max-width: 30rem;
-  margin: 0 auto;
-  text-align: left;
-}
-
-/* Clearly apart from the download. */
-.create app-print-settings {
-  max-width: 64rem;
-  margin: clamp(3.5rem, 8vw, 6rem) auto 0;
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  .create .stem i {
-    transition: scale 0.7s ease;
-  }
-
-  .create .stem[data-waiting] i {
-    scale: 1 0;
-  }
-}
-
-/* Side by side, on wide and on landscape windows. hero-visual.scss repeats this condition. */
-@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) {
-  /* One window high, less the header, so that the astrolabe is as large as it can be. The text
-     makes it taller when it needs to. */
-  .hero {
-    box-sizing: border-box;
-    display: grid;
-    grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr);
-    min-height: max(20rem, min(100svh - 4.5rem, 75vw));
-    padding-block: 1.75rem 18px;
-  }
-
-  /* The word is as wide as the first column at about 5.4vw. */
-  h1 {
-    grid-area: 1 / 1;
-    padding-top: 2svh;
-    font-size: min(clamp(2rem, min(5.2vw, 14svh), 6.5rem), 5.4vw);
-  }
-
-  /* The room below is for the label «Portugal». */
-  .intro {
-    grid-area: 2 / 1;
-    padding: 0 1rem calc(10svh + 1rem) 0;
-    font-size: clamp(1rem, 1.3vw, 1.375rem);
-  }
-
-  /* Over both columns, so that its label can start at the left. */
-  app-hero-visual {
-    grid-area: 1 / 1 / -1 / -1;
-  }
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-violet-blue);
+  border-radius: 2rem;
+  background: #fff;
+  white-space: nowrap;
 }
