@@ -4,8 +4,15 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
 import { restoreScrollOnReload } from './restore-scroll';
 
+/** Done once the app is made, and before the router has scrolled. */
+let onStart: () => void = () => undefined;
+
 @Component({ selector: 'app-restore-host', template: '' })
-class Host {}
+class Host {
+  constructor() {
+    onStart();
+  }
+}
 
 describe('restoreScrollOnReload', () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
@@ -22,7 +29,10 @@ describe('restoreScrollOnReload', () => {
       providers: [
         provideRouter(
           [{ path: '**', children: [] }],
-          withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+          withInMemoryScrolling({
+            scrollPositionRestoration: 'enabled',
+            anchorScrolling: 'enabled',
+          }),
         ),
         provideAppInitializer(restoreScrollOnReload),
       ],
@@ -38,6 +48,8 @@ describe('restoreScrollOnReload', () => {
     app = undefined;
     document.querySelector('app-restore-host')?.remove();
     sessionStorage.clear();
+    onStart = () => undefined;
+    history.replaceState(null, '', '/');
     vi.restoreAllMocks();
   });
 
@@ -69,6 +81,49 @@ describe('restoreScrollOnReload', () => {
     await load(type);
 
     expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ top: 640 }));
+  });
+
+  describe('with a fragment', () => {
+    // Where the router's own scroll to the heading leaves the page.
+    const atHeading = () => vi.spyOn(window, 'scrollY', 'get').mockReturnValue(900);
+    const kept = () => {
+      history.replaceState(null, '', '/#outside');
+      sessionStorage.setItem('scroll', JSON.stringify([location.href, 640]));
+    };
+
+    it.each(['reload', 'back_forward'])('returns to the place after a %s', async (type) => {
+      kept();
+      atHeading();
+      const scrollTo = scrolled();
+
+      await load(type);
+
+      expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 640 }));
+    });
+
+    it.each(['wheel', 'touchstart', 'pointerdown', 'keydown'])(
+      'does not move a reader who has started to scroll (%s)',
+      async (event) => {
+        kept();
+        atHeading();
+        const scrollTo = scrolled();
+        onStart = () => window.dispatchEvent(new Event(event));
+
+        await load('reload');
+
+        expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ top: 640 }));
+      },
+    );
+
+    it('stays at the heading on a new visit', async () => {
+      kept();
+      atHeading();
+      const scrollTo = scrolled();
+
+      await load('navigate');
+
+      expect(scrollTo).not.toHaveBeenCalledWith(expect.objectContaining({ top: 640 }));
+    });
   });
 
   it('still starts the site when the browser blocks site data', async () => {

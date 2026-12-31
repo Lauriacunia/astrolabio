@@ -401,13 +401,31 @@ describe('App', () => {
   });
 
   describe('links between the pages', () => {
-    it('leads from the introduction to where the astrolabe is made, with the concelho', async () => {
-      await open('/?place=porto');
+    it.each([
+      ['/?place=porto', '/?place=porto#create'],
+      ['/', '/#create'],
+    ])('leads from the introduction of %s to where the astrolabe is made', async (from, to) => {
+      // The link is a plain one, which the browser follows: the address is the document's own.
+      history.replaceState(null, '', from);
+      const base = document.head.appendChild(document.createElement('base'));
+      base.href = '/';
+      await open(from);
+      document.body.append(page);
       const link = get<HTMLAnchorElement>('.intro a');
-
       expect(text(link)).toBe('Imprime o teu, grátis.');
-      expect(link.getAttribute('href')).toBe('?place=porto#create');
-      expect(get('#create').getAttribute('tabindex')).toBe('-1');
+
+      await click(link);
+      // The browser follows a link in a task of its own.
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(location.pathname + location.search + location.hash).toBe(to);
+      const target = document.getElementById(location.hash.slice(1))!;
+      expect(text(target)).toBe('Cria o teu astrolábio grátis');
+      expect(target.getAttribute('tabindex')).toBe('-1');
+
+      page.remove();
+      base.remove();
+      history.replaceState(null, '', '/');
     });
 
     it('offers lesson 1 once the PDF is saved, outside the message', async () => {

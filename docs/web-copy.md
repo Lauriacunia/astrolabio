@@ -469,6 +469,4 @@ The practice of lesson 1 allows 2° in questions 3 and 4, and only 90 for the ze
 | «Agora lá fora», link to the first page | Ainda não tens um? Cria o teu astrolábio grátis | ¿Todavía no tienes uno? Crea tu astrolabio gratis | the second sentence is the link and the title it leads to |
 | Under the message that the PDF is ready | Enquanto imprimes, conhece o teu astrolábio | Mientras imprimes, conoce tu astrolabio | |
 
-No share image yet: `docs/images/cover.png` is in English. One in Portuguese is needed, with its `alt`.
-
 **Share image** (`public/share.png`, 1200 × 630, drawn from the same model as the README cover): «Constrói um astrolábio para o teu concelho.» · «Imprime · Monta · Lê o céu». Spanish: Construye un astrolabio para tu municipio · Imprime · Monta · Lee el cielo. Text alternative: «Desenho de um astrolábio, com o nome Astrolab».

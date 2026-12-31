@@ -15,6 +15,10 @@ export interface ZoomView {
   alidade: number;
   sunHourAngle: number;
   curve?: number;
+  /** The alidade lies on the date, whatever is lit. */
+  onDate: boolean;
+  /** The rule was moved after the rete and the date. */
+  ruleMoved: boolean;
   /** Where the Sun's place is, in millimetres from the pin, y up. */
   sunAt?: { x: number; y: number };
 }
@@ -34,7 +38,7 @@ function pointRead(view: ZoomView): { x: number; y: number } {
   const lit = (light: Light) => view.lights.includes(light);
   if (view.side === 'back') {
     // The date and the zodiac are read at one end of the alidade, wherever it points.
-    if (lit('calendar')) return towards(view.alidade, CALENDAR_SCALES);
+    if (lit('calendar') || view.onDate) return towards(view.alidade, CALENDAR_SCALES);
     // The altitude is read at whichever end is up.
     const upper = Math.sin(view.alidade) < -1e-9 ? view.alidade + Math.PI : view.alidade;
     return towards(upper, ALIDADE_END);
@@ -50,7 +54,9 @@ function pointRead(view: ZoomView): { x: number; y: number } {
     return { x: 0, y: 0 };
   }
   // While the rete is turned, the eye is on the Sun's place and its curve.
-  if (view.sunAt && view.curve !== undefined && !lit('hours')) return view.sunAt;
+  if (view.sunAt && view.curve !== undefined && !lit('hours') && !view.ruleMoved) {
+    return view.sunAt;
+  }
   // Otherwise on the end of the rule that lies on the side of the Sun.
   const sun = Math.PI / 2 - view.sunHourAngle;
   const end = Math.cos(view.rule - sun) < 0 ? view.rule + Math.PI : view.rule;

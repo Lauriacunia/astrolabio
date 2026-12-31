@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
-    "ng-mates@lauriacunia": true
+    "ng-mates@lauriacunia": true,
+    "ux-ui-mates@ux-ui-mates": true
   }
 }

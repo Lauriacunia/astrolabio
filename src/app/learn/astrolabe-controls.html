@@ -26,7 +26,7 @@
       type="button"
       class="less"
       aria-label="Aranha: um pouco para trás"
-      (click)="turnRete(reteValue() - 0.5)"
+      (click)="nudge('rete', -0.5)"
     >
       −
     </button>
@@ -45,7 +45,7 @@
       type="button"
       class="more"
       aria-label="Aranha: um pouco para a frente"
-      (click)="turnRete(reteValue() + 0.5)"
+      (click)="nudge('rete', 0.5)"
     >
       +
     </button>
@@ -56,7 +56,7 @@
       type="button"
       class="less"
       aria-label="Régua: um pouco para trás"
-      (click)="turnRule(ruleValue() - 1)"
+      (click)="nudge('rule', -1)"
     >
       −
     </button>
@@ -75,7 +75,7 @@
       type="button"
       class="more"
       aria-label="Régua: um pouco para a frente"
-      (click)="turnRule(ruleValue() + 1)"
+      (click)="nudge('rule', 1)"
     >
       +
     </button>
@@ -87,7 +87,7 @@
       type="button"
       class="less"
       aria-label="Alidade: um pouco para trás"
-      (click)="turnAlidade(alidadeValue() - 0.5)"
+      (click)="nudge('alidade', -0.5)"
     >
       −
     </button>
@@ -106,14 +106,19 @@
       type="button"
       class="more"
       aria-label="Alidade: um pouco para a frente"
-      (click)="turnAlidade(alidadeValue() + 0.5)"
+      (click)="nudge('alidade', 0.5)"
     >
       +
     </button>
   </div>
   <div class="slider">
     <label for="day">Data</label>
-    <button type="button" class="less" aria-label="Data: um pouco para trás" (click)="moveDay(-1)">
+    <button
+      type="button"
+      class="less"
+      aria-label="Data: um pouco para trás"
+      (click)="nudge('day', -1)"
+    >
       −
     </button>
     <input
@@ -131,9 +136,12 @@
       type="button"
       class="more"
       aria-label="Data: um pouco para a frente"
-      (click)="moveDay(1)"
+      (click)="nudge('day', 1)"
     >
       +
     </button>
   </div>
 }
+
+<!-- Always there, so that what − and + change is read out. -->
+<p class="visually-hidden" role="status">{{ said() }}</p>

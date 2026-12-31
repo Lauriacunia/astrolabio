@@ -4,6 +4,9 @@ import { filter, take } from 'rxjs';
 
 const KEY = 'scroll';
 
+/** What a reader does to scroll, or before scrolling. */
+const ACTS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+
 /** The address and the place kept, or nothing. An error here would stop the whole site. */
 function saved(window: Window): [string?, number?] {
   try {
@@ -39,6 +42,19 @@ export function restoreScrollOnReload(): void {
   const [address, top] = saved(window);
   if (address !== window.location.href || !top) return;
 
+  // With a fragment the router leaves the page at a heading, so the position does not tell
+  // whether the reader has moved: what they do does.
+  let acted = false;
+  const listening = new AbortController();
+  for (const type of ACTS) {
+    window.addEventListener(type, () => (acted = true), {
+      capture: true,
+      passive: true,
+      signal: listening.signal,
+    });
+  }
+  inject(DestroyRef).onDestroy(() => listening.abort());
+
   // After the router's own scroll to the top, and once what was loading is on the page.
   router.events
     .pipe(
@@ -47,8 +63,10 @@ export function restoreScrollOnReload(): void {
     )
     .subscribe(() => {
       void app.whenStable().then(() => {
+        listening.abort();
         // Not if the reader has moved in the meantime.
-        if (window.scrollY === 0) window.scrollTo({ top, behavior: 'instant' });
+        const moved = window.location.hash ? acted : window.scrollY !== 0;
+        if (!moved) window.scrollTo({ top, behavior: 'instant' });
       });
     });
 }

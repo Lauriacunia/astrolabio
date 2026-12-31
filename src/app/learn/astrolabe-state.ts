@@ -60,6 +60,13 @@ export class AstrolabeState {
   readonly side = linkedSignal<Side>(() => this.scene().side);
   /** Whether the drawing is magnified. Each step starts showing all of it. */
   readonly zoomed = linkedSignal({ source: this.scene, computation: () => false });
+  // What was last done with the parts, for where the magnified view looks.
+  private readonly onDateState = linkedSignal({ source: this.scene, computation: () => false });
+  private readonly ruleMovedState = linkedSignal({ source: this.scene, computation: () => false });
+  /** The alidade lies on the date, as a new date or a night leaves it, until it is moved. */
+  readonly onDate = this.onDateState.asReadonly();
+  /** The rule was moved by the reader, and nothing else that bears on the Sun since. */
+  readonly ruleMoved = this.ruleMovedState.asReadonly();
   private readonly dayState = linkedSignal(() => this.scene().day);
   readonly day = this.dayState.asReadonly();
   readonly date = computed(() => calendarDay(this.day()));
@@ -123,12 +130,16 @@ export class AstrolabeState {
     const step = STEP[part] * DEGREE;
     const turn = wrapTurn(Math.round(radians / step) * step);
     ({ rete: this.reteState, rule: this.ruleState, alidade: this.alidadeState })[part].set(turn);
+    if (part === 'alidade') this.onDateState.set(false);
+    else this.ruleMovedState.set(part === 'rule');
   }
 
   /** Takes the Sun's place of a date, and lays the alidade on it, as on paper. */
   setDay(day: number): void {
     this.dayState.set(day);
     this.alidadeState.set(alidadeTurnForLongitude(this.date().longitude));
+    this.onDateState.set(true);
+    this.ruleMovedState.set(false);
   }
 
   /** Puts the parts where an answer asks, without rounding. */
@@ -136,7 +147,11 @@ export class AstrolabeState {
     if (day !== undefined) this.dayState.set(day);
     if (rete !== undefined) this.reteState.set(rete);
     if (rule !== undefined) this.ruleState.set(rule);
-    if (alidade !== undefined) this.alidadeState.set(alidade);
+    if (alidade !== undefined) {
+      this.alidadeState.set(alidade);
+      this.onDateState.set(false);
+    }
+    if (rete !== undefined || rule !== undefined) this.ruleMovedState.set(false);
   }
 
   /** The sky over the municipality at an instant. Says whether the hour can be read by the Sun. */
@@ -153,6 +168,8 @@ export class AstrolabeState {
     this.summer.set(moment.summer);
 
     const { altitude } = this.sun();
+    // By night the alidade was laid on the date.
+    this.onDateState.set(altitude <= 0);
     return { up: altitude > 0, quality: hourQuality(sunOfDay(day), this.latitude(), altitude) };
   }
 

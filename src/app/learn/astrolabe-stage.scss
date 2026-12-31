@@ -71,8 +71,9 @@
 .bar {
   left: 3%;
   width: 94%;
-  height: 24px;
-  margin-top: -12px;
+  /* 24px on screen, also when the view is magnified, so that the page can still be scrolled. */
+  height: calc(24px / var(--zoom, 1));
+  margin-top: calc(-12px / var(--zoom, 1));
   top: 59%;
   pointer-events: auto;
   touch-action: pinch-zoom;

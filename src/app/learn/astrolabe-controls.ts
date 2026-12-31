@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
 
 import { DEGREE, toDegrees } from '../astrolabe/constants';
 import { SIGN_NAMES } from '../astrolabe/data/names';
@@ -12,7 +12,8 @@ import {
   wrapTurn,
 } from '../astrolabe/readings';
 import { formatTime } from '../astrolabe/time-table';
-import { AstrolabeState } from './astrolabe-state';
+import { AstrolabeState, type Part } from './astrolabe-state';
+import { LessonStore } from './lesson-store';
 import type { Side } from './lessons';
 import { formatDate, formatDegrees } from './reading-format';
 
@@ -24,6 +25,7 @@ import { formatDate, formatDegrees } from './reading-format';
 })
 export class AstrolabeControls {
   protected readonly state = inject(AstrolabeState);
+  private readonly lessons = inject(LessonStore);
 
   protected readonly sides: readonly { value: Side; name: string }[] = [
     { value: 'front', name: 'Frente' },
@@ -73,6 +75,36 @@ export class AstrolabeControls {
     return `${formatDate(this.state.date())}, Sol em ${SIGN_NAMES[sign]} ${degree}°`;
   });
 
+  /** What − or + last moved, until anything changes what it reads. */
+  private readonly nudged = linkedSignal<unknown, Part | 'day' | undefined>({
+    source: () => [
+      this.state.turns(),
+      this.state.day(),
+      this.state.side(),
+      this.state.live(),
+      this.lessons.step(),
+    ],
+    computation: () => undefined,
+  });
+  protected readonly said = computed(() => {
+    const part = this.nudged();
+    return (
+      part &&
+      { rete: this.reteText, rule: this.ruleText, alidade: this.alidadeText, day: this.dayText }[
+        part
+      ]()
+    );
+  });
+
+  /** One press of − or +: in degrees, in minutes for the rule, and in days for the date. */
+  protected nudge(part: Part | 'day', by: number): void {
+    if (part === 'rete') this.turnRete(this.reteValue() + by);
+    else if (part === 'rule') this.turnRule(this.ruleValue() + by);
+    else if (part === 'alidade') this.turnAlidade(this.alidadeValue() + by);
+    else this.moveDay(by);
+    this.nudged.set(part);
+  }
+
   protected turnRete(degrees: number): void {
     this.state.turn('rete', reteTurnFor(sunOfDay(this.state.day()), degrees * DEGREE));
   }
@@ -86,7 +118,7 @@ export class AstrolabeControls {
   }
 
   /** The date stops at the ends of the year, as its slider does. */
-  protected moveDay(by: number): void {
+  private moveDay(by: number): void {
     this.state.setDay(Math.min(364, Math.max(0, this.state.day() + by)));
   }
 }

@@ -238,6 +238,8 @@ export class LearnPage {
       alidade: this.state.alidade(),
       sunHourAngle: this.state.sun().hourAngle,
       curve: this.state.curve(),
+      onDate: this.state.onDate(),
+      ruleMoved: this.state.ruleMoved(),
       sunAt: this.state.sunMarked()
         ? {
             x: x * Math.cos(turn) - y * Math.sin(turn),

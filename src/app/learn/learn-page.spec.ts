@@ -1060,4 +1060,129 @@ describe('LearnPage', () => {
       expect(view().style.getPropertyValue('--x')).not.toBe(held);
     });
   });
+
+  describe('where the magnified view looks', () => {
+    /** The point looked at, in fractions of the frame from its top left corner. */
+    const at = () => ({
+      x: parseFloat(view().style.getPropertyValue('--x')) / 100,
+      y: parseFloat(view().style.getPropertyValue('--y')) / 100,
+    });
+    const view = () => get('app-astrolabe-stage .view');
+    const zoom = () => click(get<HTMLButtonElement>('button.zoom'));
+    const side = (value: 'front' | 'back') => click(get(`input[name="side"][value="${value}"]`));
+    /** 11 August: the end of the alidade on the date is below, on the left. */
+    const AUGUST = 222;
+    const onTheDate = () => {
+      expect(at().x).toBeLessThan(0.3);
+      expect(at().y).toBeGreaterThan(0.75);
+    };
+
+    it('follows the date tip when the date is moved by its slider', async () => {
+      await open('/aprender?lesson=3');
+      await zoom();
+
+      await slide('day', AUGUST);
+
+      onTheDate();
+    });
+
+    it('follows the date tip when the date is moved by its buttons', async () => {
+      await open('/aprender?lesson=3');
+      await slide('day', AUGUST - 1);
+      await zoom();
+
+      await click(get('[aria-label="Data: um pouco para a frente"]'));
+
+      onTheDate();
+    });
+
+    it('follows the date tip in the sky of a night', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2027-08-11T23:30:00Z'));
+      await open('/aprender?lesson=3&place=porto');
+
+      await click(button('Agora'));
+      await side('back');
+      await zoom();
+
+      onTheDate();
+    });
+
+    it('goes back to the raised end once the alidade is moved by hand', async () => {
+      await open('/aprender?lesson=3');
+      await zoom();
+      await slide('day', AUGUST);
+
+      // Past half a turn: the other end is up.
+      await slide('alidade', 210);
+
+      expect(at().x).toBeGreaterThan(0.75);
+      expect(at().y).toBeLessThan(0.5);
+    });
+
+    it('follows the rule once it is moved, until the rete or the clock takes over', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      // About 17:00 solar in Porto, in June.
+      vi.setSystemTime(new Date('2027-06-21T17:35:00Z'));
+      await open('/aprender?lesson=3&place=porto');
+      await click(button('Agora'));
+      await side('front');
+      await zoom();
+      const sun = at();
+      // The top of the hour ring, at noon: 86 mm above the pin.
+      const noon = () => {
+        expect(at().x).toBeCloseTo(0.5, 2);
+        expect(at().y).toBeCloseTo((126 - 86) / 222, 2);
+      };
+
+      await slide('rule', 12 * 60);
+      noon();
+
+      await slide('rete', 60);
+      expect(at().y).toBeGreaterThan(0.3);
+
+      await slide('rule', 12 * 60);
+      noon();
+      await click(button('Agora'));
+      expect(at()).toEqual(sun);
+    });
+  });
+
+  describe('the − and + buttons', () => {
+    const said = () => text(get('app-astrolabe-controls [role="status"]'));
+    const press = (name: string) => click(get(`app-astrolabe-controls [aria-label="${name}"]`));
+    const value = (id: string) => slider(id).getAttribute('aria-valuetext')!;
+
+    it('says what the slider of the part reads, and nothing before', async () => {
+      await open('/aprender?lesson=3');
+      expect(said()).toBe('');
+
+      await press('Alidade: um pouco para a frente');
+      expect(said()).toBe(value('alidade'));
+      await press('Data: um pouco para trás');
+      expect(said()).toBe(value('day'));
+
+      await click(get('input[name="side"][value="front"]'));
+      await press('Régua: um pouco para a frente');
+      expect(said()).toBe(value('rule'));
+      await press('Aranha: um pouco para trás');
+      expect(said()).toBe(value('rete'));
+    });
+
+    it('falls silent when what it said is no longer so', async () => {
+      await open('/aprender?lesson=3');
+
+      await press('Alidade: um pouco para a frente');
+      await slide('alidade', 40);
+      expect(said()).toBe('');
+
+      await press('Alidade: um pouco para a frente');
+      await step(2);
+      expect(said()).toBe('');
+
+      await press('Alidade: um pouco para a frente');
+      await click(get('input[name="side"][value="front"]'));
+      expect(said()).toBe('');
+    });
+  });
 });

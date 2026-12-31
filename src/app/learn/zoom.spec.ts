@@ -9,6 +9,8 @@ const view: ZoomView = {
   rule: 0,
   alidade: 0,
   sunHourAngle: 0,
+  onDate: false,
+  ruleMoved: false,
 };
 // Millimetres from the pin, y up, of a place in the frame given in fractions from its top left.
 const at = ({ x, y }: { x: number; y: number }) => ({ x: x * 192 - 96, y: 126 - y * 222 });
